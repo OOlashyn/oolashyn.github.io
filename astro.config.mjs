@@ -60,6 +60,19 @@ export default defineConfig({
     }),
     shikiConfig: {
       theme: 'github-dark',
+      transformers: [
+        {
+          // github-dark's comment grey (#6a737d) is 3.05:1 on its #24292e background, below
+          // WCAG AA's 4.5:1. #959da5 (GitHub's muted grey) is 5.34:1. Every other token passes.
+          name: 'comment-contrast',
+          span(node) {
+            const style = node.properties.style;
+            if (typeof style === 'string' && /#6a737d/i.test(style)) {
+              node.properties.style = style.replace(/#6a737d/gi, '#959DA5');
+            }
+          },
+        },
+      ],
     },
   },
 });
