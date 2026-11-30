@@ -6,5 +6,16 @@
 
     &__header{
         color: var(--important-block-header-color);
+
+        // Centre the icon on the label's capital letters, not on the font's line box
+        strong {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        span {
+            text-box: trim-both cap alphabetic;
+        }
     }
 }
