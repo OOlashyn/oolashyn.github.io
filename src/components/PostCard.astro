@@ -64,7 +64,9 @@ const { post, gridCard = false } = Astro.props;
     flex-direction: column;
   }
 
-  @media (min-width: 768px) {
+  /* Above $bp-tablet (_breakpoints.scss). `>` so it doesn't also match at exactly 48em,
+     where the max-width mobile rules apply */
+  @media (width > 48em) {
     .col-item {
       width: 50%;
       height: 300px;

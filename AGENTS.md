@@ -195,6 +195,9 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   `themechange` event (also fired on OS changes while no override is set). `color-scheme` on
   `:root` follows the theme so native UI (scrollbars, inputs) matches.
 - CSS classes use `kebab-case`.
+- Font sizes use `rem` and media queries use the `em` breakpoints in `partials/_breakpoints.scss`
+  (`@use "breakpoints" as *;`), so text and layout follow the reader's text size. Don't set a
+  font size on `html` or `:root`.
 - CSS is compressed by Sass (`style: 'compressed'` in `astro.config.mjs`), and Vite's CSS
   minifier (Lightning CSS) is off on purpose: it rewrote declarations, folding animation
   longhands into a shorthand that dropped `animation-timeline` and `monospace, monospace` into

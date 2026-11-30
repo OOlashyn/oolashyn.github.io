@@ -1,7 +1,9 @@
+@use "breakpoints" as *;
+
 .newsletter-box{
     display: flex;
 
-    @media only screen and (max-width: 480px){
+    @media (max-width: $bp-phone){
         flex-direction: column;
 
         &_submit{
@@ -22,7 +24,7 @@
             border-color: var(--purple);
         }
 
-        @media only screen and (max-width: 480px) {
+        @media (max-width: $bp-phone) {
             border-right: 1px solid var(--light-brd-color);
             border-radius: 0.25rem;
         }
@@ -40,7 +42,7 @@
         border-radius: 0 0.25rem 0.25rem 0;
         transition: background-color 0.2s ease;
 
-        @media only screen and (max-width: 480px) {
+        @media (max-width: $bp-phone) {
             border-radius: 0.25rem;
         }
 

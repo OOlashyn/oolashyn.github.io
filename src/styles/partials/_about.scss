@@ -121,7 +121,7 @@
   background-color: var(--deep-purple);
   color: var(--white);
   font-family: var(--font-lato);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -154,11 +154,12 @@
   a {
     display: grid;
     place-items: center;
-    inline-size: 40px;
-    block-size: 40px;
+    // rem like the icon, so the circle grows with the reader's text size
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
     border-radius: 50%;
     color: var(--icon-color);
-    font-size: 20px;
+    font-size: 1.25rem;
     transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 
     &:hover {

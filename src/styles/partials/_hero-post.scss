@@ -1,3 +1,5 @@
+@use "breakpoints" as *;
+
 .hero-post {
   display: flex;
   flex-direction: row;
@@ -111,7 +113,7 @@
     }
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: $bp-tablet) {
     flex-direction: column;
     min-height: unset;
 
