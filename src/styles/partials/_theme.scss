@@ -5,24 +5,13 @@
 // <html data-theme="light|dark"> before first paint. It also adds the `js` class.
 
 @mixin light-vars {
-  --black: #000;
-  --white: #fff;
-  --blue: #2d89ec;
-  --dark-purple: #311e3e;
-  --dark-pink: #87314e;
-  --gray: #efefef;
-  --light-gray: #999999;
-  --lighten-gray: #d9d9d9;
-  --dark-gray: #3e3e40;
   --light-brd-color: hsl(220, 13%, 86%);
   --purple: #5d47c6;
-  --deep-purple: #4733a7;
-  --dark-grey: #2b2c34;
   --code-bar-bg: #3b3b3b;
   --code-bar-bg-hover: #656c7a;
   --card-bg-color: hsl(220, 20%, 97%);
+  --inline-code-color: var(--black);
 
-  --icon-color: var(--light-gray);
   --icon-hover-color: var(--dark-pink);
   --link-color: var(--purple);
   --link-hover-color: var(--deep-purple);
@@ -43,28 +32,16 @@
   --diff-removed-color: #cf222e;
   --logo-ink: #311e3e;
   --logo-muted: #6a5a75;
-  --logo-accent: #8b5cf6;
 }
 
 @mixin dark-vars {
-  --black: #000;
-  --white: #fff;
-  --blue: #2d89ec;
-  --dark-purple: #311e3e;
-  --dark-pink: #87314e;
-  --gray: #efefef;
-  --light-gray: #999999;
-  --lighten-gray: #d9d9d9;
-  --dark-gray: #3e3e40;
   --light-brd-color: hsl(0, 0%, 30%);
   --purple: #7f5af0;
-  --deep-purple: #4733a7;
-  --dark-grey: #2b2c34;
   --code-bar-bg: #2a2a2a;
   --code-bar-bg-hover: #4a4f5a;
   --card-bg-color: hsl(200, 3%, 16%);
+  --inline-code-color: var(--white);
 
-  --icon-color: var(--light-gray);
   --icon-hover-color: #bbe1fa;
   --link-color: #bbe1fa;
   --link-hover-color: #86cbf8;
@@ -85,7 +62,6 @@
   --diff-removed-color: #f85149;
   --logo-ink: #f4f3ef;
   --logo-muted: #b9aec2;
-  --logo-accent: #8b5cf6;
 }
 
 // Scope rules to one theme: `.foo { @include when-dark { ... } }`
@@ -105,6 +81,19 @@
 
 // Variables
 :root {
+  // The same in both themes
+  --black: #000;
+  --white: #fff;
+  --dark-purple: #311e3e;
+  --dark-pink: #87314e;
+  --gray: #efefef;
+  --light-gray: #999999;
+  --lighten-gray: #d9d9d9;
+  --dark-gray: #3e3e40;
+  --deep-purple: #4733a7;
+  --logo-accent: #8b5cf6;
+  --icon-color: var(--light-gray);
+
   @include light-vars;
   // Native UI (scrollbars, form controls, autofill, the search input) follows the theme
   color-scheme: light dark;
@@ -154,6 +143,15 @@
   @include when-dark {
     border-top: 1px solid var(--light-brd-color);
     border-right: 1px solid var(--light-brd-color);
+    border-left: 1px solid var(--light-brd-color);
+  }
+}
+
+// Continues the code bar's border around the code, so the frame closes
+.code-bar + pre {
+  @include when-dark {
+    border-right: 1px solid var(--light-brd-color);
+    border-bottom: 1px solid var(--light-brd-color);
     border-left: 1px solid var(--light-brd-color);
   }
 }

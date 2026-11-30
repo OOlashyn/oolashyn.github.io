@@ -21,7 +21,6 @@ body {
   background-color: var(--main-bg-color);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  -webkit-overflow-scrolling: touch;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -104,6 +103,8 @@ blockquote {
 pre {
   padding: 16px 32px;
   overflow-x: auto;
+  // 15px at the 16px body size: close to the text, with a little more room for long lines
+  font-size: 0.9375em;
 
   code {
     border: 0;
@@ -138,7 +139,8 @@ pre {
 .page-wrapper {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  // svh, not dvh: the page's minimum height shouldn't change as a phone's toolbar slides away
+  min-height: 100svh;
 }
 
 .flex-container {
@@ -158,14 +160,9 @@ pre {
   position: relative;
 }
 
-::-moz-selection {
-  background: rgba(49, 30, 62, 0.7);
-  color: #ffffff;
-}
-
 ::selection {
   background: rgba(49, 30, 62, 0.7);
-  color: #ffffff;
+  color: var(--white);
 }
 
 .clearfix::before, .clearfix::after {
@@ -183,7 +180,26 @@ table, td, th {
 }
 
 td, th {
-  padding: 5px;
+  padding: 8px 12px;
+  vertical-align: top;
+}
+
+th {
+  text-align: start;
+  background-color: var(--card-bg-color);
+}
+
+// Inline code stands out from the body text in each theme (black in light, white in dark).
+// A named font first, so the size never depends on the `monospace, monospace` trick in normalize.
+// font-size-adjust matches the x-height of Montserrat (0.51), so code sits evenly in the line.
+:not(pre) > code {
+  color: var(--inline-code-color);
+  font-family: Consolas, ui-monospace, Menlo, 'Liberation Mono', monospace;
+  font-size-adjust: 0.51;
+
+  @supports not (font-size-adjust: 0.51) {
+    font-size: 0.95em;
+  }
 }
 
 table {

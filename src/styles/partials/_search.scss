@@ -48,8 +48,8 @@
   --pagefind-ui-primary: var(--link-color);
   --pagefind-ui-text: var(--main-text-color);
   --pagefind-ui-background: var(--main-bg-color);
-  --pagefind-ui-border: var(--light-brd-color, #eeeeee);
-  --pagefind-ui-tag: var(--light-brd-color, #eeeeee);
+  --pagefind-ui-border: var(--light-brd-color);
+  --pagefind-ui-tag: var(--light-brd-color);
 }
 
 .search-grid {
@@ -74,7 +74,7 @@
 .results-search {
   list-style: none;
   overflow: auto;
-  height: 90vh;
+  height: 90dvh;
   margin: 0;
   padding: 0;
   li {
@@ -104,7 +104,7 @@
   .pagefind-ui__search-input {
     background-color: var(--main-bg-color) !important;
     color: var(--main-text-color) !important;
-    border-color: var(--light-brd-color, hsl(0, 0%, 30%)) !important;
+    border-color: var(--light-brd-color) !important;
   }
 
   .pagefind-ui__search-clear {

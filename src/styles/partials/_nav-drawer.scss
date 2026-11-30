@@ -22,7 +22,7 @@
   overflow: visible;
 
   &::backdrop {
-    background: #000;
+    background: var(--black);
     opacity: calc(var(--drawer-backdrop) / 2);
   }
 }
@@ -142,8 +142,8 @@ html:has(.nav-drawer:popover-open) {
   .nav-drawer {
     // Lets .nav-drawer use the timeline defined on its descendant scroller
     timeline-scope: --drawer-fade;
-    // Longhands on purpose: the minifier folds `animation` + `animation-timeline` into one
-    // shorthand, which browsers reject because the shorthand can't carry a timeline
+    // Longhands on purpose: `animation` resets `animation-timeline`, so the shorthand would
+    // have to come first; longhands keep the order irrelevant
     animation-name: nav-drawer-backdrop;
     animation-timing-function: linear;
     animation-fill-mode: both;
