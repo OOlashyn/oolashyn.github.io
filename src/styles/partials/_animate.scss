@@ -17,17 +17,6 @@
   animation-delay: 0.75s;
 }
 
-@-webkit-keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @keyframes fadeInDown {
   from {
     opacity: 0;
