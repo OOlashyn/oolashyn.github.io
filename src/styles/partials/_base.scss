@@ -183,7 +183,18 @@ table, td, th {
 }
 
 td, th {
-  padding: 5px;
+  padding: 8px 12px;
+  vertical-align: top;
+}
+
+th {
+  text-align: start;
+  background-color: var(--card-bg-color);
+}
+
+// normalize.css makes all code white for the dark code blocks; inline code follows the theme
+:not(pre) > code {
+  color: var(--inline-code-color);
 }
 
 table {
