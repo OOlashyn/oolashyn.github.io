@@ -195,10 +195,12 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   `themechange` event (also fired on OS changes while no override is set). `color-scheme` on
   `:root` follows the theme so native UI (scrollbars, inputs) matches.
 - CSS classes use `kebab-case`.
-- Write `animation-name` / `animation-timing-function` / `animation-fill-mode` as longhands
-  whenever `animation-timeline` is set. The build's CSS minifier otherwise folds them into the
-  `animation` shorthand, which can't carry a timeline, so browsers drop the whole declaration.
-  Check the built CSS in `dist/_astro/` when a modern CSS feature works in source but not on the site.
+- CSS is compressed by Sass (`style: 'compressed'` in `astro.config.mjs`), and Vite's CSS
+  minifier (Lightning CSS) is off on purpose: it rewrote declarations, folding animation
+  longhands into a shorthand that dropped `animation-timeline` and `monospace, monospace` into
+  `monospace` (13px code in Chrome). Don't turn `cssMinify` back on. Styles in `.astro`
+  `<style>` blocks skip Sass and ship unminified, so keep them small. Check the built CSS in
+  `dist/_astro/` when a modern CSS feature works in source but not on the site.
 
 ### Modern Web Guidance (front-end work)
 

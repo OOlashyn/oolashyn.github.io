@@ -2,7 +2,7 @@
     display: flex;
     justify-content: space-between;
     color: white;
-    background-color: var(--code-bar-bg, #3b3b3b);
+    background-color: var(--code-bar-bg);
     border-radius: 8px 8px 0 0;
 }
 
@@ -21,7 +21,7 @@
     cursor: pointer;
     display: flex;
     padding: 10px;
-    background-color: var(--code-bar-bg, #3b3b3b);
+    background-color: var(--code-bar-bg);
     border: none;
     color: white;
     font-family: inherit;
@@ -29,7 +29,7 @@
     border-radius: 0 8px 0 0;
 
     &:hover{
-        background-color: var(--code-bar-bg-hover, #656c7a);
+        background-color: var(--code-bar-bg-hover);
         border-radius: 0 8px 0 0;
     }
 

@@ -10,6 +10,14 @@ import rehypeHeadingAnchors from './src/plugins/rehypeHeadingAnchors.mjs';
 export default defineConfig({
   site: 'https://olashyn.dev',
   output: 'static',
+  // Sass compresses the CSS (whitespace and comments only). Vite's Lightning CSS minifier is
+  // off because it rewrites declarations: it folded `monospace, monospace` to `monospace`
+  // (13px code in Chrome) and animation longhands into a shorthand that drops
+  // `animation-timeline`. It saved ~140 bytes gzipped over Sass's output.
+  vite: {
+    build: { cssMinify: false },
+    css: { preprocessorOptions: { scss: { style: 'compressed' } } },
+  },
   // Build 4 pages at a time. Most of the build is the share images (src/pages/[kind]/), which
   // sharp renders off the main thread, so this saves ~5s; the pages are too small for the
   // memory use Astro warns about.
