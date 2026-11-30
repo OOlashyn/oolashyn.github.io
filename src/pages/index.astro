@@ -18,6 +18,6 @@ const nextUrl = rest.length > siteConfig.postsPerPage ? '/page2/' : undefined;
 >
   <HeroPost post={heroPost} />
   <ol class="post-card-grid">
-    {posts.map((post) => <PostCard post={post} gridCard={true} />)}
+    {posts.map((post) => <PostCard post={post} />)}
   </ol>
 </HomeLayout>

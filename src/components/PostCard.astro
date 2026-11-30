@@ -6,22 +6,21 @@ import CoverImage from '@/components/CoverImage.astro';
 
 interface Props {
   post: CollectionEntry<'posts'>;
-  gridCard?: boolean;
 }
 
-const { post, gridCard = false } = Astro.props;
+const { post } = Astro.props;
 ---
 
-<li class={gridCard ? 'article grid-item' : 'article'}>
-  <article class={`flex-column post-card${gridCard ? ' grid-card' : ' flex-row-lg'}`}>
-    <a href={getPostUrl(post.id)} aria-label={post.data.title} class={gridCard ? 'card-img-link' : 'col-item'}>
+<li class="article grid-item">
+  <article class="flex-column post-card grid-card">
+    <a href={getPostUrl(post.id)} aria-label={post.data.title} class="card-img-link">
       <CoverImage
         src={post.data.img}
         class="post-card-image"
         sizes="(max-width: 768px) 100vw, 450px"
       />
     </a>
-    <div class={gridCard ? 'post-card-body' : 'col-item post-card-body'}>
+    <div class="post-card-body">
       <div>
         <span class="post-date-wrapper">
           <Icon name="lucide:clock" aria-hidden="true" />
@@ -54,26 +53,8 @@ const { post, gridCard = false } = Astro.props;
 
   li.article {
     list-style: none;
-    margin-bottom: 3rem;
-    transition: all .3s;
-  }
-
-  li.article.grid-item {
-    margin-bottom: 0;
     display: flex;
     flex-direction: column;
-  }
-
-  /* Above $bp-tablet (_breakpoints.scss). `>` so it doesn't also match at exactly 48em,
-     where the max-width mobile rules apply */
-  @media (width > 48em) {
-    .col-item {
-      width: 50%;
-      height: 300px;
-    }
-
-    .flex-row-lg {
-      flex-direction: row;
-    }
+    transition: all .3s;
   }
 </style>
