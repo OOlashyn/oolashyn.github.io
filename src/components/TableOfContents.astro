@@ -56,7 +56,7 @@ const entries = headings
 
   // Wide screens show the list as a sidebar beside the post, always open; narrower ones keep it
   // collapsed above the content. Matches the breakpoint in _toc.scss.
-  const sidebar = matchMedia('(min-width: 1420px)');
+  const sidebar = matchMedia('(min-width: 88.75em)');
   const syncOpen = (): void => {
     if (details) details.open = sidebar.matches;
   };

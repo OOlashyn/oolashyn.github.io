@@ -1,0 +1,6 @@
+// Shared breakpoints, in em so they move with the reader's text size (at the default 16px:
+// 480px, 600px, 768px). Use with `@use "breakpoints" as *;`. PostCard.astro's <style> block
+// can't load Sass variables, so it repeats $bp-tablet as a literal.
+$bp-phone: 30em;
+$bp-card: 37.5em;
+$bp-tablet: 48em;

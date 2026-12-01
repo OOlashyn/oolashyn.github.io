@@ -1,5 +1,7 @@
+@use "breakpoints" as *;
+
 /* Small Devices, Tablets */
-@media only screen and (max-width: 768px) {
+@media (max-width: $bp-tablet) {
   .center-gif{
     margin: 0 auto;
     display: block;
@@ -7,7 +9,7 @@
   }
 }
 
-@media only screen and (max-width: 480px) {
+@media (max-width: $bp-phone) {
   .wrapper {
     max-width: 95%;
   }
@@ -21,12 +23,12 @@
     margin-bottom: 20px;
 
     h1 {
-      font-size: 27px;
+      font-size: 1.6875rem;
       margin: 0 0 10px;
     }
 
     .page-date {
-      font-size: 14px;
+      font-size: 0.875rem;
     }
   }
 
@@ -34,7 +36,7 @@
   .nav-drawer__close,
   .search-icon,
   .search-icon-close {
-    font-size: 16px;
+    font-size: 1rem;
   }
 
   .page-image {

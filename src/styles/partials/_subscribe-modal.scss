@@ -2,6 +2,9 @@
 // it is a click on ::backdrop (light dismiss). Entry/exit follow the animate-to-from-top-layer
 // guide; [data-closing] drives the exit where display/overlay can't be transitioned (Firefox,
 // Safari), see closeSubscribeModal() in HeaderInteractions.astro.
+
+@use "breakpoints" as *;
+
 .subscribe-modal {
   width: calc(100% - 2rem);
   max-width: 520px;
@@ -117,7 +120,7 @@
     gap: 0;
     margin-bottom: 0.85rem;
 
-    @media (max-width: 480px) {
+    @media (max-width: $bp-phone) {
       flex-direction: column;
       gap: 0.5rem;
     }
@@ -138,7 +141,7 @@
       border-color: var(--purple);
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: $bp-phone) {
       border-right: 1px solid var(--light-brd-color);
       border-radius: 0.25rem;
     }
@@ -162,7 +165,7 @@
       background-color: var(--deep-purple);
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: $bp-phone) {
       border-radius: 0.25rem;
     }
   }
