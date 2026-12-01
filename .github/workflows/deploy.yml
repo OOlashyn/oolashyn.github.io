@@ -21,7 +21,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      # Still needed: `bun run` executes the astro CLI on Node, and Astro 7 requires Node >= 22.12
+      # Still needed: `bun run` executes the astro CLI on Node, and Astro 7.4 requires Node >= 22.23.4
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
