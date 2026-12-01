@@ -16,29 +16,29 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "7.3.2",
-    "@astrojs/mdx": "8.0.3",
-    "@astrojs/sitemap": "3.7.4",
-    "@iconify-json/lucide": "^1.2.141",
-    "@iconify-json/simple-icons": "^1.2.99",
-    "astro": "7.3.7",
+    "@astrojs/markdown-remark": "7.3.10",
+    "@astrojs/mdx": "8.1.6",
+    "@astrojs/sitemap": "3.7.6",
+    "@iconify-json/lucide": "^1.2.162",
+    "@iconify-json/simple-icons": "^1.2.105",
+    "astro": "7.4.13",
     "astro-icon": "^1.2.0",
     "rehype-external-links": "^3.0.0",
-    "sass": "^1.105.1",
-    "sharp": "^0.35.5"
+    "sass": "^1.108.2",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.10",
+    "@astrojs/check": "0.9.12",
     "@minify-html/node": "^0.18.1",
-    "@types/bun": "^1.4.2",
+    "@types/bun": "^1.4.5",
     "feed": "^5.2.1",
-    "pagefind": "^1.5.2",
+    "pagefind": "^1.6.0",
     "rehype-stringify": "^10.0.1",
     "remark-mdx": "^3.1.1",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
     "typescript": "^5.9.3",
     "unified": "^11.0.5",
-    "unist-util-visit": "^5.1.0"
+    "unist-util-visit": "^5.2.0"
   }
 }
