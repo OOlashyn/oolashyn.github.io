@@ -213,7 +213,8 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   `matchMedia` call in `TableOfContents.astro`) they become three columns, whose side columns
   grow from 176px to 220px with the screen: the "About this post"
   rail on the left, the TOC on the right. The rail holds reading tools (`_post-meta.scss`,
-  script in `PostTools.astro`): time left (from `readingTime` and the article's scroll, with a
+  script in `PostTools.astro`), the time left and back to top shown once the title scrolls away:
+  time left (from `readingTime` and the article's scroll, with a
   progress line on a view timeline over the same range), share links, "Copy link" (the code
   blocks' copy handler in `CopyCode.astro`), tags, and "Back to top" (lands on the title).
   Narrower, the TOC is a collapsed bar that sticks to the top while the reader is in the post

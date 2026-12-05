@@ -97,8 +97,8 @@ const dateStr = formatPostDate(date);
                   </button>
                   <a
                     href={`https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(fullUrl)}`}
-                    aria-label="Share on X"
-                    title="Share on X"
+                    aria-label="Share on X (opens in a new tab)"
+                    title="Share on X (opens in a new tab)"
                     rel="noreferrer"
                     target="_blank"
                   >
@@ -107,8 +107,8 @@ const dateStr = formatPostDate(date);
                   {/* Mastodon has no central share URL; Share₂Fedi lets readers pick their own instance */}
                   <a
                     href={`https://s2f.kytta.dev/?text=${encodeURIComponent(`${title}\n\n${fullUrl}`)}`}
-                    aria-label="Share on Mastodon"
-                    title="Share on Mastodon"
+                    aria-label="Share on Mastodon (opens in a new tab)"
+                    title="Share on Mastodon (opens in a new tab)"
                     rel="noreferrer"
                     target="_blank"
                   >
@@ -116,8 +116,8 @@ const dateStr = formatPostDate(date);
                   </a>
                   <a
                     href={`https://www.linkedin.com/shareArticle?url=${encodeURIComponent(fullUrl)}`}
-                    aria-label="Share on LinkedIn"
-                    title="Share on LinkedIn"
+                    aria-label="Share on LinkedIn (opens in a new tab)"
+                    title="Share on LinkedIn (opens in a new tab)"
                     rel="noreferrer"
                     target="_blank"
                   >

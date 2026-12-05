@@ -108,8 +108,10 @@
   font-family: var(--font-heading);
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--accent);
+  // Rests like the share icons beside it; violet only on hover
+  color: var(--icon-color);
   cursor: pointer;
+  transition: color 0.2s ease;
 
   &::before {
     content: "";
@@ -148,8 +150,21 @@
   }
 }
 
-// Back to top (wide screens): appears once the title has scrolled away (PostTools.astro). Without
-// JavaScript it stays visible.
+// Time left and back to top (wide screens) appear once the title has scrolled away
+// (PostTools.astro): under the title, the date line already gives the reading time. Hidden, not
+// removed, so the share and tags below don't move. Without JavaScript they stay visible.
+.js .post-meta:not(.post-meta--past-title) :is(.post-meta__progress, .post-meta__top) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .post-meta__progress,
+  .post-meta__top {
+    transition: opacity 0.2s ease, visibility 0.2s;
+  }
+}
+
 .post-meta__top {
   align-items: center;
   gap: 0.4em;
@@ -160,15 +175,6 @@
 
   &:hover {
     color: var(--accent-hover);
-  }
-
-  .js &:not(.post-meta__top--shown) {
-    visibility: hidden;
-    opacity: 0;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: opacity 0.2s ease, visibility 0.2s;
   }
 }
 

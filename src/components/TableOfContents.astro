@@ -65,9 +65,16 @@ const entries = headings
     if (!details) return;
     details.open = sidebar.matches;
     // In the sidebar the heading is a label, not a toggle: keep it out of the tab order so Enter
-    // or Space can't collapse a list the mouse could then never reopen
-    if (sidebar.matches) summary?.setAttribute('tabindex', '-1');
-    else summary?.removeAttribute('tabindex');
+    // or Space can't collapse a list the mouse could then never reopen, and out of the
+    // accessibility tree so it isn't announced as an expanded button. The nav still takes its
+    // name from the label (aria-labelledby reads hidden elements).
+    if (sidebar.matches) {
+      summary?.setAttribute('tabindex', '-1');
+      summary?.setAttribute('aria-hidden', 'true');
+    } else {
+      summary?.removeAttribute('tabindex');
+      summary?.removeAttribute('aria-hidden');
+    }
   };
   syncOpen();
   sidebar.addEventListener('change', syncOpen);

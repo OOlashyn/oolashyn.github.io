@@ -51,16 +51,17 @@
     updateTime();
   }
 
-  // Back to top: shown once the title has scrolled out of view (modern-web-guidance
-  // "scroll-position-aware-elements", its IntersectionObserver path). Without JavaScript the
-  // link simply stays visible. If it hides while focused (Home, Page Up), focus moves to the
-  // title instead of dropping to the start of the page.
+  // Time left and back to top: shown once the title has scrolled out of view (modern-web-guidance
+  // "scroll-position-aware-elements", its IntersectionObserver path); until then the date line
+  // under the title gives the reading time. Without JavaScript both simply stay visible. If back
+  // to top hides while focused (Home, Page Up), focus moves to the title instead of dropping to
+  // the start of the page.
   const top = rail?.querySelector<HTMLAnchorElement>('.post-meta__top');
-  if (top && title) {
+  if (rail && title) {
     new IntersectionObserver(([entry]) => {
-      const show = !entry.isIntersecting && entry.boundingClientRect.top < 0;
-      if (!show && document.activeElement === top) title.focus({ preventScroll: true });
-      top.classList.toggle('post-meta__top--shown', show);
+      const past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      if (!past && document.activeElement === top) title.focus({ preventScroll: true });
+      rail.classList.toggle('post-meta--past-title', past);
     }).observe(title);
   }
 

@@ -2,6 +2,8 @@
 // last thing on the page. "Show comments" loads the Giscus iframe in place and toggles to "Hide
 // comments"; "Open on GitHub" works without JavaScript.
 
+@use "breakpoints" as *;
+
 .comments {
   margin-top: var(--space-6);
 }
@@ -22,6 +24,13 @@
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-4);
   margin-inline-start: var(--space-1);
+
+  // Phones: on a line of its own under the sentence, flush left instead of indented by the space
+  // meant to follow it
+  @media (max-width: $bp-phone) {
+    display: flex;
+    margin: var(--space-1) 0 0;
+  }
 }
 
 // A text button, like the link beside it

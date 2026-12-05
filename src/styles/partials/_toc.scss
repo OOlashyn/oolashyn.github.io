@@ -99,6 +99,11 @@ $toc-sidebar-width: clamp(11rem, 50vw - 29rem, 13.75rem);
   }
 }
 
+// Open, the list itself shows where the reader is
+.post-toc__details[open] .post-toc__current {
+  display: none;
+}
+
 // Open over the post: the list scrolls inside the bar instead of running off the screen
 .post-toc__details[open] .post-toc__list {
   max-height: calc(100svh - 8rem);
