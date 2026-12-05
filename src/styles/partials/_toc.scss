@@ -1,8 +1,10 @@
-// "On this page" list of a post's sections (TableOfContents.astro). Narrower than
-// $toc-sidebar-min: a collapsed bar that sticks to the top of the screen while the reader is in
-// the post and names the current section, so the list is one tap away anywhere in a long post.
-// Wider: a sticky sidebar in the right gutter.
+// "On this page" list of a post's sections (TableOfContents.astro). Phones (below $bp-tablet): a
+// collapsed box at the top of the post that scrolls away with it. Up to $toc-sidebar-min: a
+// collapsed bar that sticks to the top of the screen while the reader is in the post and names
+// the current section, so the list is one tap away anywhere in a long post. Wider: a sticky
+// sidebar in the right gutter.
 
+@use "breakpoints" as *;
 @use "post-page";
 
 $toc-sidebar-min: 80em; // 1280px at the default size; keep in sync with the matchMedia query in TableOfContents.astro
@@ -104,9 +106,30 @@ $toc-sidebar-width: clamp(11rem, 50vw - 29rem, 13.75rem);
 }
 
 // Section links land below the sticky bar, not under it
-@media (max-width: $toc-sidebar-min) {
+@media (min-width: $bp-tablet) and (max-width: $toc-sidebar-min) {
   .article-page .page-content [id] {
     scroll-margin-top: 4.5rem;
+  }
+}
+
+// Phones: a plain collapsed box at the top of the post that scrolls away with it. Stuck, it took
+// a row of a small screen for the whole post; and without the stuck bar the section name has
+// nothing to say, so it goes too.
+@media (max-width: $bp-tablet) {
+  .post-toc {
+    position: static;
+
+    &::before {
+      content: none;
+    }
+  }
+
+  .post-toc__current {
+    display: none;
+  }
+
+  .article-page .page-content [id] {
+    scroll-margin-top: var(--space-4);
   }
 }
 
