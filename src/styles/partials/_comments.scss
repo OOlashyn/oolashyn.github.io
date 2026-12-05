@@ -1,6 +1,6 @@
 // Comments after a post (Giscus.astro): a heading and one quiet line, so the newsletter is the
-// last thing on the page. "Show comments" loads the Giscus iframe in place; "Open on GitHub"
-// works without JavaScript.
+// last thing on the page. "Show comments" loads the Giscus iframe in place and toggles to "Hide
+// comments"; "Open on GitHub" works without JavaScript.
 
 .comments {
   margin-top: var(--space-6);
@@ -51,19 +51,19 @@
   min-height: 20rem;
   margin-top: var(--space-4);
 
-  // Focus moves here from the button (which hides) so keyboard users don't lose their place;
-  // the region itself needs no ring
-  &:focus {
-    outline: none;
-  }
-
   &[hidden] {
     display: none;
   }
 }
 
-// giscus.app blocked or not answering (Giscus.astro)
-.comments__fallback {
+// "Loading comments from GitHub…", then the failure if giscus.app doesn't answer. A live
+// region, so it stays rendered while empty (only its margin goes)
+.comments__status {
   margin: var(--space-2) 0 0;
   font-size: 0.9375rem;
+  color: var(--meta-text-color);
+
+  &:empty {
+    margin: 0;
+  }
 }
