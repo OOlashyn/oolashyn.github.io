@@ -4,6 +4,7 @@ import Header from '@/components/Header.astro';
 import HeaderInteractions from '@/components/HeaderInteractions.astro';
 import NavDrawer from '@/components/NavDrawer.astro';
 import Search from '@/components/Search.astro';
+import SubscribeModal from '@/components/SubscribeModal.astro';
 import UkraineStrip from '@/components/UkraineStrip.astro';
 import '@/styles/main.scss';
 
@@ -29,6 +30,8 @@ const { title, description, image, article } = Astro.props;
     </div>
     <NavDrawer />
     <Search />
+    {/* After the page, so its heading doesn't come before the page's h1 in the outline */}
+    <SubscribeModal />
     <HeaderInteractions />
   </body>
 </html>

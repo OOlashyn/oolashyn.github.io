@@ -55,7 +55,10 @@
   // Secondary links (tags, pagination): quiet until hovered
   --link-muted-color: light-dark(#101010a8, var(--violet-300));
   --tag-date-color: light-dark(var(--violet-900), var(--violet-300));
-  --icon-color: var(--light-gray);
+  // Icon-only controls (share, search, theme): 3:1 or more against the page in both themes
+  --icon-color: light-dark(#6b6b70, var(--light-gray));
+  // Placeholder text in inputs: 4.5:1 on the input's background in both themes
+  --placeholder-color: light-dark(#6b6b70, #b0b0b0);
   --light-brd-color: light-dark(hsl(220 13% 86%), hsl(0 0% 30%));
   --post-page-footer: light-dark(var(--lighten-gray), hsl(0 0% 30%));
   --recent-post-brd-color: var(--post-page-footer);

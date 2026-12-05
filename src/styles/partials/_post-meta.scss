@@ -77,12 +77,21 @@
 }
 
 .post-meta__share {
+  // Each link is a 44px touch target around an 18px icon. The negative margin puts the first and
+  // last icons back on the group's edges, so the targets grow without moving the icons.
+  --share-target: 44px;
+  --share-icon: 1.125rem;
+
   display: flex;
-  gap: var(--space-3);
+  margin: calc((var(--share-icon) - var(--share-target)) / 2);
 
   a {
     display: inline-flex;
-    font-size: 1.125rem;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--share-target);
+    min-block-size: var(--share-target);
+    font-size: var(--share-icon);
     color: var(--icon-color);
     transition: color 0.2s ease;
 

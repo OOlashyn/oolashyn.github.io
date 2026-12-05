@@ -71,6 +71,18 @@ p, blockquote, li {
   }
 }
 
+// One focus ring for the whole site, in the accent colour. :where() keeps it at zero
+// specificity, so components that draw their own ring (cards, the skip link) still win.
+:where(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::placeholder {
+  color: var(--placeholder-color);
+  opacity: 1;
+}
+
 // The skip link's target: focusable from script/anchor only, so no focus ring of its own
 main:focus {
   outline: none;

@@ -1,4 +1,7 @@
 ---
+// The newest post on the home page. The title is the only link to the post: its ::after covers
+// the card (see _hero-post.scss), so the image and the "Read article" button are clickable
+// without being extra tab stops. The tag link sits above it.
 import type { CollectionEntry } from 'astro:content';
 import { formatPostDate, getPostUrl, getTagUrl } from '@/utils';
 import { Icon } from 'astro-icon/components';
@@ -13,14 +16,14 @@ const category = post.data.tags?.[0] ?? null;
 ---
 
 <div class="hero-post">
-  <a href={getPostUrl(post.id)} aria-label={post.data.title} class="hero-post__image-link">
+  <div class="hero-post__image-link">
     <CoverImage
       src={post.data.img}
       class="hero-post__image"
       sizes="(max-width: 768px) 100vw, 720px"
       priority
     />
-  </a>
+  </div>
   <div class="hero-post__content">
     <div class="hero-post__meta">
       {category && (
@@ -31,7 +34,7 @@ const category = post.data.tags?.[0] ?? null;
         </ul>
       )}
       <span class="hero-post__date">
-        <Icon name="lucide:clock" aria-hidden="true" />
+        <Icon name="lucide:calendar" aria-hidden="true" />
         <time datetime={post.data.date.toISOString()}>
           {formatPostDate(post.data.date)}
         </time>
@@ -45,8 +48,8 @@ const category = post.data.tags?.[0] ?? null;
     <p class="hero-post__description">
       {post.data.cardDescription || post.data.description}
     </p>
-    <a href={getPostUrl(post.id)} class="hero-post__cta">
-      Read article <Icon name="lucide:arrow-right" aria-hidden="true" />
-    </a>
+    <span class="hero-post__cta" aria-hidden="true">
+      Read article <Icon name="lucide:arrow-right" />
+    </span>
   </div>
 </div>

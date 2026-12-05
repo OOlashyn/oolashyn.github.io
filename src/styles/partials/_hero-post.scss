@@ -1,6 +1,18 @@
 @use "breakpoints" as *;
 
+// The page's h1, above the hero: what the blog is about
+.home-intro {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--tag-date-color);
+  text-wrap: balance;
+}
+
 .hero-post {
+  position: relative;
   display: flex;
   flex-direction: row;
   border-radius: var(--radius-lg);
@@ -23,7 +35,7 @@
     display: block;
     transition: transform 0.4s ease;
 
-    &:hover {
+    .hero-post:hover & {
       transform: scale(1.03);
     }
   }
@@ -43,7 +55,10 @@
     margin: 0 0 0.75rem;
   }
 
+  // Above the stretched title link, so the tag stays its own link
   &__tags {
+    position: relative;
+    z-index: 1;
     list-style: none;
     padding: 0;
     display: flex;
@@ -71,13 +86,29 @@
     font-family: var(--font-lato);
   }
 
+  // Stretched over the whole card; the card shows the focus ring instead
   &__title-link {
     text-decoration: none;
     color: var(--main-h-color);
 
-    &:hover {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    .hero-post:hover & {
       color: var(--accent-hover);
     }
+  }
+
+  &:has(.hero-post__title-link:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   &__description {
@@ -102,9 +133,8 @@
     border-radius: var(--radius-sm);
     transition: background-color 0.2s ease, opacity 0.2s ease;
 
-    &:hover {
+    .hero-post:hover & {
       background-color: var(--accent-fill-hover);
-      color: var(--white);
     }
   }
 
