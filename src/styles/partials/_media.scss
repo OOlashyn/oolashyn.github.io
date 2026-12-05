@@ -14,8 +14,10 @@
     max-width: 95%;
   }
 
-  // The post list: at least 16px from the screen edge (95% left about 10px)
-  .content.wrapper {
+  // The post list and the appeal above the footer: at least 16px from the screen edge (95% left
+  // about 10px)
+  .content.wrapper,
+  .footer-appeal {
     max-width: calc(100% - 2 * var(--space-4));
   }
 
