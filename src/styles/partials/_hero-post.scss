@@ -56,11 +56,12 @@
   border: 1px solid var(--light-brd-color);
   background-color: var(--card-bg-color);
   margin-bottom: var(--space-6);
-  min-height: 380px;
+  // With the image column at half the card, a 3:2 cover keeps most of its width
+  min-height: 340px;
 
   &__image-link {
     display: block;
-    flex: 0 0 42%;
+    flex: 0 0 50%;
     overflow: hidden;
   }
 
@@ -209,6 +210,27 @@
 
     &__description {
       margin-bottom: var(--space-4);
+    }
+  }
+
+  // Phones: a shorter image and a clamped description, so the list starts on the first screen
+  @media (max-width: $bp-phone) {
+    margin-bottom: var(--space-4);
+
+    &__image-link {
+      aspect-ratio: 2 / 1;
+    }
+
+    &__content {
+      padding: var(--space-4);
+    }
+
+    &__description {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      overflow: hidden;
     }
   }
 }
