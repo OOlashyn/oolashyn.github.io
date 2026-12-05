@@ -110,11 +110,11 @@ $measure: 40rem;
   position: relative;
   margin-bottom: var(--space-6);
   h1 {
-    font-family: var(--font-lato);
-    font-weight: 700;
+    font-family: var(--font-heading);
+    font-weight: 600;
     font-size: clamp(1.875rem, 1.25rem + 2.5vw, 2.75rem);
     line-height: 1.15;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.025em;
     text-align: center;
     margin: 0 0 var(--space-3);
   }

@@ -65,7 +65,7 @@
 
 .about-eyebrow {
   margin: 0 0 4px;
-  font-family: var(--font-lato);
+  font-family: var(--font-heading);
   font-size: 1rem;
   letter-spacing: 0.04em;
   color: var(--light-gray);
@@ -74,14 +74,15 @@
 .about-name {
   margin: 0;
   font-size: clamp(2rem, 6cqi, 3.25rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
+  letter-spacing: -0.025em;
   color: var(--main-h-color);
 }
 
 .about-role {
   margin: 10px 0 0;
-  font-family: var(--font-lato);
+  font-family: var(--font-heading);
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--accent);
@@ -120,7 +121,7 @@
   // Same colors and type as the header's Subscribe button (.nav-subscribe-btn)
   background-color: var(--accent-fill);
   color: var(--white);
-  font-family: var(--font-lato);
+  font-family: var(--font-heading);
   font-size: 0.9375rem;
   font-weight: 700;
   text-decoration: none;
@@ -184,7 +185,7 @@
     border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
     border-radius: var(--radius-full);
     background-color: color-mix(in srgb, var(--accent) 8%, transparent);
-    font-family: var(--font-lato);
+    font-family: var(--font-heading);
     font-size: 0.85rem;
     color: var(--main-h-color);
   }
@@ -215,7 +216,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-family: var(--font-lato);
+    font-family: var(--font-heading);
     font-weight: 700;
     color: var(--accent);
     text-decoration: none;
@@ -282,7 +283,7 @@
 
   a {
     flex: 1 1 320px;
-    font-family: var(--font-lato);
+    font-family: var(--font-heading);
     font-size: 1.1rem;
     color: var(--main-h-color);
     text-decoration: none;

@@ -8,11 +8,11 @@
 
 .home-intro__title {
   margin: 0;
-  font-family: var(--font-lato);
+  font-family: var(--font-heading);
   font-size: clamp(1.875rem, 1.4rem + 2vw, 2.5rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
   color: var(--main-h-color);
   text-wrap: balance;
 }
@@ -95,9 +95,10 @@
   &__title {
     margin: 0 0 1rem;
     font-size: clamp(1.5rem, 3vw, 2.1rem);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.2;
-    font-family: var(--font-lato);
+    letter-spacing: -0.02em;
+    font-family: var(--font-heading);
   }
 
   // Stretched over the whole card; the card shows the focus ring instead

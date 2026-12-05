@@ -9,7 +9,7 @@
   margin-top: var(--space-6);
   padding-bottom: var(--space-6);
   border-bottom: 1px solid var(--post-page-footer);
-  font-family: var(--font-lato);
+  font-family: var(--font-heading);
 }
 
 .post-meta__inner {
@@ -30,7 +30,7 @@
 // Same label style as the TOC's "On this page"
 .post-meta__label {
   margin: 0;
-  font-family: var(--font-lato);
+  font-family: var(--font-heading);
   font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.4;

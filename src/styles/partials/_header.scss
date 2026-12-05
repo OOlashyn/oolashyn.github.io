@@ -1,7 +1,7 @@
 @use "breakpoints" as *;
 
 .main-header {
-  font-family: var(--font-lato);
+  font-family: var(--font-heading);
   background-color: var(--main-bg-color);
   box-shadow: var(--shadow-sm);
 
@@ -71,7 +71,7 @@
   border: none;
   border-radius: var(--radius-sm);
   padding: 0.4rem 1.1rem;
-  font-family: var(--font-lato);
+  font-family: var(--font-heading);
   font-size: 0.9375rem;
   font-weight: 700;
   cursor: pointer;

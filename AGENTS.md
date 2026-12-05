@@ -214,6 +214,10 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   rail (`_post-meta.scss`: tags, share) on the left, the TOC on the right.
   Narrower, the TOC is a collapsed bar that sticks to the top while the reader is in the post
   and names the current section, and the rail becomes a row after the post.
+- Fonts are self-hosted through Astro's font API (`fonts` in `astro.config.mjs`, `<Font>` in
+  `Head.astro`): Inter for body text (`--font-body`), Geist for headings and interface text
+  (`--font-heading`; headings at 600 with slightly tight tracking, small labels at 700) and
+  Geist Mono for code (`--font-mono`, not preloaded).
 - CSS classes use `kebab-case`.
 - Font sizes use `rem` and media queries use the `em` breakpoints in `partials/_breakpoints.scss`
   (`@use "breakpoints" as *;`), so text and layout follow the reader's text size. Don't set a

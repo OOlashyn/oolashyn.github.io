@@ -10,8 +10,9 @@
   h1 {
     margin: 0;
     font-size: clamp(2rem, 6vw, 3rem);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.1;
+    letter-spacing: -0.025em;
     color: var(--main-h-color);
   }
 
@@ -30,7 +31,7 @@
   align-items: center;
   gap: 8px;
   margin-top: 20px;
-  font-family: var(--font-lato);
+  font-family: var(--font-heading);
   font-weight: 700;
   color: var(--accent);
   text-decoration: none;
@@ -50,7 +51,7 @@
   h2 {
     margin: 0 0 20px;
     font-size: 1.6rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--main-h-color);
   }
 }
@@ -176,7 +177,7 @@
     border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
     border-radius: var(--radius-full);
     background-color: color-mix(in srgb, var(--accent) 8%, transparent);
-    font-family: var(--font-lato);
+    font-family: var(--font-heading);
     font-size: 0.8rem;
     color: var(--main-h-color);
   }

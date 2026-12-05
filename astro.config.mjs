@@ -36,12 +36,23 @@ export default defineConfig({
       weights: ['300 700'],
       styles: ['normal', 'italic'],
     },
+    // Headings and interface text (nav, labels, buttons): variable, one file for every weight
     {
       provider: fontProviders.google(),
-      name: 'Lato',
-      cssVariable: '--font-lato',
-      weights: [300, 400, 700],
+      name: 'Geist',
+      cssVariable: '--font-heading',
+      weights: ['300 700'],
       styles: ['normal'],
+    },
+    // Code. Not preloaded: only pages with code download it. A named font comes first in the
+    // stack, so code never falls into the `monospace, monospace` size trick (see _base.scss).
+    {
+      provider: fontProviders.google(),
+      name: 'Geist Mono',
+      cssVariable: '--font-mono',
+      weights: ['400 700'],
+      styles: ['normal'],
+      fallbacks: ['ui-monospace', 'Menlo', 'Consolas', 'monospace'],
     },
   ],
   integrations: [

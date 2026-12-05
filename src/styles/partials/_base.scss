@@ -24,10 +24,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+// Geist headings at 600 over Inter body at 400: the faces are close, so weight, size and
+// slightly tight tracking carry the difference. Small interface labels stay at 700.
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-lato);
-  font-weight: 700;
+  font-family: var(--font-heading);
+  font-weight: 600;
   line-height: 1.25;
+  letter-spacing: -0.01em;
   // Even line lengths instead of a lone word on the last line (short text only: the
   // algorithm is costly and gives up beyond ~6 lines)
   text-wrap: balance;
@@ -60,7 +63,7 @@ p, blockquote, li {
   z-index: 300;
   padding: 0.6rem 1rem;
   border-radius: var(--radius-sm);
-  font-family: var(--font-lato);
+  font-family: var(--font-heading);
   font-weight: 700;
   color: var(--white);
   background-color: var(--accent-fill);
@@ -112,11 +115,14 @@ blockquote {
 
 pre {
   padding: 16px 32px;
+  font-family: var(--font-mono);
   overflow-x: auto;
   // 15px: a little smaller than body text (16px, 18px in posts), with more room for long lines
   font-size: 0.9375rem;
 
+  // normalize sets `monospace, monospace` on code itself
   code {
+    font-family: inherit;
     border: 0;
     padding-right: 0;
     padding-left: 0;
@@ -200,11 +206,12 @@ th {
 }
 
 // Inline code stands out from the body text in each theme (black in light, white in dark).
-// A named font first, so the size never depends on the `monospace, monospace` trick in normalize.
-// font-size-adjust matches the x-height of Inter (0.55), so code sits evenly in the line.
+// Geist Mono (--font-mono) names a font first, so the size never depends on the
+// `monospace, monospace` trick in normalize. font-size-adjust matches the x-height of Inter
+// (0.55), so code sits evenly in the line.
 :not(pre) > code {
   color: var(--inline-code-color);
-  font-family: Consolas, ui-monospace, Menlo, 'Liberation Mono', monospace;
+  font-family: var(--font-mono);
   font-size-adjust: 0.55;
 
   @supports not (font-size-adjust: 0.55) {

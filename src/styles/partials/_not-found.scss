@@ -14,9 +14,9 @@
 .not-found .not-found__code,
 .not-found__message .not-found__code {
   margin: 0;
-  font-family: var(--font-lato);
+  font-family: var(--font-heading);
   font-size: clamp(4rem, 3rem + 5vw, 7rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--white);
@@ -24,9 +24,9 @@
 
 .not-found__title {
   margin: var(--space-3) 0 0;
-  font-family: var(--font-lato);
+  font-family: var(--font-heading);
   font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
 }
 
