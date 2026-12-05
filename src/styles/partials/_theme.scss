@@ -54,7 +54,9 @@
   --card-title-color: light-dark(var(--dark-gray), hsl(0 0% 85%));
   // Secondary links (tags, pagination): quiet until hovered
   --link-muted-color: light-dark(#101010a8, var(--violet-300));
-  --tag-date-color: light-dark(var(--violet-900), var(--violet-300));
+  // Dates, counts, reading time and helper notes: a muted neutral, so violet only marks what
+  // the reader can act on (links, focus, active states). 5.3:1 on white, 7:1 on the dark page.
+  --meta-text-color: light-dark(#6b6b70, hsl(0 0% 66%));
   // Icon-only controls (share, search, theme): 3:1 or more against the page in both themes
   --icon-color: light-dark(#6b6b70, var(--light-gray));
   // Placeholder text in inputs: 4.5:1 on the input's background in both themes

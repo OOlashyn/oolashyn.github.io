@@ -138,7 +138,7 @@ $measure: 40rem;
     gap: var(--space-1) var(--space-5);
     margin: 0;
     font-size: 0.9375rem;
-    color: var(--tag-date-color);
+    color: var(--meta-text-color);
   }
 
   .page-date__item {
@@ -233,7 +233,7 @@ $measure: 40rem;
   .newsletter__note {
     margin: var(--space-2) 0 0;
     font-size: 0.875rem;
-    color: var(--tag-date-color);
+    color: var(--meta-text-color);
   }
 
   // Only override border-radius — let _newsletter.scss handle layout/colors
