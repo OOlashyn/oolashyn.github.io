@@ -1,6 +1,6 @@
 // "About this post" (PostLayout.astro): tags and share links. A row after the post on narrow
-// screens; on wide ones a sticky rail left of the post that also shows the date and reading
-// time, mirroring the TOC sidebar on the right so the page is balanced.
+// screens; on wide ones a sticky rail left of the post, mirroring the TOC sidebar on the right so
+// the page is balanced. The date and reading time show once, under the title.
 
 @use "post-page";
 @use "toc";
@@ -18,18 +18,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4) var(--space-6);
-}
-
-// The date and reading time already sit under the title; only the rail repeats them
-.post-meta__facts {
-  display: none;
-  margin: 0;
-
-  dd {
-    margin: 0;
-    font-size: 0.9375rem;
-    color: var(--main-text-color);
-  }
 }
 
 .post-meta__group {
@@ -133,13 +121,6 @@
     // Lines the first label up with the TOC's heading
     padding: 12px 16px 0 0;
     text-align: end;
-  }
-
-  .post-meta__facts {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: var(--space-5);
   }
 
   .post-meta__group {

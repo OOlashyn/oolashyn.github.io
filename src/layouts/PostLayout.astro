@@ -3,7 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import Footer from '@/components/Footer.astro';
 import UkraineAppeal from '@/components/UkraineAppeal.astro';
 import Newsletter from '@/components/Newsletter.astro';
-import RecentPosts from '@/components/RecentPosts.astro';
+import ReadNext from '@/components/ReadNext.astro';
 import Giscus from '@/components/Giscus.astro';
 import CopyCode from '@/components/CopyCode.astro';
 import CoverImage from '@/components/CoverImage.astro';
@@ -63,20 +63,10 @@ const dateStr = formatPostDate(date);
           <UkraineAppeal />
           <Newsletter />
           {/* Tags and share links. Wide screens: a sticky rail left of the post (mirroring the
-               TOC on the right) that also repeats the date and reading time. Narrower: a row
-               after the post. */}
+               TOC on the right). Narrower: a row after the post. The date and reading time
+               show once, under the title. */}
           <aside class="post-meta" aria-label="About this post" data-pagefind-ignore>
             <div class="post-meta__inner">
-              <dl class="post-meta__facts">
-                <div>
-                  <dt class="post-meta__label">Published</dt>
-                  <dd><time datetime={date.toISOString()}>{dateStr}</time></dd>
-                </div>
-                <div>
-                  <dt class="post-meta__label">Reading time</dt>
-                  <dd>{readingTime} min</dd>
-                </div>
-              </dl>
               {tags.length > 0 && (
                 <div class="post-meta__group">
                   <h2 class="post-meta__label" id="post-meta-tags">Tags</h2>
@@ -121,7 +111,7 @@ const dateStr = formatPostDate(date);
               </div>
             </div>
           </aside>
-          <RecentPosts />
+          <ReadNext tags={tags} />
           <Giscus />
         </div>
       </div>

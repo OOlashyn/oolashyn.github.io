@@ -12,16 +12,22 @@ if (!enabled && import.meta.env.DEV) {
 ---
 
 {enabled && (
-  <div
-    id="giscus-container"
-    class="giscus"
-    data-pagefind-ignore
-    data-repo={repo}
-    data-repo-id={repoId}
-    data-category={category}
-    data-category-id={categoryId}
-    data-term={term}
-  ></div>
+  <section class="comments" aria-labelledby="comments-title" data-pagefind-ignore>
+    <h2 class="comments__heading" id="comments-title">Comments</h2>
+    <p class="comments__intro">
+      Comments and reactions are GitHub Discussions: sign in with GitHub to join in.
+    </p>
+    {/* Holds space for the lazy iframe, so the footer doesn't jump when it loads */}
+    <div
+      id="giscus-container"
+      class="giscus"
+      data-repo={repo}
+      data-repo-id={repoId}
+      data-category={category}
+      data-category-id={categoryId}
+      data-term={term}
+    ></div>
+  </section>
 )}
 
 <script>

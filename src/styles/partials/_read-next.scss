@@ -1,0 +1,91 @@
+// "Read next" after a post (ReadNext.astro): two rows with a thumbnail, date and title, side by
+// side when there's room. Same stretched-link card pattern as the home page list
+// (_post-card.scss): the title link covers the row, which shows the focus ring.
+
+.read-next {
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--post-page-footer);
+}
+
+.read-next .read-next__heading {
+  margin: 0 0 var(--space-4);
+  font-size: 1.375rem;
+}
+
+.read-next__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-4) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.read-next__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+
+  &:has(.read-next__link:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: var(--radius-md);
+  }
+}
+
+.read-next__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background-color: var(--card-bg-color);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: scale 0.3s ease;
+
+    .read-next__card:hover & {
+      scale: 1.03;
+    }
+  }
+}
+
+.read-next__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.read-next__date {
+  font-size: 0.875rem;
+  color: var(--tag-date-color);
+}
+
+.read-next .read-next__title {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+
+.read-next .read-next__link {
+  color: var(--card-title-color);
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  .read-next__card:hover & {
+    color: var(--accent-hover);
+  }
+}

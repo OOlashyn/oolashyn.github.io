@@ -211,7 +211,7 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
 - Post pages (`PostLayout.astro`) have no card: the text sits on the page under the cover, whose
   bottom fades into the background. From `$toc-sidebar-min` (84.5em, in `_toc.scss`; also in the
   `matchMedia` call in `TableOfContents.astro`) they become three columns: the "About this post"
-  rail (`_post-meta.scss`: date, reading time, tags, share) on the left, the TOC on the right.
+  rail (`_post-meta.scss`: tags, share) on the left, the TOC on the right.
   Narrower, the TOC folds above the text and the rail becomes a row after it.
 - CSS classes use `kebab-case`.
 - Font sizes use `rem` and media queries use the `em` breakpoints in `partials/_breakpoints.scss`
