@@ -24,6 +24,17 @@ $toc-sidebar-width: clamp(11rem, 50vw - 29rem, 13.75rem);
   border-radius: var(--radius-md);
   background-color: var(--card-bg-color);
   box-shadow: var(--shadow-sm);
+
+  // A closed <details> doesn't lay out its content, so the native scrollspy marks no link and the
+  // collapsed bar can't name the section. Keep the list laid out but hidden: no height, out of the
+  // tab order and the accessibility tree.
+  &:not([open])::details-content {
+    content-visibility: visible;
+    display: block;
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
 }
 
 .post-toc__summary {
