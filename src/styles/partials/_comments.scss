@@ -20,3 +20,13 @@
 .giscus {
   min-height: 20rem;
 }
+
+// giscus.app blocked or not answering (Giscus.astro)
+.comments__fallback {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.giscus[hidden] {
+  display: none;
+}

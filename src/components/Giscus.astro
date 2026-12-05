@@ -27,6 +27,13 @@ if (!enabled && import.meta.env.DEV) {
       data-category-id={categoryId}
       data-term={term}
     ></div>
+    {/* Shown instead when giscus.app is blocked or doesn't answer (content blockers, offline) */}
+    <p class="comments__fallback" hidden>
+      Comments didn't load.
+      <a href={`https://github.com/${repo}/discussions?discussions_q=${encodeURIComponent(term)}`}>
+        Open the discussion on GitHub
+      </a>
+    </p>
   </section>
 )}
 
@@ -66,8 +73,34 @@ if (!enabled && import.meta.env.DEV) {
     script.setAttribute('data-loading', 'lazy');
     script.setAttribute('crossorigin', 'anonymous');
     script.async = true;
+    script.addEventListener('error', showFallback);
 
     container.appendChild(script);
+  }
+
+  // Giscus messages the page once its iframe has loaded. If nothing arrives within a while of
+  // the comments coming into view (the iframe is lazy), assume it is blocked and link to GitHub.
+  let giscusAnswered = false;
+  const fallbackDelay = 10000;
+
+  function showFallback(): void {
+    if (giscusAnswered) return;
+    const container = document.getElementById('giscus-container');
+    const fallback = document.querySelector<HTMLElement>('.comments__fallback');
+    if (!container || !fallback) return;
+    container.hidden = true;
+    fallback.hidden = false;
+  }
+
+  function watchForAnswer(): void {
+    const container = document.getElementById('giscus-container');
+    if (!container) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      setTimeout(showFallback, fallbackDelay);
+    });
+    observer.observe(container);
   }
 
   function sendThemeToIframe(): void {
@@ -79,6 +112,7 @@ if (!enabled && import.meta.env.DEV) {
   }
 
   loadGiscus();
+  watchForAnswer();
 
   document.addEventListener('themechange', sendThemeToIframe);
 
@@ -86,7 +120,14 @@ if (!enabled && import.meta.env.DEV) {
   // to go; Giscus messages the page once it has loaded, so sync the theme then
   function onGiscusMessage(event: MessageEvent): void {
     if (event.origin !== 'https://giscus.app') return;
+    giscusAnswered = true;
     window.removeEventListener('message', onGiscusMessage);
+    // A slow load that answered after the fallback showed: put the comments back
+    const container = document.getElementById('giscus-container');
+    if (container?.hidden) {
+      container.hidden = false;
+      document.querySelector<HTMLElement>('.comments__fallback')?.setAttribute('hidden', '');
+    }
     sendThemeToIframe();
   }
   window.addEventListener('message', onGiscusMessage);
