@@ -14,6 +14,11 @@
     max-width: 95%;
   }
 
+  // The post list: at least 16px from the screen edge (95% left about 10px)
+  .content.wrapper {
+    max-width: calc(100% - 2 * var(--space-4));
+  }
+
   .page-content {
     margin-top: calc(-1 * var(--space-7));
     padding: var(--space-4);

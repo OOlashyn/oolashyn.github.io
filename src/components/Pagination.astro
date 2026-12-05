@@ -1,25 +1,39 @@
 ---
+// Links between pages of the post list (index.astro, page[page].astro). A three-column grid keeps
+// "Newer" on the left, the page count in the middle and "Older" on the right on every page, even
+// when one of them is missing. The last page offers the tags page instead of "Older posts".
 import { Icon } from 'astro-icon/components';
 
 interface Props {
   previousUrl?: string;
   nextUrl?: string;
+  currentPage?: number;
+  lastPage?: number;
 }
 
-const { previousUrl, nextUrl } = Astro.props;
+const { previousUrl, nextUrl, currentPage, lastPage } = Astro.props;
+const isLastPage = currentPage !== undefined && currentPage > 1 && !nextUrl;
 ---
 
 {(previousUrl || nextUrl) && (
-  <div class="pagination clearfix">
+  <nav class="pagination" aria-label="Pagination">
     {previousUrl && (
-      <a href={previousUrl} class="previous">
-        <Icon name="lucide:chevron-left" aria-hidden="true" /> Previous
+      <a href={previousUrl} class="pagination__link pagination__link--newer" rel="prev">
+        <Icon name="lucide:chevron-left" aria-hidden="true" /> Newer posts
       </a>
+    )}
+    {currentPage !== undefined && lastPage !== undefined && lastPage > 1 && (
+      <p class="pagination__status">Page {currentPage} of {lastPage}</p>
     )}
     {nextUrl && (
-      <a href={nextUrl} class="next">
-        Next <Icon name="lucide:chevron-right" aria-hidden="true" />
+      <a href={nextUrl} class="pagination__link pagination__link--older" rel="next">
+        Older posts <Icon name="lucide:chevron-right" aria-hidden="true" />
       </a>
     )}
-  </div>
+    {isLastPage && (
+      <a href="/tags/" class="pagination__link pagination__link--older">
+        Browse by tag <Icon name="lucide:chevron-right" aria-hidden="true" />
+      </a>
+    )}
+  </nav>
 )}

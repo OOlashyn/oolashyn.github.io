@@ -2,8 +2,13 @@
 
 // The home page's headline (its h1) and the line under it, above the hero. Same face and weight
 // as post titles, a step smaller.
-.home-intro {
+.home-intro,
+.list-intro {
   margin: var(--space-4) 0 var(--space-6);
+
+  @media (max-width: $bp-tablet) {
+    margin: var(--space-2) 0 var(--space-4);
+  }
 }
 
 .home-intro__title {
@@ -17,6 +22,22 @@
   text-wrap: balance;
 }
 
+.list-intro__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--main-h-color);
+}
+
+.list-intro__meta {
+  margin: var(--space-2) 0 0;
+  font-size: 0.875rem;
+  color: var(--meta-text-color);
+}
+
 .home-intro__lede {
   margin: var(--space-2) 0 0;
   font-size: 1.125rem;
@@ -25,6 +46,7 @@
   text-wrap: pretty;
 }
 
+// The newest post: image beside the text on wide screens, above it on narrow ones
 .hero-post {
   position: relative;
   display: flex;
@@ -33,7 +55,7 @@
   overflow: hidden;
   border: 1px solid var(--light-brd-color);
   background-color: var(--card-bg-color);
-  margin-bottom: 2rem;
+  margin-bottom: var(--space-6);
   min-height: 380px;
 
   &__image-link {
@@ -47,58 +69,39 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.4s ease;
 
-    .hero-post:hover & {
-      transform: scale(1.03);
+    @media (prefers-reduced-motion: no-preference) {
+      transition: scale 0.4s ease;
+
+      .hero-post:hover & {
+        scale: 1.03;
+      }
     }
   }
 
   &__content {
     flex: 1;
-    padding: 2rem 2rem 2rem 2.5rem;
+    padding: var(--space-6) var(--space-6) var(--space-6) var(--space-7);
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
 
-  &__meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin: 0 0 0.75rem;
-  }
-
-  // Above the stretched title link, so the tag stays its own link
-  &__tags {
-    position: relative;
-    z-index: 1;
-    list-style: none;
-    padding: 0;
-    display: flex;
-    margin: 0;
-  }
-
+  // Same style as the dates in the list below
   &__date {
-    font-size: 0.85rem;
+    margin-bottom: var(--space-2);
+    font-size: 0.875rem;
     color: var(--meta-text-color);
-    white-space: nowrap;
-    display: flex;
-    align-items: center;
-
-    svg {
-      margin-right: 0.35rem;
-      flex-shrink: 0;
-    }
   }
 
   &__title {
-    margin: 0 0 1rem;
+    margin: 0 0 var(--space-4);
     font-size: clamp(1.5rem, 3vw, 2.1rem);
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.02em;
     font-family: var(--font-heading);
+    text-wrap: balance;
   }
 
   // Stretched over the whole card; the card shows the focus ring instead
@@ -130,26 +133,60 @@
     color: var(--main-text-color);
     font-size: 1rem;
     line-height: 1.6;
-    margin: 0 0 1.75rem;
-    flex: 1;
+    margin: 0 0 var(--space-5);
+    text-wrap: pretty;
   }
 
+  // Tags on the left, "Read article" on the right
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  // Above the stretched title link, so tags stay their own links
+  &__tags {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+  }
+
+  // A text link, not a button: the whole card is the link (the title's ::after)
   &__cta {
     display: inline-flex;
     align-items: center;
-    gap: 0.4em;
-    align-self: flex-start;
-    padding: 0.6rem 1.4rem;
-    background-color: var(--accent-fill);
-    color: var(--white);
-    text-decoration: none;
-    font-weight: 700;
+    gap: 0.35em;
+    margin-inline-start: auto;
+    color: var(--accent);
+    font-family: var(--font-heading);
+    font-weight: 600;
     font-size: 0.9375rem;
-    border-radius: var(--radius-sm);
-    transition: background-color 0.2s ease, opacity 0.2s ease;
+
+    svg {
+      width: 1.1em;
+      height: 1.1em;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      svg {
+        transition: translate 0.2s ease;
+      }
+
+      .hero-post:hover & svg {
+        translate: 0.2em 0;
+      }
+    }
 
     .hero-post:hover & {
-      background-color: var(--accent-fill-hover);
+      color: var(--accent-hover);
     }
   }
 
@@ -159,16 +196,19 @@
 
     &__image-link {
       flex: unset;
-      height: 240px;
+      aspect-ratio: 16 / 9;
     }
 
     &__content {
-      padding: 1.25rem;
+      padding: var(--space-4) var(--space-4) var(--space-5);
     }
 
-    &__cta {
-      align-self: stretch;
-      text-align: center;
+    &__title {
+      margin-bottom: var(--space-3);
+    }
+
+    &__description {
+      margin-bottom: var(--space-4);
     }
   }
 }

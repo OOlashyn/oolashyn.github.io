@@ -8,16 +8,23 @@ interface Props {
   description?: string;
   previousUrl?: string;
   nextUrl?: string;
+  currentPage?: number;
+  lastPage?: number;
 }
 
-const { title, description, previousUrl, nextUrl } = Astro.props;
+const { title, description, previousUrl, nextUrl, currentPage, lastPage } = Astro.props;
 ---
 
 <BaseLayout title={title} description={description}>
   <div class="flex-container">
     <main id="content" tabindex="-1" class="content wrapper">
       <slot />
-      <Pagination previousUrl={previousUrl} nextUrl={nextUrl} />
+      <Pagination
+        previousUrl={previousUrl}
+        nextUrl={nextUrl}
+        currentPage={currentPage}
+        lastPage={lastPage}
+      />
     </main>
     <Footer />
   </div>

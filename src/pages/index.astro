@@ -10,11 +10,14 @@ import { getSortedPosts } from '@/utils';
 const [heroPost, ...rest] = await getSortedPosts();
 const posts = rest.slice(0, siteConfig.postsPerPage);
 const nextUrl = rest.length > siteConfig.postsPerPage ? '/page2/' : undefined;
+const lastPage = Math.ceil(rest.length / siteConfig.postsPerPage);
 ---
 
 <HomeLayout
   description={siteConfig.description}
   nextUrl={nextUrl}
+  currentPage={1}
+  lastPage={lastPage}
 >
   <header class="home-intro">
     <h1 class="home-intro__title">{siteConfig.tagline}</h1>

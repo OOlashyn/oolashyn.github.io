@@ -54,12 +54,11 @@ export function getReadingTime(source: string): number {
 }
 
 /**
- * Format a post date for display, e.g. "06 Oct 2026".
+ * Format a post date for display, e.g. "6 Oct 2026".
  */
 export function formatPostDate(date: Date): string {
-  return date.toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+  // Day month year, e.g. "5 Dec 2026". The month comes from en-US: en-GB abbreviates
+  // September as "Sept", the only four-letter month.
+  const month = date.toLocaleDateString('en-US', { month: 'short' });
+  return `${date.getDate()} ${month} ${date.getFullYear()}`;
 }

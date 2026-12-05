@@ -1,7 +1,7 @@
 ---
 // The newest post on the home page. The title is the only link to the post: its ::after covers
-// the card (see _hero-post.scss), so the image and the "Read article" button are clickable
-// without being extra tab stops. The tag link sits above it.
+// the card (see _hero-post.scss), so the image and "Read article" are clickable without being
+// extra tab stops. The tag links sit above it and come after the title in the reading order.
 import type { CollectionEntry } from 'astro:content';
 import { formatPostDate, getPostUrl, getTagUrl } from '@/utils';
 import { Icon } from 'astro-icon/components';
@@ -12,10 +12,10 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const category = post.data.tags?.[0] ?? null;
+const tags = post.data.tags ?? [];
 ---
 
-<div class="hero-post">
+<article class="hero-post">
   <div class="hero-post__image-link">
     <CoverImage
       src={post.data.img}
@@ -25,21 +25,9 @@ const category = post.data.tags?.[0] ?? null;
     />
   </div>
   <div class="hero-post__content">
-    <div class="hero-post__meta">
-      {category && (
-        <ul class="tag-list hero-post__tags">
-          <li class="tag">
-            <a href={getTagUrl(category)} class="tag-link">#{category}</a>
-          </li>
-        </ul>
-      )}
-      <span class="hero-post__date">
-        <Icon name="lucide:calendar" aria-hidden="true" />
-        <time datetime={post.data.date.toISOString()}>
-          {formatPostDate(post.data.date)}
-        </time>
-      </span>
-    </div>
+    <time class="hero-post__date" datetime={post.data.date.toISOString()}>
+      {formatPostDate(post.data.date)}
+    </time>
     <h2 class="hero-post__title">
       <a href={getPostUrl(post.id)} class="hero-post__title-link">
         {post.data.title}
@@ -48,8 +36,17 @@ const category = post.data.tags?.[0] ?? null;
     <p class="hero-post__description">
       {post.data.cardDescription || post.data.description}
     </p>
-    <span class="hero-post__cta" aria-hidden="true">
-      Read article <Icon name="lucide:arrow-right" />
-    </span>
+    <footer class="hero-post__footer">
+      {tags.length > 0 && (
+        <ul class="hero-post__tags">
+          {tags.map((tag) => (
+            <li><a href={getTagUrl(tag)} class="tag-link">#{tag}</a></li>
+          ))}
+        </ul>
+      )}
+      <span class="hero-post__cta" aria-hidden="true">
+        Read article <Icon name="lucide:arrow-right" />
+      </span>
+    </footer>
   </div>
-</div>
+</article>
