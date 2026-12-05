@@ -48,9 +48,14 @@ const dateStr = formatPostDate(date);
           <div class="header-page">
             <h1 class="page-title">{title}</h1>
             <p class="page-date">
-              <time datetime={date.toISOString()}>{dateStr}</time>
-              <span aria-hidden="true">·</span>
-              <span>{readingTime} min read</span>
+              <span class="page-date__item">
+                <Icon name="lucide:calendar" aria-hidden="true" />
+                <time datetime={date.toISOString()}>{dateStr}</time>
+              </span>
+              <span class="page-date__item">
+                <Icon name="lucide:clock" aria-hidden="true" />
+                {readingTime} min read
+              </span>
             </p>
           </div>
           <TableOfContents headings={headings} />

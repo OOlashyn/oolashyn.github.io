@@ -113,17 +113,48 @@ $measure: 40rem;
     line-height: 1.15;
     letter-spacing: -0.015em;
     text-align: center;
-    margin: 0 0 var(--space-5);
+    margin: 0 0 var(--space-3);
   }
-  // Date and reading time
+
+  // Closes the header: the logo's violet dot between two short hairlines. Decorative, so it's
+  // generated content with nothing for assistive technology to read.
+  &::after {
+    content: "";
+    display: block;
+    width: 7.5rem;
+    height: 7px;
+    margin: var(--space-5) auto 0;
+    background:
+      radial-gradient(circle, var(--logo-accent) 3.5px, transparent 4px) center / 7px 7px no-repeat,
+      linear-gradient(
+        to right,
+        var(--light-brd-color) calc(50% - 0.75rem),
+        transparent calc(50% - 0.75rem) calc(50% + 0.75rem),
+        var(--light-brd-color) calc(50% + 0.75rem)
+      ) center / 100% 1px no-repeat;
+  }
+
+  // Date and reading time, each with a decorative icon
   .page-date {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0 0.5em;
+    gap: var(--space-1) var(--space-5);
     margin: 0;
     font-size: 0.9375rem;
     color: var(--tag-date-color);
+  }
+
+  .page-date__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+
+    svg {
+      flex: none;
+      width: 1.05em;
+      height: 1.05em;
+    }
   }
 }
 
