@@ -3,7 +3,7 @@
 
 @use "post-page";
 
-$toc-sidebar-min: 88.75em; // 1420px at the default size; keep in sync with the matchMedia query in TableOfContents.astro
+$toc-sidebar-min: 84.5em; // 1352px at the default size; keep in sync with the matchMedia query in TableOfContents.astro
 $toc-sidebar-width: 220px;
 
 .post-toc {

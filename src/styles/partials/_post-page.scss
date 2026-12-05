@@ -19,6 +19,15 @@
 // How far the post card rises over the bottom of the cover image
 $cover-overlap: 80px;
 
+// Width of the reading column: about 70 characters of body text per line. Code, media and
+// tables break out of it to the card's full width.
+$measure: 40rem;
+
+// Narrower than other pages' 960px, so the sticky TOC fits beside the card on a 1366px laptop
+.article-page > .post-wrapper {
+  width: 52rem;
+}
+
 .page-content {
   margin-top: -$cover-overlap;
   margin-bottom: 100px;
@@ -27,6 +36,8 @@ $cover-overlap: 80px;
   border-top-left-radius: 20px;
   border-top-right-radius: 20px;
   box-shadow: 0px 1px 1px rgba(0, 0, 0, 0.3);
+  font-size: 1.125rem;
+  line-height: 1.7;
 
   p > img:only-child {
     display: block;
@@ -35,13 +46,58 @@ $cover-overlap: 80px;
   }
 }
 
+// Every block of the post sits in the reading column, centred in the card. Two classes, so
+// the inline margins win over the blocks' own `margin` shorthands (callouts, TOC).
+.article-page .page-content > * {
+  max-width: $measure;
+  margin-inline: auto;
+}
+
+// Wide blocks: code, screenshots, video and tables use the card's full width, and so do the
+// title and the blocks below the post
+.article-page .page-content > :is(
+  .header-page,
+  .code-bar,
+  pre,
+  table,
+  video,
+  .embed-container,
+  p:has(> img:only-child),
+  .recent-box,
+  .giscus
+) {
+  max-width: 100%;
+}
+
+// Section headings inside the post. rem, not em: the reading column is a fixed width.
+.page-content {
+  > h2 {
+    margin-block: 2.25rem 0.75rem;
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+    line-height: 1.25;
+  }
+
+  > h3 {
+    margin-block: 1.75rem 0.5rem;
+    font-size: 1.3125rem;
+    line-height: 1.3;
+  }
+
+  > h4 {
+    margin-block: 1.5rem 0.5rem;
+    font-size: 1.125rem;
+  }
+}
+
 .header-page {
   position: relative;
   margin-bottom: 30px;
   h1 {
     font-family: var(--font-lato);
-    font-weight: 400;
-    font-size: 2.25rem;
+    font-weight: 700;
+    font-size: clamp(1.875rem, 1.25rem + 2.5vw, 2.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
     text-align: center;
     margin: 0 0 20px;
   }

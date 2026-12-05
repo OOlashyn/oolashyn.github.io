@@ -15,7 +15,7 @@ html {
 }
 
 body {
-  font-family: var(--font-montserrat);
+  font-family: var(--font-body);
   color: var(--main-text-color);
   margin: 0;
   background-color: var(--main-bg-color);
@@ -25,7 +25,8 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-lato);
-  font-weight: 400;
+  font-weight: 700;
+  line-height: 1.25;
   // Even line lengths instead of a lone word on the last line (short text only: the
   // algorithm is costly and gives up beyond ~6 lines)
   text-wrap: balance;
@@ -75,10 +76,6 @@ main:focus {
   outline: none;
 }
 
-h3 {
-  font-weight: 600;
-}
-
 img {
   height: auto;
   max-width: 100%;
@@ -103,8 +100,8 @@ blockquote {
 pre {
   padding: 16px 32px;
   overflow-x: auto;
-  // 15px at the 16px body size: close to the text, with a little more room for long lines
-  font-size: 0.9375em;
+  // 15px: a little smaller than body text (16px, 18px in posts), with more room for long lines
+  font-size: 0.9375rem;
 
   code {
     border: 0;
@@ -191,13 +188,13 @@ th {
 
 // Inline code stands out from the body text in each theme (black in light, white in dark).
 // A named font first, so the size never depends on the `monospace, monospace` trick in normalize.
-// font-size-adjust matches the x-height of Montserrat (0.51), so code sits evenly in the line.
+// font-size-adjust matches the x-height of Inter (0.55), so code sits evenly in the line.
 :not(pre) > code {
   color: var(--inline-code-color);
   font-family: Consolas, ui-monospace, Menlo, 'Liberation Mono', monospace;
-  font-size-adjust: 0.51;
+  font-size-adjust: 0.55;
 
-  @supports not (font-size-adjust: 0.51) {
+  @supports not (font-size-adjust: 0.55) {
     font-size: 0.95em;
   }
 }

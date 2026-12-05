@@ -27,12 +27,14 @@ export default defineConfig({
   // Astro 7 defaults to 'jsx' whitespace stripping; keep v6's HTML-aware behaviour
   compressHTML: true,
   fonts: [
+    // Body text: a variable font made for reading at small sizes (one file covers every weight).
+    // Italic is a separate file, fetched only on pages that use it.
     {
       provider: fontProviders.google(),
-      name: 'Montserrat',
-      cssVariable: '--font-montserrat',
-      weights: [300, 400, 700],
-      styles: ['normal'],
+      name: 'Inter',
+      cssVariable: '--font-body',
+      weights: ['300 700'],
+      styles: ['normal', 'italic'],
     },
     {
       provider: fontProviders.google(),
