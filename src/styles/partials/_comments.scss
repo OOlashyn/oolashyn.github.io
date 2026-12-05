@@ -2,8 +2,6 @@
 // last thing on the page. "Show comments" loads the Giscus iframe in place and toggles to "Hide
 // comments"; "Open on GitHub" works without JavaScript.
 
-@use "breakpoints" as *;
-
 .comments {
   margin-top: var(--space-6);
 }
@@ -19,17 +17,21 @@
   color: var(--meta-text-color);
 }
 
+// On a line of its own under the sentence, flush with it: the sentence fills the line at every
+// width, so inline the links always wrapped, indented by the space meant to follow it
 .comments__actions {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-4);
-  margin-inline-start: var(--space-1);
+  margin-top: var(--space-1);
 
-  // Phones: on a line of its own under the sentence, flush left instead of indented by the space
-  // meant to follow it
-  @media (max-width: $bp-phone) {
-    display: flex;
-    margin: var(--space-1) 0 0;
+  // 44px tap targets on touch screens; the links stay text-sized
+  @media (pointer: coarse) {
+    > * {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 44px;
+    }
   }
 }
 

@@ -1,6 +1,6 @@
-// "About this post" (PostLayout.astro, script in PostTools.astro): reading tools and tags. On
+// "Reading tools" (PostLayout.astro, script in PostTools.astro): reading tools and tags. On
 // wide screens a sticky rail left of the post, mirroring the TOC sidebar on the right: time left
-// with a progress line, share and copy link, tags, back to top. Narrower, a row after the post
+// share and copy link, tags, then time left with a progress line and back to top. Narrower, a row after the post
 // with tags, share (plus the system share sheet) and copy link; the sticky TOC bar already says
 // where the reader is, so the progress and back to top are wide-screen only.
 
@@ -125,6 +125,11 @@
     content: "Copy link";
   }
 
+  // As tall as the share icons beside it on touch screens
+  @media (pointer: coarse) {
+    min-block-size: 44px;
+  }
+
   &:hover {
     color: var(--accent-hover);
   }
@@ -150,9 +155,21 @@
   }
 }
 
+// Shown under Copy link when the clipboard is blocked (CopyCode.astro), selected for copying
+.copy-link-fallback {
+  inline-size: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--light-brd-color);
+  border-radius: var(--radius-sm);
+  background-color: var(--main-bg-color);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: var(--main-text-color);
+}
+
 // Time left and back to top (wide screens) appear once the title has scrolled away
-// (PostTools.astro): under the title, the date line already gives the reading time. Hidden, not
-// removed, so the share and tags below don't move. Without JavaScript they stay visible.
+// (PostTools.astro): under the title, the date line already gives the reading time. Last in the
+// rail, so nothing moves when they appear. Without JavaScript they stay visible.
 .js .post-meta:not(.post-meta--past-title) :is(.post-meta__progress, .post-meta__top) {
   visibility: hidden;
   opacity: 0;
@@ -321,5 +338,28 @@
 
   .post-meta__tags {
     justify-content: flex-end;
+  }
+
+  // Posts with too few sections for a TOC (most 2019-2021 posts): the rail takes the TOC's
+  // column instead of leaving the right one empty, aligned towards the text like the TOC
+  .page-content:not(:has(.post-toc)) {
+    .post-meta {
+      right: auto;
+      left: calc(100% + 24px);
+    }
+
+    .post-meta__inner,
+    .post-meta__group {
+      align-items: flex-start;
+    }
+
+    .post-meta__inner {
+      padding: 12px 0 0 16px;
+      text-align: start;
+    }
+
+    .post-meta__tags {
+      justify-content: flex-start;
+    }
   }
 }

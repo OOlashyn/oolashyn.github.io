@@ -180,6 +180,23 @@ $toc-sidebar-width: clamp(11rem, 50vw - 29rem, 13.75rem);
   }
 }
 
+// The collapsed bar's list, opened on tablets: taller rows for a thumb (about 32px each)
+@media (max-width: $toc-sidebar-min) {
+  .post-toc__list {
+    li {
+      margin: 0;
+    }
+
+    ol {
+      margin-top: 0;
+    }
+
+    a {
+      padding-block: 0.3rem;
+    }
+  }
+}
+
 @media (min-width: $toc-sidebar-min) {
   // Spans the whole post, so the list inside can stick while the reader scrolls through it.
   // Starts below the cover image, which the post content overlaps at the top.
@@ -238,11 +255,12 @@ $toc-sidebar-width: clamp(11rem, 50vw - 29rem, 13.75rem);
   }
 }
 
-// Post pages from the three-column width: the header spans the rail, post and TOC together (52rem
-// post + two side columns with 24px gaps), so the logo lines up with the rail and the icons with
-// the TOC. Here rather than in _header.scss because this file owns the breakpoint.
+// Post pages from the three-column width: the header and footer span the rail, post and TOC
+// together (52rem post + two side columns with 24px gaps), so the logo and the footer links line
+// up with the rail, the icons and the copyright with the TOC. Here rather than in _header.scss
+// because this file owns the breakpoint.
 @media (min-width: $toc-sidebar-min) {
-  :root:has(.article-page) .main-header > .wrapper {
+  :root:has(.article-page) :is(.main-header, .main-footer) > .wrapper {
     width: calc(52rem + 2 * (#{$toc-sidebar-width} + 24px));
     max-width: calc(100% - 2rem);
   }

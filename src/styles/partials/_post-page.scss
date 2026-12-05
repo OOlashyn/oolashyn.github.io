@@ -11,31 +11,23 @@
   background-color: var(--main-bg-color);
   overflow: hidden;
 
+  // Only the bottom of the cover fades into the page, so the title can sit over it with no
+  // card behind: the image itself fades (a mask) onto the box's page colour, about 85% page
+  // colour where the title starts, for contrast on busy covers. A gradient laid over the image
+  // left a hairline: the image's bottom edge sits on a fractional pixel and one row of it
+  // showed below the overlay's end (light-theme stops in _theme.scss).
   .cover-image {
     display: block;
     height: 100%;
     width: 100%;
     object-fit: cover;
+    mask-image: linear-gradient(to bottom, #000 55%, rgb(0 0 0 / 0.45) 80%, transparent);
   }
 
   // On a phone, so the title and the first paragraph show on the first screen (45svh left about
   // three lines of the post)
   @media (max-width: $bp-phone) {
     height: clamp(12rem, 30svh, 16rem);
-  }
-
-  // Only the bottom of the cover fades into the page, so the title can sit over it with no
-  // card behind. About 85% page colour where the title starts, for contrast on busy covers.
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to bottom,
-      transparent 55%,
-      color-mix(in oklab, var(--main-bg-color) 55%, transparent) 80%,
-      var(--main-bg-color)
-    );
   }
 }
 

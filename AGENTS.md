@@ -211,12 +211,13 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
 - Post pages (`PostLayout.astro`) have no card: the text sits on the page under the cover, whose
   bottom fades into the background. From `$toc-sidebar-min` (80em, in `_toc.scss`; also in the
   `matchMedia` call in `TableOfContents.astro`) they become three columns, whose side columns
-  grow from 176px to 220px with the screen: the "About this post"
-  rail on the left, the TOC on the right. The rail holds reading tools (`_post-meta.scss`,
-  script in `PostTools.astro`), the time left and back to top shown once the title scrolls away:
-  time left (from `readingTime` and the article's scroll, with a
-  progress line on a view timeline over the same range), share links, "Copy link" (the code
-  blocks' copy handler in `CopyCode.astro`), tags, and "Back to top" (lands on the title).
+  grow from 176px to 220px with the screen: the "Reading tools" rail on the left, the TOC on
+  the right (posts without a TOC put the rail in the right column). The rail
+  (`_post-meta.scss`, script in `PostTools.astro`) holds share links, "Copy link" (the code
+  blocks' copy handler in `CopyCode.astro`), tags, then, once the title scrolls away, time left
+  (from `readingTime` and the words above a reading line that slides down the screen as the
+  article scrolls, with a progress line on a view timeline) and "Back to top" (lands on the
+  title).
   Narrower, the TOC is a collapsed bar that sticks to the top while the reader is in the post
   and names the current section; on phones (below `$bp-tablet`) it is a plain collapsed box at
   the top of the post that scrolls away with it. The rail becomes a row after the post: tags, share (plus

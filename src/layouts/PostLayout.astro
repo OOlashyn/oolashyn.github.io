@@ -63,22 +63,17 @@ const dateStr = formatPostDate(date);
           <TableOfContents headings={headings} />
           <slot />
           {/* Reading tools and tags. Wide screens: a sticky rail left of the post (mirroring the
-               TOC on the right) with time left, share, copy link, tags and back to top.
+               TOC on the right) with share, copy link, tags, time left and back to top.
                Narrower: a row after the post with tags, share and copy link; the sticky TOC bar
                already says where the reader is. The date and reading time show once, under the
                title. */}
           <aside
             class="post-meta"
-            aria-label="About this post"
+            aria-label="Reading tools"
             data-reading-time={readingTime}
             data-pagefind-ignore
           >
             <div class="post-meta__inner">
-              <div class="post-meta__progress">
-                <p class="post-meta__time">{readingTime} min read</p>
-                {/* Decorative: the time above says the same in words */}
-                <div class="post-meta__bar"><div class="post-meta__bar-fill"></div></div>
-              </div>
               <div class="post-meta__group post-meta__group--share">
                 <p class="post-meta__label" id="post-meta-share">Share</p>
                 <div class="post-meta__share" role="group" aria-labelledby="post-meta-share">
@@ -140,7 +135,14 @@ const dateStr = formatPostDate(date);
                   </ul>
                 </div>
               )}
-              {/* Shown once the title has scrolled away; lands on the title, not the strip */}
+              {/* Time left and back to top: shown once the title has scrolled away, at the end
+                   of the rail so nothing above them moves when they appear */}
+              <div class="post-meta__progress">
+                <p class="post-meta__time">{readingTime} min read</p>
+                {/* Decorative: the time above says the same in words */}
+                <div class="post-meta__bar"><div class="post-meta__bar-fill"></div></div>
+              </div>
+              {/* Lands on the title, not the strip */}
               <a class="post-meta__top" href="#post-title">
                 <Icon name="lucide:arrow-up" aria-hidden="true" />
                 Back to top

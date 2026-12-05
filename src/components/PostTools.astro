@@ -10,7 +10,7 @@
 
   // Time left, from the post's reading time and how far the article has scrolled: 0 when its
   // top reaches the top of the screen, 1 when its bottom reaches the bottom (the same range as
-  // the progress line's view timeline in _post-meta.scss). Plain text, not a live region:
+  // the progress line's view timeline in _post-meta.scss), weighted by words (wordsRead). Plain text, not a live region:
   // screen readers find it when they look, without an announcement on every scroll.
   const time = rail?.querySelector<HTMLElement>('.post-meta__time');
   const fill = rail?.querySelector<HTMLElement>('.post-meta__bar-fill');
@@ -19,6 +19,32 @@
   // reduced motion, where the CSS hides it)
   const drawLine = !CSS.supports('animation-timeline', 'view()')
     && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Time left follows words, not pixels: a tall screenshot or code block isn't minutes of
+  // reading. Words per top-level block of the post, counted once.
+  const blocks = [...(article?.children ?? [])]
+    // Rendered blocks of the post only: not scripts or hidden elements, nor the title, TOC or rail
+    .filter((el) => el.getClientRects().length > 0 && !el.matches('.header-page, .post-toc, .post-meta'))
+    .map((el) => ({ el, words: (el.textContent ?? '').split(/\s+/).filter(Boolean).length }));
+  const totalWords = blocks.reduce((sum, block) => sum + block.words, 0);
+
+  // Share of the words read: those above a reading line that slides from the top of the screen
+  // to the bottom as the article scrolls through its range, so it reaches every word by the end
+  const wordsRead = (progress: number): number => {
+    if (totalWords === 0) return progress;
+    const line = progress * innerHeight;
+    let read = 0;
+    for (const { el, words } of blocks) {
+      const box = el.getBoundingClientRect();
+      if (box.bottom <= line) {
+        read += words;
+        continue;
+      }
+      if (box.top < line && box.height > 0) read += words * ((line - box.top) / box.height);
+      break;
+    }
+    return read / totalWords;
+  };
 
   const readProgress = (): number => {
     if (!article) return 0;
@@ -32,7 +58,7 @@
     const progress = readProgress();
     let text = `${readingTime} min read`;
     if (progress >= 1) text = 'Finished';
-    else if (progress > 0) text = `${Math.ceil(readingTime * (1 - progress))} min left`;
+    else if (progress > 0) text = `${Math.max(1, Math.ceil(readingTime * (1 - wordsRead(progress))))} min left`;
     if (time && time.textContent !== text) time.textContent = text;
     if (drawLine && fill) fill.style.transform = `scaleX(${progress})`;
   };
