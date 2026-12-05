@@ -11,7 +11,7 @@ interface Props {
 }
 
 // Generates /page2/, /page3/, ... Page 1 is index.astro, which shows the newest post
-// as a hero above the grid, so it's excluded from the paginated posts.
+// as a hero above the list, so it's excluded from the paginated posts.
 export const getStaticPaths = (async ({ paginate }) => {
   const [, ...posts] = await getSortedPosts();
   return paginate(posts, {
@@ -30,7 +30,7 @@ const { page } = Astro.props;
   previousUrl={page.url.prev}
   nextUrl={page.url.next}
 >
-  <ol class="post-card-grid">
+  <ol class="post-list">
     {page.data.map((post) => <PostCard post={post} />)}
   </ol>
 </HomeLayout>

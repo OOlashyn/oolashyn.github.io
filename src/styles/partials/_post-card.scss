@@ -1,100 +1,150 @@
-@use "breakpoints" as *;
+// Post list on the home page and /pageN/ (PostCard.astro): rows with a thumbnail beside the
+// text, separated by hairlines. Follows the modern-web-guidance "card" pattern: regions are
+// direct children of the <article>, the title link stretches over the row, and the layout
+// adapts to the row's own width (container query on the list item), not the viewport.
 
-.post-card-box {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-}
-
-.post-card-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-rows: 1fr;
-  gap: 1.5rem;
+.post-list {
+  margin: 0 0 var(--space-6);
   padding: 0;
   list-style: none;
-  margin: 0 0 2rem;
+}
 
-  @media (max-width: $bp-card) {
-    grid-template-columns: 1fr;
+.post-list__item {
+  container-type: inline-size;
+
+  & + & {
+    border-top: 1px solid var(--light-brd-color);
   }
 }
 
+.post-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-2) var(--space-5);
+  padding-block: var(--space-5);
+
+  // Narrow rows: a small square thumbnail beside the date and title; description and tags
+  // run under both. Every region is placed explicitly: auto-placement put the header below a
+  // thumbnail spanning rows.
+  &:has(.post-row__image) {
+    grid-template-columns: 6rem minmax(0, 1fr);
+
+    .post-row__image { grid-area: 1 / 1; }
+    .post-row__header { grid-area: 1 / 2; }
+    .post-row__description { grid-area: 2 / 1 / 3 / -1; }
+    .post-row__footer { grid-area: 3 / 1 / 4 / -1; }
+  }
+
+  // Wide rows: a 16:10 thumbnail in its own column, all text beside it
+  @container (width >= 34rem) {
+    &:has(.post-row__image) {
+      grid-template-columns: 14rem minmax(0, 1fr);
+
+      .post-row__image {
+        grid-area: 1 / 1 / 4 / 2;
+        aspect-ratio: 16 / 10;
+      }
+
+      .post-row__description { grid-area: 2 / 2; }
+      .post-row__footer { grid-area: 3 / 2; }
+    }
+  }
+}
+
+.post-row__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background-color: var(--card-bg-color);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: scale 0.3s ease;
+
+    .post-row:hover & {
+      scale: 1.02;
+    }
+  }
+}
+
+.post-row__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-self: center;
+
+  @container (width >= 34rem) {
+    align-self: start;
+  }
+}
+
+.post-row__date {
+  font-size: 0.875rem;
+  color: var(--tag-date-color);
+}
+
+.post-row__title {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+// Stretched link: the title's ::after covers the row, so the whole row is clickable while
+// the title stays the only link to the post. The row shows the focus ring instead.
+.post-card-title {
+  color: var(--card-title-color);
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  .post-row:hover & {
+    color: var(--accent-hover);
+  }
+}
+
+.post-row:has(.post-card-title:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+.post-row__description {
+  margin: 0;
+  color: var(--main-text-color);
+  line-height: 1.6;
+}
+
+// Above the stretched title link, so tags stay their own links
+.post-row__footer {
+  position: relative;
+  z-index: 1;
+}
+
+.post-row__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+
+// Also used by the hero card
 .tag-link {
   color: var(--link-muted-color);
   text-decoration: none;
   font-weight: 600;
-}
-
-.post-card-title {
-  color: var(--card-title-color);
-}
-
-.post-card {
-  display: flex;
-
-  .post-card-image {
-    height: 100%;
-    width: 100%;
-    object-fit: cover;
-  }
-
-  .post-card-body {
-    padding: 1rem 1rem 1rem 2rem;
-
-    .post-date-wrapper {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    .post-card-title{
-      text-decoration: none;
-    }
-
-    .post-card-link {
-      text-decoration: none;
-      display: block;
-    }
-
-    .tag-list{
-      list-style: none;
-      padding: 0;
-      display: flex;
-      flex-wrap: wrap;
-    }
-  
-    .tag{
-      margin-right: 0.5rem;
-    }
-  
-  }
-}
-
-.post-card.grid-card {
-  flex-direction: column;
-  flex: 1;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  border: 1px solid var(--light-brd-color);
-  background-color: var(--card-bg-color);
-
-  .card-img-link {
-    display: block;
-    height: 260px;
-    overflow: hidden;
-    flex-shrink: 0;
-
-    .post-card-image {
-      height: 100%;
-      width: 100%;
-      object-fit: cover;
-      display: block;
-    }
-  }
-
-  .post-card-body {
-    padding: 1rem;
-    flex: 1;
-  }
 }
