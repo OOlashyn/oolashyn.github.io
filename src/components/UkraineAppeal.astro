@@ -2,6 +2,9 @@
 // The full "Help Ukraine" appeal, in the flag's two bands. The strip at the top of every page
 // (UkraineStrip.astro) links here with #help-ukraine: posts render it right after the article
 // (PostLayout.astro), every other page just above the footer (Footer.astro).
+// One action leads: the blue band holds a single yellow "Donate" button, with the army account as
+// a plain link under it. The other ways to help sit in the yellow band, after it.
+import { Icon } from 'astro-icon/components';
 ---
 
 <section
@@ -12,17 +15,22 @@
 >
   <div class="ukraine-appeal__band ukraine-appeal__band--blue">
     <h2 id="help-ukraine-title" class="ukraine-appeal__title">Help Ukraine. Your action matters</h2>
+    <div class="ukraine-appeal__actions">
+      <a class="ukraine-appeal__donate" href="https://savelife.in.ua/en/donate/">
+        Donate to Come Back Alive <Icon name="lucide:arrow-right" aria-hidden="true" />
+      </a>
+      <a
+        class="ukraine-appeal__alt"
+        href="https://bank.gov.ua/en/news/all/natsionalniy-bank-vidkriv-spetsrahunok-dlya-zboru-koshtiv-na-potrebi-armiyi"
+      >or donate to the Ukrainian Army</a>
+    </div>
+  </div>
+  <div class="ukraine-appeal__band ukraine-appeal__band--yellow">
+    <h3 class="ukraine-appeal__subtitle">Other ways to help</h3>
     <ul class="ukraine-appeal__list">
       <li>Organize or join street protests in your city to support Ukraine and condemn Russian aggression.</li>
       <li>Expose and report Russian disinformation.</li>
     </ul>
-  </div>
-  <div class="ukraine-appeal__band ukraine-appeal__band--yellow">
-    <a
-      class="ukraine-appeal__button"
-      href="https://bank.gov.ua/en/news/all/natsionalniy-bank-vidkriv-spetsrahunok-dlya-zboru-koshtiv-na-potrebi-armiyi"
-    >Donate to the Ukrainian Army</a>
-    <a class="ukraine-appeal__button" href="https://savelife.in.ua/en/donate/">Donate to charity funds</a>
-    <span class="ukraine-appeal__tag">#StandWithUkraine</span>
+    <p class="ukraine-appeal__tag">#StandWithUkraine</p>
   </div>
 </section>

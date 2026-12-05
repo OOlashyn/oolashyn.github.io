@@ -78,32 +78,112 @@
 }
 
 .ukraine-appeal__band {
-  padding: var(--space-5);
+  padding: var(--space-6) var(--space-5);
 
   &--blue {
     background-color: var(--ukraine-blue);
     color: var(--white);
   }
 
+  // Heading and hashtag on one line, the list under both; on phones the hashtag ends the band
   &--yellow {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3);
-    padding-block: var(--space-4);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "subtitle tag" "list list";
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-5);
     background-color: var(--ukraine-yellow);
     color: var(--ukraine-ink);
   }
 }
 
 .ukraine-appeal .ukraine-appeal__title {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-5);
   font-size: 1.5rem;
   line-height: 1.25;
   color: var(--white);
+  text-wrap: balance;
+}
+
+// The one action: a yellow button on the blue, with the army account as a plain link beside it
+.ukraine-appeal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.ukraine-appeal .ukraine-appeal__donate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-block-size: 48px;
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-md);
+  background-color: var(--ukraine-yellow);
+  color: var(--ukraine-ink);
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+
+  svg {
+    width: 1.1em;
+    height: 1.1em;
+    flex-shrink: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    svg {
+      transition: translate 0.2s ease;
+    }
+
+    &:hover svg {
+      translate: 0.2em 0;
+    }
+  }
+
+  &:hover {
+    background-color: var(--white);
+    color: var(--ukraine-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 3px;
+  }
+}
+
+.ukraine-appeal .ukraine-appeal__alt {
+  color: var(--white);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: var(--ukraine-yellow);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+}
+
+.ukraine-appeal .ukraine-appeal__subtitle {
+  grid-area: subtitle;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--ukraine-ink);
 }
 
 .ukraine-appeal__list {
+  grid-area: list;
   margin: 0;
   padding-inline-start: 1.25em;
   line-height: 1.6;
@@ -113,54 +193,38 @@
   }
 
   li::marker {
-    color: var(--ukraine-yellow);
-  }
-}
-
-.ukraine-appeal .ukraine-appeal__button {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-md);
-  background-color: var(--ukraine-blue);
-  color: var(--white);
-  font-weight: 600;
-  line-height: 1.4;
-  text-decoration: none;
-  transition: background-color 0.2s ease;
-
-  &:hover {
-    background-color: var(--ukraine-blue-dark);
-    color: var(--white);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ukraine-ink);
-    outline-offset: 2px;
+    color: var(--ukraine-blue);
   }
 }
 
 .ukraine-appeal__tag {
-  margin-inline-start: auto;
+  grid-area: tag;
+  margin: 0;
+  font-size: 1rem;
   font-weight: 700;
 }
 
-// On a phone the two buttons wrapped to different heights: stack them at full width instead
 @media (max-width: $bp-phone) {
-  // A little less inline padding, so "Donate to the Ukrainian Army" fits on one line at 375px
   .ukraine-appeal__band {
     padding-inline: var(--space-4);
+
+    &--yellow {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "subtitle" "list" "tag";
+    }
   }
 
-  .ukraine-appeal .ukraine-appeal__button {
-    flex: 1 1 100%;
-    padding-inline: 0.75rem;
-    justify-content: center;
+  // The button takes the full width, the army link sits centred under it
+  .ukraine-appeal__actions {
+    flex-direction: column;
+    align-items: stretch;
     text-align: center;
   }
 
-  .ukraine-appeal__tag {
-    margin-inline: auto;
+  .ukraine-appeal .ukraine-appeal__donate {
+    justify-content: center;
+    padding-inline: var(--space-4);
+    font-size: 1rem;
   }
 }
 
