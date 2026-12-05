@@ -38,7 +38,8 @@ documentation.
   Azure, AI, Astro, WebDevelopment, TypeScript, PowerWheel.
 - Share images are generated at build time: `/og/<slug>.jpg` (1200×630) and `/rss/<slug>.jpg`
   (600×400, the size the newsletter layout expects). Their URLs must stay stable.
-- Generated covers apply to new posts only; existing posts keep their photo covers.
+- Every post has a cover photo (`img:`) that shows what the post is about; generated abstract
+  covers were tried and rejected as too generic.
 
 ## Brand Commitments
 

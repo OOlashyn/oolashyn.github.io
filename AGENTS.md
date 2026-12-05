@@ -279,16 +279,9 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   their `width`/`height` (read with sharp at build time) and `loading="lazy"`, and wraps images
   wider than 1000px in a link to the file, which `ImageZoom.astro` opens in a dialog. Raw `<img>` JSX
   in MDX isn't processed: give it `width`/`height` by hand.
-- New posts leave out `img:` and get a generated cover (`src/data/covers.ts`): a schematic of
-  nodes on a dotted grid with one node lit in the topic colour holding the "o." mark, laid out
-  from the slug (stable across builds) and coloured by the post's most specific tag. On the site
-  it is inline SVG (`GeneratedCover.astro`) that follows the light and dark themes; cards, the
-  featured post and "Read next" pass `close` for a tighter crop. Render covers with
-  `PostCover.astro`, which picks the photo or the generated cover.
-- Cover photos (`img:`, older posts) live in `src/assets/covers/` and are referenced relative to
-  the post (`img: ../../assets/covers/2026-10-06-cover.jpg`) so Astro optimizes them
-  (`CoverImage.astro`). Share images are generated from the cover (the generated one in its
-  dark colours, with no text) at build time by
+- Cover images (`img:`) live in `src/assets/covers/` and are referenced relative to the post
+  (`img: ../../assets/covers/2026-10-06-cover.jpg`) so Astro optimizes them; render them with
+  `CoverImage.astro`. Share images are generated from the cover at build time by
   `src/pages/[kind]/[slug].jpg.ts` (sizes in `src/data/socialImages.ts`): `/og/<slug>.jpg`
   (1200×630) for link previews and `/rss/<slug>.jpg` (600×400, the size the newsletter layout
   expects) for RSS and Mailchimp. A post's own `image:` (in `public/assets/img/`) replaces the

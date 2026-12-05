@@ -26,7 +26,6 @@ const { Content, headings } = await render(post);
   description={post.data.description}
   date={post.data.date}
   img={post.data.img}
-  slug={getPostSlug(post.id)}
   image={getSocialImageUrl('og', post.id)}
   tags={post.data.tags}
   readingTime={getReadingTime(post.body ?? '')}
