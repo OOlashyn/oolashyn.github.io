@@ -3,6 +3,9 @@ export const siteConfig = {
   title: 'olashyn.dev',
   description:
     "Oleksandr Olashyn's blog about web dev, Power Platform and beyond",
+  // The home page's headline (its h1) and the line under it
+  tagline: 'Web dev, Power Platform and beyond',
+  intro: 'Field notes, tools and lessons from real projects.',
   url: 'https://olashyn.dev',
   baseUrl: '',
   // Link preview image for pages without their own (posts use /og/<slug>.jpg). A 1200×630 card

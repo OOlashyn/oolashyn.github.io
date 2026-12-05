@@ -16,7 +16,10 @@ const nextUrl = rest.length > siteConfig.postsPerPage ? '/page2/' : undefined;
   description={siteConfig.description}
   nextUrl={nextUrl}
 >
-  <h1 class="home-intro">{siteConfig.description}</h1>
+  <header class="home-intro">
+    <h1 class="home-intro__title">{siteConfig.tagline}</h1>
+    <p class="home-intro__lede">{siteConfig.intro}</p>
+  </header>
   <HeroPost post={heroPost} />
   <ol class="post-list">
     {posts.map((post) => <PostCard post={post} />)}

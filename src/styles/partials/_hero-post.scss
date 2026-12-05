@@ -1,14 +1,28 @@
 @use "breakpoints" as *;
 
-// The page's h1, above the hero: what the blog is about
+// The home page's headline (its h1) and the line under it, above the hero. Same face and weight
+// as post titles, a step smaller.
 .home-intro {
-  margin: 0 0 var(--space-5);
-  font-family: var(--font-body);
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--tag-date-color);
+  margin: var(--space-4) 0 var(--space-6);
+}
+
+.home-intro__title {
+  margin: 0;
+  font-family: var(--font-lato);
+  font-size: clamp(1.875rem, 1.4rem + 2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--main-h-color);
   text-wrap: balance;
+}
+
+.home-intro__lede {
+  margin: var(--space-2) 0 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--main-text-color);
+  text-wrap: pretty;
 }
 
 .hero-post {
