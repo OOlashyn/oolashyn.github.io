@@ -213,7 +213,9 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   `matchMedia` call in `TableOfContents.astro`) they become three columns: the "About this post"
   rail (`_post-meta.scss`: tags, share) on the left, the TOC on the right.
   Narrower, the TOC is a collapsed bar that sticks to the top while the reader is in the post
-  and names the current section, and the rail becomes a row after the post.
+  and names the current section, and the rail becomes a row after the post. The blocks after the
+  article (appeal, read next, newsletter, comments, in that order) sit in `.post-end`, outside
+  `.page-content`, so the sticky bar and the rail stop at the end of the post.
 - Fonts are self-hosted through Astro's font API (`fonts` in `astro.config.mjs`, `<Font>` in
   `Head.astro`): Inter for body text (`--font-body`), Geist for headings and interface text
   (`--font-heading`; headings at 600 with slightly tight tracking, small labels at 700) and

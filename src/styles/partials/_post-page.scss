@@ -51,7 +51,6 @@ $measure: 40rem;
   // Above the cover (a positioned element), which it overlaps
   position: relative;
   margin-top: -$cover-overlap;
-  margin-bottom: var(--space-8);
   padding: var(--space-6);
   font-size: 1.125rem;
   line-height: 1.7;
@@ -63,6 +62,20 @@ $measure: 40rem;
   }
 }
 
+// After the article (PostLayout.astro): the appeal, read next, newsletter and comments, all at
+// the content's full width. A box of its own, so the sticky TOC bar and the rail stop at the end
+// of the post instead of riding over these blocks.
+.post-end {
+  margin-bottom: var(--space-8);
+  padding-inline: var(--space-6);
+  font-size: 1.125rem;
+  line-height: 1.7;
+
+  > :first-child {
+    margin-top: var(--space-5);
+  }
+}
+
 // Every block of the post sits in the reading column, centred in the content. Two classes, so
 // the inline margins win over the blocks' own `margin` shorthands (callouts, TOC).
 .article-page .page-content > * {
@@ -70,8 +83,8 @@ $measure: 40rem;
   margin-inline: auto;
 }
 
-// Wide blocks: code, screenshots, video and tables use the content's full width, and so do the
-// title and the blocks below the post
+// Wide blocks: code, screenshots, video and tables use the content's full width, and so does
+// the title
 .article-page .page-content > :is(
   .header-page,
   .code-bar,
@@ -79,9 +92,7 @@ $measure: 40rem;
   table,
   video,
   .embed-container,
-  p:has(> img:only-child, > .image-zoom-link:only-child),
-  .read-next,
-  .comments
+  p:has(> img:only-child, > .image-zoom-link:only-child)
 ) {
   max-width: 100%;
 }

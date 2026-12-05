@@ -61,8 +61,6 @@ const dateStr = formatPostDate(date);
           </div>
           <TableOfContents headings={headings} />
           <slot />
-          <UkraineAppeal />
-          <Newsletter />
           {/* Tags and share links. Wide screens: a sticky rail left of the post (mirroring the
                TOC on the right). Narrower: a row after the post. The date and reading time
                show once, under the title. */}
@@ -112,7 +110,13 @@ const dateStr = formatPostDate(date);
               </div>
             </div>
           </aside>
+        </div>
+        {/* After the article, in its own box: the sticky TOC bar and the rail end with the post.
+             The appeal comes first (it must stay urgent), then the next thing to read. */}
+        <div class="post-end">
+          <UkraineAppeal />
           <ReadNext tags={tags} />
+          <Newsletter />
           <Giscus />
         </div>
       </div>
