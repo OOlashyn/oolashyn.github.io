@@ -120,6 +120,9 @@ pre {
   padding: 16px 32px;
   font-family: var(--font-mono);
   overflow-x: auto;
+  // Code blocks are dark in both themes (Shiki github-dark), so their scrollbar is too; it is
+  // the only cue that a long line continues
+  color-scheme: dark;
   // 15px: a little smaller than body text (16px, 18px in posts), with more room for long lines
   font-size: 0.9375rem;
 
