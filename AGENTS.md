@@ -174,6 +174,11 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   init code directly. Prerendered pages run scripts before the reader sees them: defer anything
   that must only happen on a real visit (like analytics) until `document.prerendering` is false
   (see `Analytics.astro`).
+- The Ukraine appeal has two parts in the flag's colours (`--ukraine-*` tokens, the same in both
+  themes): `UkraineStrip.astro`, a one-row strip above the header on every page (`BaseLayout`),
+  and `UkraineAppeal.astro` (`#help-ukraine`), which the strip's "How to help" links to. Posts
+  render the appeal right after the article; every other page gets it from `Footer.astro`
+  (posts pass `appeal={false}`). Keep it on every page.
 - Header behaviour (mobile drawer, search overlay, subscribe modal, Escape handling) lives in
   `HeaderInteractions.astro`. The mobile nav is `NavDrawer.astro`: a `popover="manual"` rendered
   outside `.page-wrapper` (so the page can be made `inert` while it is open) whose swipe is native

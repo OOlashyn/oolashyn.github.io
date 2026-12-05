@@ -1,0 +1,139 @@
+// "Stand with Ukraine": the strip above the header (UkraineStrip.astro) and the full appeal it
+// links to (UkraineAppeal.astro). Both use the flag's blue and yellow in either theme, so they
+// read as the cause, not as a site alert.
+
+@use "breakpoints" as *;
+
+.ukraine-strip {
+  border-bottom: 4px solid var(--ukraine-yellow);
+  background-color: var(--ukraine-blue);
+  color: var(--white);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.ukraine-strip__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+  max-width: 60rem;
+  margin-inline: auto;
+  padding: var(--space-2) var(--space-4);
+}
+
+.ukraine-strip__text {
+  margin: 0;
+}
+
+// Phones keep the strip to one row
+@media (max-width: $bp-phone) {
+  .ukraine-strip__more {
+    display: none;
+  }
+}
+
+.ukraine-strip__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.2rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--ukraine-yellow);
+  color: var(--ukraine-ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: var(--white);
+    color: var(--ukraine-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+  }
+}
+
+.ukraine-appeal {
+  margin-block: var(--space-7);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  // Leaves a gap above it when "How to help" jumps here
+  scroll-margin-top: var(--space-4);
+}
+
+.ukraine-appeal__band {
+  padding: var(--space-5);
+
+  &--blue {
+    background-color: var(--ukraine-blue);
+    color: var(--white);
+  }
+
+  &--yellow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-4);
+    background-color: var(--ukraine-yellow);
+    color: var(--ukraine-ink);
+  }
+}
+
+.ukraine-appeal .ukraine-appeal__title {
+  margin: 0 0 var(--space-3);
+  font-size: 1.5rem;
+  line-height: 1.25;
+  color: var(--white);
+}
+
+.ukraine-appeal__list {
+  margin: 0;
+  padding-inline-start: 1.25em;
+  line-height: 1.6;
+
+  li + li {
+    margin-top: var(--space-1);
+  }
+
+  li::marker {
+    color: var(--ukraine-yellow);
+  }
+}
+
+.ukraine-appeal .ukraine-appeal__button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--ukraine-blue);
+  color: var(--white);
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: var(--ukraine-blue-dark);
+    color: var(--white);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ukraine-ink);
+    outline-offset: 2px;
+  }
+}
+
+.ukraine-appeal__tag {
+  margin-inline-start: auto;
+  font-weight: 700;
+}
+
+// Above the footer on pages other than posts
+.footer-appeal .ukraine-appeal {
+  margin-block: var(--space-6);
+}

@@ -4,6 +4,7 @@ import Header from '@/components/Header.astro';
 import HeaderInteractions from '@/components/HeaderInteractions.astro';
 import NavDrawer from '@/components/NavDrawer.astro';
 import Search from '@/components/Search.astro';
+import UkraineStrip from '@/components/UkraineStrip.astro';
 import '@/styles/main.scss';
 
 interface Props {
@@ -22,6 +23,7 @@ const { title, description, image, article } = Astro.props;
   <body>
     <a href="#content" class="skip-link visually-hidden">Skip to content</a>
     <div class="page-wrapper">
+      <UkraineStrip />
       <Header />
       <slot />
     </div>

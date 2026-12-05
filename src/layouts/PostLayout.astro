@@ -1,7 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import Footer from '@/components/Footer.astro';
-import UkraineBanner from '@/components/UkraineBanner.astro';
+import UkraineAppeal from '@/components/UkraineAppeal.astro';
 import Newsletter from '@/components/Newsletter.astro';
 import RecentPosts from '@/components/RecentPosts.astro';
 import Giscus from '@/components/Giscus.astro';
@@ -59,8 +59,8 @@ const dateStr = formatPostDate(date);
             </p>
           </div>
           <TableOfContents headings={headings} />
-          <UkraineBanner />
           <slot />
+          <UkraineAppeal />
           <Newsletter />
           {/* Tags and share links. Wide screens: a sticky rail left of the post (mirroring the
                TOC on the right) that also repeats the date and reading time. Narrower: a row
@@ -127,7 +127,7 @@ const dateStr = formatPostDate(date);
       </div>
     </article>
     </main>
-    <Footer />
+    <Footer appeal={false} />
     <CopyCode />
   </div>
 </BaseLayout>

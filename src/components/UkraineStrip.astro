@@ -1,0 +1,18 @@
+---
+// First thing on every page (BaseLayout.astro, above the header): a one-row "Stand with Ukraine"
+// strip in the flag's colours. It stays in the page flow, so it scrolls away with the page
+// instead of covering the text. "How to help" jumps to the full appeal (UkraineAppeal.astro).
+import { Icon } from 'astro-icon/components';
+---
+
+<aside class="ukraine-strip" aria-label="Stand with Ukraine" data-pagefind-ignore>
+  <div class="ukraine-strip__inner">
+    <p class="ukraine-strip__text">
+      <strong>Stand with Ukraine.</strong>
+      <span class="ukraine-strip__more">Your action matters.</span>
+    </p>
+    <a class="ukraine-strip__link" href="#help-ukraine">
+      How to help <Icon name="lucide:arrow-down" aria-hidden="true" />
+    </a>
+  </div>
+</aside>

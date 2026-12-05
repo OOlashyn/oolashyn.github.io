@@ -1,8 +1,22 @@
 ---
 import { siteConfig } from '@/config';
+import UkraineAppeal from '@/components/UkraineAppeal.astro';
+
+interface Props {
+  // The Ukraine appeal sits above the footer unless the page shows it elsewhere (posts render it
+  // right after the article)
+  appeal?: boolean;
+}
+
+const { appeal = true } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
+{appeal && (
+  <div class="wrapper footer-appeal">
+    <UkraineAppeal />
+  </div>
+)}
 <footer class="main-footer">
   <div class="copyright">
     <p>{year} &copy; {siteConfig.author}</p>

@@ -28,6 +28,13 @@
   --violet-700: oklch(0.42 0.176 284); // #4733a7
   --violet-900: oklch(0.275 0.062 310); // #311e3e
 
+  // Ukraine's flag, the same in both themes (UkraineStrip, UkraineAppeal). White on the blue is
+  // 6.9:1, the ink on the yellow 12.3:1.
+  --ukraine-blue: #0057b7;
+  --ukraine-blue-dark: #00408a;
+  --ukraine-yellow: #ffd700;
+  --ukraine-ink: #1b1b1b;
+
   // --- Accent (links, focus rings, active states, buttons) ----------------------------------
 
   // Text-level accent: 6.6:1 on white, 8:1 on the dark background
