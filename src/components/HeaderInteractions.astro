@@ -185,8 +185,8 @@
         searchDialog.dispatchEvent(new Event('searchopen'));
       });
 
-      // The dialog owns Escape: it closes search and keeps the query for next time. Without this
-      // the search input's own Escape would clear the query first.
+      // The dialog owns Escape: one press closes search (which resets it). Without this the search
+      // input's own Escape would only clear the field and need a second press.
       searchDialog.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         e.preventDefault();

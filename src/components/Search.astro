@@ -71,6 +71,10 @@ import { Icon } from 'astro-icon/components';
   let results: PagefindResult[] = [];
   let shown = 0;
   let query = '';
+  // Each search gets a number; an answer from an older one (a slow index load, results still
+  // loading after the field was cleared) is dropped instead of overwriting the newer state
+  let searchId = 0;
+  let slowTimer: ReturnType<typeof setTimeout> | undefined;
 
   function loadPagefind(): Promise<PagefindApi | null> {
     pagefind ??= (async () => {
@@ -156,10 +160,10 @@ import { Icon } from 'astro-icon/components';
   async function showMore(): Promise<void> {
     if (!list || !more) return;
     const batch = results.slice(shown, shown + pageSize);
-    const term = query;
+    const id = searchId;
     const items = await Promise.all(batch.map((result) => result.data()));
     // A newer search started while these loaded
-    if (term !== query) return;
+    if (id !== searchId) return;
     const first = shown;
     list.append(...items.map(renderResult));
     shown += batch.length;
@@ -169,11 +173,14 @@ import { Icon } from 'astro-icon/components';
   }
 
   async function runSearch(value: string): Promise<void> {
+    const id = ++searchId;
+    clearTimeout(slowTimer);
     query = value.trim();
     setUrlQuery(query);
     if (!list || !more) return;
     if (!query) {
       list.replaceChildren();
+      list.removeAttribute('aria-busy');
       more.hidden = true;
       results = [];
       setStatus('');
@@ -181,20 +188,18 @@ import { Icon } from 'astro-icon/components';
     }
     const term = query;
     // Say something only if the search takes a moment (first load of the index)
-    const slow = setTimeout(() => setStatus('Searching…'), 250);
+    slowTimer = setTimeout(() => setStatus('Searching…'), 250);
     list.setAttribute('aria-busy', 'true');
     const api = await loadPagefind();
     const search = await api?.debouncedSearch(term, {}, 150);
     // null: superseded by a later keystroke
-    if (search === null || term !== query) {
-      clearTimeout(slow);
-      return;
-    }
-    clearTimeout(slow);
+    if (search === null || id !== searchId) return;
+    clearTimeout(slowTimer);
     results = search?.results ?? [];
     shown = 0;
     list.replaceChildren();
     await showMore();
+    if (id !== searchId) return;
     list.removeAttribute('aria-busy');
     const count = results.length;
     setStatus(count === 0
@@ -218,10 +223,14 @@ import { Icon } from 'astro-icon/components';
       void loadPagefind();
       input.focus();
       input.select();
-      if (input.value) setUrlQuery(input.value.trim());
     });
 
-    dialog.addEventListener('close', () => setUrlQuery(''));
+    // Closing resets the search (Back from a result still reopens it: that uses ?q=, which a
+    // followed link leaves in the history entry)
+    dialog.addEventListener('close', () => {
+      input.value = '';
+      void runSearch('');
+    });
 
     input.addEventListener('input', () => void runSearch(input.value));
 

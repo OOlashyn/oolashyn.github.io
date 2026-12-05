@@ -189,7 +189,7 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
 - Search (`Search.astro`) is our own markup on Pagefind's search API (`/pagefind/pagefind.js`),
   not Pagefind's prebuilt UI. The API loads on first intent (hovering or focusing the search
   button, opening search, `/` or Ctrl/Cmd+K, a `?q=` link). The query is kept in `?q=` while
-  search is open, so Back from a result reopens it; Escape closes and keeps the query. Results
+  search is open, so Back from a result reopens it; closing (Escape or ×) clears it. Results
   show the date from `data-pagefind-meta` on the post (`PostLayout.astro`), and link with
   `?highlight=` so `pagefind-highlight.js` marks the words on the post. The date line and code
   bar labels carry `data-pagefind-ignore`, so excerpts start with the text.
