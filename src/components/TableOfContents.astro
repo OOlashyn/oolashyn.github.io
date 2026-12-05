@@ -75,18 +75,22 @@ const entries = headings
 
   const links = [...(toc?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
   const currentLabel = toc?.querySelector<HTMLElement>('.post-toc__current');
-  const setCurrent = (current: Element | null): void => {
+  const setCurrent = (candidate: Element | null): void => {
+    // No section is current until the reader reaches the first one (the native scrollspy marks
+    // the first link from the top of the page). The highlight in _toc.scss waits for this class.
+    const heading = candidate instanceof HTMLAnchorElement
+      ? document.getElementById(decodeURIComponent(candidate.hash.slice(1)))
+      : null;
+    const reached = heading !== null && heading.getBoundingClientRect().top < innerHeight / 2;
+    const current = reached ? candidate : null;
+    toc?.classList.toggle('post-toc--reached', reached);
+
     links.forEach((link) => {
       if (link === current) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
-    // The collapsed bar names the section in view, but not before the reader reaches the first
-    // one (the native scrollspy marks the first link from the top of the page)
-    const heading = current instanceof HTMLAnchorElement
-      ? document.getElementById(decodeURIComponent(current.hash.slice(1)))
-      : null;
-    const reached = heading !== null && heading.getBoundingClientRect().top < innerHeight / 2;
-    if (currentLabel) currentLabel.textContent = reached ? current?.textContent ?? '' : '';
+    // The collapsed bar names the section in view
+    if (currentLabel) currentLabel.textContent = current?.textContent ?? '';
   };
 
   // Scrollspy: browsers with scroll-target-group highlight the link natively (:target-current);
@@ -94,8 +98,7 @@ const entries = headings
   if (CSS.supports('scroll-target-group: auto')) {
     const syncAriaCurrent = (): void => setCurrent(toc?.querySelector('a:target-current') ?? null);
     syncAriaCurrent();
-    // Capture: the page scrolls on <body> here, and scrollend doesn't bubble up from elements
-    document.addEventListener('scrollend', syncAriaCurrent, { capture: true });
+    document.addEventListener('scrollend', syncAriaCurrent);
     // A jump to a section (a TOC link) scrolls instantly with no scrollend; sync once the
     // browser has updated :target-current for the new position
     addEventListener('hashchange', () => requestAnimationFrame(() => requestAnimationFrame(syncAriaCurrent)));

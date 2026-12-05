@@ -1,5 +1,16 @@
 ---
 import MissingLayout from '@/layouts/MissingLayout.astro';
+import { formatPostDate, getPostSlug, getPostUrl, getSortedPosts } from '@/utils';
+
+// Ways forward under the star field: the latest posts, plus a "Did you mean" link that the
+// script below picks from every post's slug by edit distance to the mistyped address
+const posts = await getSortedPosts();
+const latestPosts = posts.slice(0, 3);
+const postIndex = posts.map((post) => ({
+  slug: getPostSlug(post.id),
+  url: getPostUrl(post.id),
+  title: post.data.title,
+}));
 
 // Star field rendered at build time (stars created from a script wouldn't get this page's scoped
 // styles). Each star drifts right-to-left on the compositor (translate/opacity only), starting
@@ -111,10 +122,10 @@ const stars = Array.from({ length: 80 }, () => {
       />
     ))}
     <div class="text">
-      <div>ERROR</div>
+      <div>Error</div>
       <h1 class="error-code">404</h1>
       <hr />
-      <div>Page Not Found</div>
+      <div>Page not found</div>
     </div>
     <div class="astronaut">
       <img
@@ -125,4 +136,71 @@ const stars = Array.from({ length: 80 }, () => {
     </div>
   </div>
 
+  <section class="not-found wrapper" aria-labelledby="not-found-title">
+    <h2 class="not-found__title" id="not-found-title">This page doesn't exist</h2>
+    <p class="not-found__lede">It may have moved, or the address has a typo.</p>
+    <p class="not-found__suggestion" hidden>
+      Did you mean <a class="not-found__suggestion-link" href="/"></a>?
+    </p>
+    <div class="not-found__actions">
+      <a class="not-found__button not-found__button--primary" href="/">Go to the home page</a>
+      <button class="not-found__button" type="button" data-open-search>Search the blog</button>
+      <a class="not-found__button" href="/tags/">Browse by tag</a>
+    </div>
+
+    <h2 class="not-found__subtitle">Latest posts</h2>
+    <ul class="not-found__posts">
+      {latestPosts.map((post) => (
+        <li>
+          <a href={getPostUrl(post.id)}>{post.data.title}</a>
+          <time datetime={post.data.date.toISOString()}>{formatPostDate(post.data.date)}</time>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <script type="application/json" id="post-index" set:html={JSON.stringify(postIndex)} />
 </MissingLayout>
+
+<script>
+  interface PostEntry {
+    slug: string;
+    url: string;
+    title: string;
+  }
+
+  // Levenshtein distance between two short strings
+  const distance = (a: string, b: string): number => {
+    const row = Array.from({ length: b.length + 1 }, (_, index) => index);
+    for (let i = 1; i <= a.length; i++) {
+      let previous = row[0];
+      row[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const current = row[j];
+        row[j] = Math.min(row[j] + 1, row[j - 1] + 1, previous + (a[i - 1] === b[j - 1] ? 0 : 1));
+        previous = current;
+      }
+    }
+    return row[b.length];
+  };
+
+  const requested = decodeURIComponent(location.pathname).replace(/^\/|\/$/g, '').toLowerCase();
+  const entries = JSON.parse(document.getElementById('post-index')?.textContent ?? '[]') as PostEntry[];
+  const best = entries
+    .map((entry) => ({ entry, score: distance(requested, entry.slug) }))
+    .sort((a, b) => a.score - b.score)[0];
+
+  // Close enough to be a typo or a renamed slug: up to a third of the slug's characters differ
+  const suggestion = document.querySelector<HTMLElement>('.not-found__suggestion');
+  const link = suggestion?.querySelector<HTMLAnchorElement>('a');
+  if (requested && best && link && best.score <= Math.max(3, best.entry.slug.length / 3)) {
+    link.href = best.entry.url;
+    link.textContent = best.entry.title;
+    suggestion?.removeAttribute('hidden');
+  }
+
+  // The header's search button opens the search dialog (HeaderInteractions.astro)
+  document.querySelector('[data-open-search]')?.addEventListener('click', () => {
+    document.querySelector<HTMLElement>('.search-icon')?.click();
+  });
+</script>

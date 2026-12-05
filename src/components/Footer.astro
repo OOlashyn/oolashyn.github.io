@@ -1,4 +1,5 @@
 ---
+import { Icon } from 'astro-icon/components';
 import { siteConfig } from '@/config';
 import UkraineAppeal from '@/components/UkraineAppeal.astro';
 
@@ -10,6 +11,19 @@ interface Props {
 
 const { appeal = true } = Astro.props;
 const year = new Date().getFullYear();
+
+// Site pages, then the author's profiles (from config.ts), as icon links
+const pages = [
+  { href: '/about/', label: 'About' },
+  { href: '/projects/', label: 'Projects' },
+  { href: '/tags/', label: 'Tags' },
+  { href: '/feed.xml', label: 'RSS feed' },
+];
+const profiles = [
+  { href: `https://github.com/${siteConfig.github}`, label: 'GitHub', icon: 'simple-icons:github' },
+  { href: `https://www.linkedin.com/in/${siteConfig.linkedin}`, label: 'LinkedIn', icon: 'simple-icons:linkedin' },
+  { href: `https://x.com/${siteConfig.twitter.replace('@', '')}`, label: 'X', icon: 'simple-icons:x' },
+];
 ---
 
 {appeal && (
@@ -18,7 +32,23 @@ const year = new Date().getFullYear();
   </div>
 )}
 <footer class="main-footer">
-  <div class="copyright">
-    <p>{year} &copy; {siteConfig.author}</p>
+  <div class="wrapper main-footer__inner">
+    <nav class="main-footer__nav" aria-label="Footer">
+      <ul class="main-footer__pages">
+        {pages.map((page) => (
+          <li><a href={page.href}>{page.label}</a></li>
+        ))}
+      </ul>
+      <ul class="main-footer__profiles">
+        {profiles.map((profile) => (
+          <li>
+            <a href={profile.href} aria-label={profile.label}>
+              <Icon name={profile.icon} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <p class="copyright">{year} &copy; {siteConfig.author}</p>
   </div>
 </footer>

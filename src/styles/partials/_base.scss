@@ -4,9 +4,10 @@
   box-sizing: border-box;
 }
 
+// Clip sideways overflow without making <body> a scroll container, so the window scrolls the
+// page (scroll restoration, scroll-margin and the phone toolbar all expect that)
 html, body {
-  height: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 html {

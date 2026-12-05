@@ -1,12 +1,79 @@
-.main-footer {
-  padding: var(--space-4) 0;
-  background-color: var(--footer-bg-color);
+@use "breakpoints" as *;
 
-  .copyright {
+.main-footer {
+  padding: var(--space-5) 0;
+  background-color: var(--footer-bg-color);
+  font-size: 0.9375rem;
+}
+
+// Links on one row with the copyright on wide screens; stacked and centred on phones
+.main-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+
+  @media (max-width: $bp-card) {
+    flex-direction: column;
     text-align: center;
-    color: var(--main-text-color);
-    font-size: 1rem;
   }
+}
+
+.main-footer__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-5);
+}
+
+.main-footer__pages,
+.main-footer__profiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.main-footer__pages {
+  gap: var(--space-1) var(--space-4);
+
+  a {
+    color: var(--main-text-color);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--accent-hover);
+    }
+  }
+}
+
+// 44px touch targets around 18px icons; the negative margin keeps the icons on the row's edge
+.main-footer__profiles {
+  margin-inline: -13px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    font-size: 1.125rem;
+    color: var(--icon-color);
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: var(--accent-hover);
+    }
+  }
+}
+
+.copyright {
+  margin: 0;
+  color: var(--main-text-color);
 }
 
 // @media (prefers-color-scheme: dark) {

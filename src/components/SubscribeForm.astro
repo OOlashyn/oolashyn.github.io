@@ -24,7 +24,6 @@ const { formId = 'subscribe-form', emailId = 'subscribe-email', autofocus = fals
   name={formId}
   class="validate"
   target="_blank"
-  novalidate
 >
   <input type="hidden" name="u" value={siteConfig.mailchimpU} />
   <input type="hidden" name="id" value={siteConfig.mailchimpId} />
@@ -34,7 +33,8 @@ const { formId = 'subscribe-form', emailId = 'subscribe-email', autofocus = fals
       aria-label="Email address"
       name="MERGE0"
       id={emailId}
-      placeholder="Enter your email address..."
+      placeholder="you@example.com"
+      autocomplete="email"
       class="subscribe-modal__email"
       autofocus={autofocus}
       required

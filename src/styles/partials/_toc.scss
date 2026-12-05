@@ -109,8 +109,9 @@ $toc-sidebar-width: 220px;
       color: var(--accent);
     }
 
-    // :is() is forgiving, so browsers without :target-current still apply the fallback class
-    &:is(:target-current, .\:target-current) {
+    // :is() is forgiving, so browsers without :target-current still apply the fallback class.
+    // Only once the reader has reached the first section (.post-toc--reached, set by the script).
+    .post-toc--reached &:is(:target-current, .\:target-current) {
       border-left-color: var(--accent);
       color: var(--accent);
       font-weight: 700;

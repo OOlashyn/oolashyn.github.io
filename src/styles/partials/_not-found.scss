@@ -1,0 +1,99 @@
+// The 404 page under the star field (src/pages/404.astro): what happened, a "Did you mean" link
+// when the address is close to a post's, ways forward and the latest posts.
+
+.not-found {
+  // Narrower than .wrapper's 960px, still within its 90% on phones
+  width: min(40rem, 90%);
+  padding-block: var(--space-7) var(--space-8);
+}
+
+.not-found .not-found__title {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+}
+
+.not-found__lede,
+.not-found__suggestion {
+  margin: var(--space-2) 0 0;
+  font-size: 1.125rem;
+}
+
+.not-found__suggestion a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.not-found__button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--light-brd-color);
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--main-h-color);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent-hover);
+  }
+
+  &--primary {
+    border-color: var(--accent-fill);
+    background-color: var(--accent-fill);
+    color: var(--white);
+
+    &:hover {
+      border-color: var(--accent-fill-hover);
+      background-color: var(--accent-fill-hover);
+      color: var(--white);
+    }
+  }
+}
+
+.not-found .not-found__subtitle {
+  margin: var(--space-7) 0 var(--space-3);
+  font-size: 1.375rem;
+}
+
+.not-found__posts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-4);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--light-brd-color);
+  }
+
+  a {
+    color: var(--card-title-color);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--accent-hover);
+    }
+  }
+
+  time {
+    font-size: 0.875rem;
+    color: var(--tag-date-color);
+  }
+}
