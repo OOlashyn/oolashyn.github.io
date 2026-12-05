@@ -147,14 +147,20 @@
     }
 
     // Shared wiring: open from the trigger, animated close from the × button and from close
-    // requests (Escape, Android back, light dismiss), aria-expanded kept in sync
-    function setUpDialog(dialog: HTMLDialogElement, trigger: HTMLElement | null, closeSelector: string, onOpen?: () => void): void {
-      trigger?.addEventListener('click', (e) => {
-        e.preventDefault();
+    // requests (Escape, Android back, light dismiss), aria-expanded kept in sync. Returns the
+    // open function, for keyboard shortcuts.
+    function setUpDialog(dialog: HTMLDialogElement, trigger: HTMLElement | null, closeSelector: string, onOpen?: () => void): () => void {
+      const open = (): void => {
+        if (dialog.open) return;
         dialog.removeAttribute('data-closing');
         dialog.showModal();
-        trigger.setAttribute('aria-expanded', 'true');
+        trigger?.setAttribute('aria-expanded', 'true');
         onOpen?.();
+      };
+
+      trigger?.addEventListener('click', (e) => {
+        e.preventDefault();
+        open();
       });
 
       dialog.querySelector<HTMLElement>(closeSelector)
@@ -168,13 +174,25 @@
       dialog.addEventListener('close', () => {
         trigger?.setAttribute('aria-expanded', 'false');
       });
+
+      return open;
     }
 
+    let openSearch: (() => void) | undefined;
     if (searchDialog) {
-      // Pagefind renders its input after load, so it can't carry autofocus: focus it on open
-      setUpDialog(searchDialog, searchButton, '.search-icon-close', () => {
-        searchDialog.querySelector<HTMLElement>('.pagefind-ui__search-input')?.focus();
+      // Search.astro listens for searchopen to load the index and focus its input
+      openSearch = setUpDialog(searchDialog, searchButton, '.search-icon-close', () => {
+        searchDialog.dispatchEvent(new Event('searchopen'));
       });
+
+      // The dialog owns Escape: it closes search and keeps the query for next time. Without this
+      // the search input's own Escape would clear the query first.
+      searchDialog.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        e.preventDefault();
+        e.stopPropagation();
+        void closeDialog(searchDialog);
+      }, { capture: true });
     }
 
     if (subscribeModal) {
@@ -202,18 +220,32 @@
         onDrawerClosed();
       }
       for (const dialog of [searchDialog, subscribeModal]) {
+        // Back from a search result: keep the search open, with its query and results
+        if (dialog === searchDialog && new URLSearchParams(location.search).has('q')) continue;
         dialog?.removeAttribute('data-closing');
         dialog?.close();
       }
     });
 
-    // Escape key
+    const isTyping = (target: EventTarget | null): boolean =>
+      target instanceof HTMLElement
+      && (target.isContentEditable || target.matches('input, textarea, select'));
+
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         // Open dialogs handle their own Escape (see the cancel listener in setUpDialog)
         if (subscribeModal?.open || searchDialog?.open) return;
         if (isDrawerOpen()) closeDrawer();
+        return;
       }
+
+      // Search shortcuts: "/" outside text fields, Ctrl+K or Cmd+K anywhere
+      const isSlash = e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !isTyping(e.target);
+      const isCommandK = e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey;
+      if (!isSlash && !isCommandK) return;
+      if (subscribeModal?.open || isDrawerOpen() || !openSearch) return;
+      e.preventDefault();
+      openSearch();
     });
   }
 

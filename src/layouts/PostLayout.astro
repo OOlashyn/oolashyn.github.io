@@ -39,7 +39,11 @@ const dateStr = formatPostDate(date);
 >
   <div class="flex-container">
     <main id="content" tabindex="-1">
-    <article class="article-page" data-pagefind-body>
+    <article
+      class="article-page"
+      data-pagefind-body
+      data-pagefind-meta={`date:${dateStr}`}
+    >
       {img && (
         <div class="page-image">
           <CoverImage src={img} class="cover-image" sizes="(max-width: 768px) 760px, 100vw" priority />
@@ -47,9 +51,9 @@ const dateStr = formatPostDate(date);
       )}
       <div class="wrapper post-wrapper">
         <div class="page-content">
-          <div class="header-page">
+          <div class="header-page" data-pagefind-meta={`datetime:${date.toISOString().slice(0, 10)}`}>
             <h1 class="page-title" id="post-title" tabindex="-1">{title}</h1>
-            <p class="page-date">
+            <p class="page-date" data-pagefind-ignore>
               <span class="page-date__item">
                 <Icon name="lucide:calendar" aria-hidden="true" />
                 <time datetime={date.toISOString()}>{dateStr}</time>

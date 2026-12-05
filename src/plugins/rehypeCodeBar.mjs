@@ -44,7 +44,8 @@ export default function rehypeCodeBar() {
           ?.find((c) => typeof c === 'string' && c.startsWith('language-'))
           ?.replace('language-', '') ?? '';
 
-      const bar = h('div', { class: 'code-bar' }, [
+      // Kept out of the search index, so excerpts don't start with "JavaScript."
+      const bar = h('div', { class: 'code-bar', 'data-pagefind-ignore': '' }, [
         h('div', { class: 'code-title' }, languageNames[lang.toLowerCase()] ?? lang),
         h('button', {
           class: 'copy-code-button',

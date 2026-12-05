@@ -91,9 +91,8 @@
   // A step smaller beside the narrow thumbnail, so titles there take fewer lines
   font-size: 1.1875rem;
   line-height: 1.25;
-  // pretty, not balance: balance split two-line titles into short halves beside the wider
-  // description
-  text-wrap: pretty;
+  // balance: pretty left one-word last lines, which read as orphans
+  text-wrap: balance;
 
   @container (width >= 34rem) {
     font-size: 1.375rem;
