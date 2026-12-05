@@ -121,6 +121,8 @@
 }
 
 .post-row__description {
+  // Comfortable line length beside the thumbnail on wide screens
+  max-width: 65ch;
   margin: 0;
   color: var(--main-text-color);
   line-height: 1.6;

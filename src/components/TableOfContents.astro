@@ -30,7 +30,10 @@ const entries = headings
   <nav class="post-toc" aria-labelledby="post-toc-title" data-pagefind-ignore>
     <details class="post-toc__details">
       <summary class="post-toc__summary">
-        <span id="post-toc-title">On this page</span>
+        <span class="post-toc__summary-text">
+          <span id="post-toc-title">On this page</span>
+          <span class="post-toc__current" aria-hidden="true"></span>
+        </span>
       </summary>
       <ol class="post-toc__list">
         {entries.map(({ heading, children }) => (
@@ -71,11 +74,19 @@ const entries = headings
   });
 
   const links = [...(toc?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
+  const currentLabel = toc?.querySelector<HTMLElement>('.post-toc__current');
   const setCurrent = (current: Element | null): void => {
     links.forEach((link) => {
       if (link === current) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
+    // The collapsed bar names the section in view, but not before the reader reaches the first
+    // one (the native scrollspy marks the first link from the top of the page)
+    const heading = current instanceof HTMLAnchorElement
+      ? document.getElementById(decodeURIComponent(current.hash.slice(1)))
+      : null;
+    const reached = heading !== null && heading.getBoundingClientRect().top < innerHeight / 2;
+    if (currentLabel) currentLabel.textContent = reached ? current?.textContent ?? '' : '';
   };
 
   // Scrollspy: browsers with scroll-target-group highlight the link natively (:target-current);
@@ -85,6 +96,9 @@ const entries = headings
     syncAriaCurrent();
     // Capture: the page scrolls on <body> here, and scrollend doesn't bubble up from elements
     document.addEventListener('scrollend', syncAriaCurrent, { capture: true });
+    // A jump to a section (a TOC link) scrolls instantly with no scrollend; sync once the
+    // browser has updated :target-current for the new position
+    addEventListener('hashchange', () => requestAnimationFrame(() => requestAnimationFrame(syncAriaCurrent)));
   } else if (links.length > 0) {
     // Fallback: the current section is the last heading that has scrolled into the top third
     const headings = links

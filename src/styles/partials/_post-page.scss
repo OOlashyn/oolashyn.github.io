@@ -79,7 +79,7 @@ $measure: 40rem;
   table,
   video,
   .embed-container,
-  p:has(> img:only-child),
+  p:has(> img:only-child, > .image-zoom-link:only-child),
   .read-next,
   .comments
 ) {

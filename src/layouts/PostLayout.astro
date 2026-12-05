@@ -6,6 +6,7 @@ import Newsletter from '@/components/Newsletter.astro';
 import ReadNext from '@/components/ReadNext.astro';
 import Giscus from '@/components/Giscus.astro';
 import CopyCode from '@/components/CopyCode.astro';
+import ImageZoom from '@/components/ImageZoom.astro';
 import CoverImage from '@/components/CoverImage.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 import { Icon } from 'astro-icon/components';
@@ -119,5 +120,6 @@ const dateStr = formatPostDate(date);
     </main>
     <Footer appeal={false} />
     <CopyCode />
+    <ImageZoom />
   </div>
 </BaseLayout>

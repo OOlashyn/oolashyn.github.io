@@ -212,7 +212,8 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   bottom fades into the background. From `$toc-sidebar-min` (84.5em, in `_toc.scss`; also in the
   `matchMedia` call in `TableOfContents.astro`) they become three columns: the "About this post"
   rail (`_post-meta.scss`: tags, share) on the left, the TOC on the right.
-  Narrower, the TOC folds above the text and the rail becomes a row after it.
+  Narrower, the TOC is a collapsed bar that sticks to the top while the reader is in the post
+  and names the current section, and the rail becomes a row after the post.
 - CSS classes use `kebab-case`.
 - Font sizes use `rem` and media queries use the `em` breakpoints in `partials/_breakpoints.scss`
   (`@use "breakpoints" as *;`), so text and layout follow the reader's text size. Don't set a
@@ -257,7 +258,8 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   new callout component to `feedCallouts` so its text reaches feed readers and Mailchimp.
 - Images inside posts (`![alt](/assets/img/...)`) are served from `public/` as-is, so their URLs
   stay stable for the RSS feed and sent newsletters. `src/plugins/rehypeImageSize.mjs` adds
-  their `width`/`height` (read with sharp at build time) and `loading="lazy"`. Raw `<img>` JSX
+  their `width`/`height` (read with sharp at build time) and `loading="lazy"`, and wraps images
+  wider than 1000px in a link to the file, which `ImageZoom.astro` opens in a dialog. Raw `<img>` JSX
   in MDX isn't processed: give it `width`/`height` by hand.
 - Cover images (`img:`) live in `src/assets/covers/` and are referenced relative to the post
   (`img: ../../assets/covers/2026-10-06-cover.jpg`) so Astro optimizes them; render them with

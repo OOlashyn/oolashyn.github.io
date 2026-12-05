@@ -1,0 +1,53 @@
+// Large post images (ImageZoom.astro, rehypeImageSize.mjs): a zoom-in cursor on the scaled-down
+// image, and a dialog that shows the file as large as the screen allows.
+
+.image-zoom-link {
+  display: block;
+  cursor: zoom-in;
+}
+
+.image-zoom {
+  position: relative;
+  max-inline-size: calc(100vw - 2rem);
+  max-block-size: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--card-bg-color);
+  box-shadow: var(--shadow-overlay);
+
+  &::backdrop {
+    background-color: oklch(0 0 0 / 0.8);
+  }
+}
+
+.image-zoom__image {
+  display: block;
+  max-inline-size: calc(100vw - 2rem);
+  max-block-size: calc(100dvh - 2rem);
+  width: auto;
+  height: auto;
+  cursor: zoom-out;
+}
+
+.image-zoom__close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: oklch(0 0 0 / 0.6);
+  color: var(--white);
+  font-size: 1.25rem;
+  cursor: pointer;
+
+  &:hover {
+    background-color: oklch(0 0 0 / 0.8);
+  }
+}

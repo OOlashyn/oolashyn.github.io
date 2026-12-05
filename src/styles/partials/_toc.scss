@@ -1,5 +1,7 @@
-// "On this page" list of a post's sections (TableOfContents.astro). Collapsed above the content
-// on narrow screens; a sticky sidebar in the right gutter once there is room for one.
+// "On this page" list of a post's sections (TableOfContents.astro). Narrower than
+// $toc-sidebar-min: a collapsed bar that sticks to the top of the screen while the reader is in
+// the post and names the current section, so the list is one tap away anywhere in a long post.
+// Wider: a sticky sidebar in the right gutter.
 
 @use "post-page";
 
@@ -7,14 +9,18 @@ $toc-sidebar-min: 84.5em; // 1352px at the default size; keep in sync with the m
 $toc-sidebar-width: 220px;
 
 .post-toc {
+  position: sticky;
+  top: var(--space-2);
+  z-index: 5;
   margin: 0 0 30px;
   font-family: var(--font-lato);
 }
 
 .post-toc__details {
-  border-left: 3px solid var(--accent);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  border: 1px solid var(--light-brd-color);
+  border-radius: var(--radius-md);
   background-color: var(--card-bg-color);
+  box-shadow: var(--shadow-sm);
 }
 
 .post-toc__summary {
@@ -23,6 +29,52 @@ $toc-sidebar-width: 220px;
   font-size: 0.875rem;
   font-weight: 700;
   color: var(--main-h-color);
+
+  &::marker {
+    color: var(--accent);
+  }
+}
+
+// A flex row inside the summary, which stays a list item so it keeps its disclosure marker
+.post-toc__summary-text {
+  display: inline-flex;
+  gap: var(--space-2);
+  max-width: calc(100% - 1.25em);
+  vertical-align: bottom;
+}
+
+// The section in view, after the label. Filled in by the component's script; empty above the
+// first section.
+.post-toc__current {
+  overflow: hidden;
+  font-weight: 400;
+  color: var(--main-text-color);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:empty {
+    display: none;
+  }
+
+  &::before {
+    content: "·";
+    content: "·" / "";
+    margin-inline-end: var(--space-2);
+    color: var(--tag-date-color);
+  }
+}
+
+// Open over the post: the list scrolls inside the bar instead of running off the screen
+.post-toc__details[open] .post-toc__list {
+  max-height: calc(100svh - 8rem);
+  overflow-y: auto;
+}
+
+// Section links land below the sticky bar, not under it
+@media (max-width: $toc-sidebar-min) {
+  .article-page .page-content [id] {
+    scroll-margin-top: 4.5rem;
+  }
 }
 
 .post-toc__list {
@@ -71,6 +123,7 @@ $toc-sidebar-width: 220px;
   // Starts below the cover image, which the post content overlaps at the top.
   .post-toc {
     position: absolute;
+    z-index: auto;
     top: post-page.$cover-overlap + 30px;
     bottom: 0;
     left: calc(100% + 24px);
@@ -83,9 +136,19 @@ $toc-sidebar-width: 220px;
     top: 24px;
     max-height: calc(100dvh - 48px);
     overflow-y: auto;
-    border-left: 0;
-    border-radius: var(--radius-md);
+    border: 0;
     background-color: transparent;
+    box-shadow: none;
+  }
+
+  // The sidebar highlights the current section in the list itself
+  .post-toc__current {
+    display: none;
+  }
+
+  .post-toc__details[open] .post-toc__list {
+    max-height: none;
+    overflow-y: visible;
   }
 
   // Always open here; the heading is a label, not a toggle
@@ -104,5 +167,15 @@ $toc-sidebar-width: 220px;
     ol {
       font-size: 0.8125rem;
     }
+  }
+}
+
+// Post pages from the three-column width: the header spans the rail, post and TOC together (52rem
+// post + two 220px columns with 24px gaps), so the logo lines up with the rail and the icons with
+// the TOC. Here rather than in _header.scss because this file owns the breakpoint.
+@media (min-width: $toc-sidebar-min) {
+  :root:has(.article-page) .main-header > .wrapper {
+    width: 82.5rem;
+    max-width: calc(100% - 2rem);
   }
 }
