@@ -89,16 +89,16 @@
   }
 
   &__cta {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
     align-self: flex-start;
     padding: 0.6rem 1.4rem;
     background-color: var(--accent-fill);
     color: var(--white);
     text-decoration: none;
     font-weight: 700;
-    font-size: 0.85rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 0.9375rem;
     border-radius: var(--radius-sm);
     transition: background-color 0.2s ease, opacity 0.2s ease;
 
