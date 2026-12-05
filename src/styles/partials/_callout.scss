@@ -1,0 +1,48 @@
+// Callouts inside posts (src/components/mdx/ImportantBlock.astro, UpdateBlock.astro): a tinted
+// block with a full hairline border and a labelled icon. "Important" is tinted with the brand
+// violet, "Update" stays neutral, so neither adds a hue of its own.
+
+.callout {
+  margin-block: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--callout-border-color);
+  border-radius: var(--radius-md);
+  background-color: var(--callout-bg-color);
+
+  &--important {
+    --callout-bg-color: var(--important-block-bg-color);
+    --callout-border-color: var(--important-block-border-color);
+    --callout-label-color: var(--accent);
+  }
+
+  &--update {
+    --callout-bg-color: var(--update-block-bg-color);
+    --callout-border-color: var(--light-brd-color);
+    --callout-label-color: var(--main-h-color);
+  }
+}
+
+.callout__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--callout-label-color);
+
+  svg {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+  }
+}
+
+// The body is plain text or paragraphs from MDX: no gap before the first or after the last
+.callout__body > :first-child {
+  margin-top: 0;
+}
+
+.callout__body > :last-child {
+  margin-bottom: 0;
+}

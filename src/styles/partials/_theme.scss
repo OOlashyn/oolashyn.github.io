@@ -72,10 +72,11 @@
 
   // --- Callouts -----------------------------------------------------------------------------
 
-  --important-block-bg-color: light-dark(#7cd7ff66, #002b4d);
-  --important-block-header-color: light-dark(var(--dark-gray), #a3d7ff);
-  --update-block-bg-color: light-dark(#efd9fd, #3b2e58);
-  --update-block-header-color: light-dark(var(--dark-gray), #efd9fd);
+  // In-post callouts (_callout.scss): a faint brand-violet tint for "Important", the card surface
+  // for "Update"
+  --important-block-bg-color: color-mix(in oklab, var(--accent) 7%, var(--main-bg-color));
+  --important-block-border-color: color-mix(in oklab, var(--accent) 35%, var(--main-bg-color));
+  --update-block-bg-color: var(--card-bg-color);
 
   // --- Logo ---------------------------------------------------------------------------------
 

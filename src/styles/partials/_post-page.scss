@@ -4,7 +4,10 @@
   position: relative;
   padding: 0;
   margin: 0;
-  height: 500px;
+  // Scales with the screen, so the title and the first lines of the post show on a laptop's
+  // first screen (the cover alone took over half of a 1440x900 screen at a fixed 500px). svh,
+  // not dvh: the height mustn't jump as a phone's toolbar slides away.
+  height: clamp(15rem, 45svh, 31.25rem);
   background-color: var(--main-bg-color);
   overflow: hidden;
 
