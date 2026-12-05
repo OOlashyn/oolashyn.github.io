@@ -1,0 +1,147 @@
+// "About this post" (PostLayout.astro): tags and share links. A row after the post on narrow
+// screens; on wide ones a sticky rail left of the post that also shows the date and reading
+// time, mirroring the TOC sidebar on the right so the page is balanced.
+
+@use "post-page";
+@use "toc";
+
+.post-meta {
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--post-page-footer);
+  font-family: var(--font-lato);
+}
+
+.post-meta__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+}
+
+// The date and reading time already sit under the title; only the rail repeats them
+.post-meta__facts {
+  display: none;
+  margin: 0;
+
+  dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--main-text-color);
+  }
+}
+
+.post-meta__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+// Same label style as the TOC's "On this page"
+.post-meta__label {
+  margin: 0;
+  font-family: var(--font-lato);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--main-h-color);
+}
+
+.post-meta__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: inline-block;
+    padding: 0.1rem 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: var(--radius-full);
+    background-color: color-mix(in srgb, var(--accent) 8%, transparent);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--main-h-color);
+    text-decoration: none;
+    transition: border-color 0.2s ease, color 0.2s ease;
+
+    &:hover {
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+  }
+}
+
+.post-meta__share {
+  display: flex;
+  gap: var(--space-3);
+
+  a {
+    display: inline-flex;
+    font-size: 1.125rem;
+    color: var(--icon-color);
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: var(--accent-hover);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: color 0.2s ease, scale 0.2s ease;
+
+      &:hover {
+        scale: 1.15;
+      }
+    }
+  }
+}
+
+@media (min-width: toc.$toc-sidebar-min) {
+  // Spans the whole post like the TOC, so the inner block can stick while the reader scrolls
+  .post-meta {
+    position: absolute;
+    top: post-page.$cover-overlap + 30px;
+    right: calc(100% + 24px);
+    bottom: 0;
+    width: toc.$toc-sidebar-width;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  // Right-aligned, so it reads towards the text column
+  .post-meta__inner {
+    position: sticky;
+    top: 24px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: var(--space-5);
+    // Lines the first label up with the TOC's heading
+    padding: 12px 16px 0 0;
+    text-align: end;
+  }
+
+  .post-meta__facts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-5);
+  }
+
+  .post-meta__group {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-2);
+  }
+
+  .post-meta__tags {
+    justify-content: flex-end;
+  }
+}

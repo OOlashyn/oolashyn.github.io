@@ -203,6 +203,11 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   `matchMedia('(prefers-color-scheme: dark)')`, never `data-theme` alone, and listen for the
   `themechange` event (also fired on OS changes while no override is set). `color-scheme` on
   `:root` follows the theme so native UI (scrollbars, inputs) matches.
+- Post pages (`PostLayout.astro`) have no card: the text sits on the page under the cover, whose
+  bottom fades into the background. From `$toc-sidebar-min` (84.5em, in `_toc.scss`; also in the
+  `matchMedia` call in `TableOfContents.astro`) they become three columns: the "About this post"
+  rail (`_post-meta.scss`: date, reading time, tags, share) on the left, the TOC on the right.
+  Narrower, the TOC folds above the text and the rail becomes a row after it.
 - CSS classes use `kebab-case`.
 - Font sizes use `rem` and media queries use the `em` breakpoints in `partials/_breakpoints.scss`
   (`@use "breakpoints" as *;`), so text and layout follow the reader's text size. Don't set a

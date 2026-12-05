@@ -19,11 +19,12 @@ interface Props {
   img?: ImageMetadata;
   image?: string;
   tags?: string[];
+  readingTime: number;
   headings?: MarkdownHeading[];
   url: string;
 }
 
-const { title, description, date, img, image, tags = [], headings = [], url } = Astro.props;
+const { title, description, date, img, image, tags = [], readingTime, headings = [], url } = Astro.props;
 const fullUrl = new URL(url, Astro.site).href;
 const dateStr = formatPostDate(date);
 ---
@@ -46,50 +47,75 @@ const dateStr = formatPostDate(date);
         <div class="page-content">
           <div class="header-page">
             <h1 class="page-title">{title}</h1>
-            <div class="page-date">
+            <p class="page-date">
               <time datetime={date.toISOString()}>{dateStr}</time>
-            </div>
+              <span aria-hidden="true">·</span>
+              <span>{readingTime} min read</span>
+            </p>
           </div>
           <TableOfContents headings={headings} />
           <UkraineBanner />
           <slot />
           <Newsletter />
-          <div class="page-footer" data-pagefind-ignore>
-            <div class="page-tag">
-              <span>Tags:</span>
-              {tags.map((tag) => (
-                <a href={getTagUrl(tag)} class="tag" data-pagefind-filter={`tag:${tag}`}>| {tag}</a>
-              ))}
+          {/* Tags and share links. Wide screens: a sticky rail left of the post (mirroring the
+               TOC on the right) that also repeats the date and reading time. Narrower: a row
+               after the post. */}
+          <aside class="post-meta" aria-label="About this post" data-pagefind-ignore>
+            <div class="post-meta__inner">
+              <dl class="post-meta__facts">
+                <div>
+                  <dt class="post-meta__label">Published</dt>
+                  <dd><time datetime={date.toISOString()}>{dateStr}</time></dd>
+                </div>
+                <div>
+                  <dt class="post-meta__label">Reading time</dt>
+                  <dd>{readingTime} min</dd>
+                </div>
+              </dl>
+              {tags.length > 0 && (
+                <div class="post-meta__group">
+                  <h2 class="post-meta__label" id="post-meta-tags">Tags</h2>
+                  <ul class="post-meta__tags" aria-labelledby="post-meta-tags">
+                    {tags.map((tag) => (
+                      <li>
+                        <a href={getTagUrl(tag)} data-pagefind-filter={`tag:${tag}`}>#{tag}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <div class="post-meta__group">
+                <h2 class="post-meta__label">Share</h2>
+                <div class="post-meta__share">
+                  <a
+                    href={`https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(fullUrl)}`}
+                    title="Share on X"
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    <Icon name="simple-icons:x" aria-hidden="true" />
+                  </a>
+                  {/* Mastodon has no central share URL; Share₂Fedi lets readers pick their own instance */}
+                  <a
+                    href={`https://s2f.kytta.dev/?text=${encodeURIComponent(`${title}\n\n${fullUrl}`)}`}
+                    title="Share on Mastodon"
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    <Icon name="simple-icons:mastodon" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={`https://www.linkedin.com/shareArticle?url=${encodeURIComponent(fullUrl)}`}
+                    title="Share on Linkedin"
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    <Icon name="simple-icons:linkedin" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
             </div>
-            <div class="page-share">
-              <span>Share:</span>
-              <a
-                href={`https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(fullUrl)}`}
-                title="Share on X"
-                rel="noreferrer"
-                target="_blank"
-              >
-                <Icon name="simple-icons:x" aria-hidden="true" />
-              </a>
-              {/* Mastodon has no central share URL; Share₂Fedi lets readers pick their own instance */}
-              <a
-                href={`https://s2f.kytta.dev/?text=${encodeURIComponent(`${title}\n\n${fullUrl}`)}`}
-                title="Share on Mastodon"
-                rel="noreferrer"
-                target="_blank"
-              >
-                <Icon name="simple-icons:mastodon" aria-hidden="true" />
-              </a>
-              <a
-                href={`https://www.linkedin.com/shareArticle?url=${encodeURIComponent(fullUrl)}`}
-                title="Share on Linkedin"
-                rel="noreferrer"
-                target="_blank"
-              >
-                <Icon name="simple-icons:linkedin" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
+          </aside>
           <RecentPosts />
           <Giscus />
         </div>

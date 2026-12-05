@@ -40,6 +40,20 @@ export async function getSortedPosts(): Promise<CollectionEntry<'posts'>[]> {
 }
 
 /**
+ * Estimate a post's reading time in whole minutes (at least 1) from its Markdown/MDX source.
+ * MDX imports and JSX tags aren't read, so they don't count; code and link text do.
+ */
+export function getReadingTime(source: string): number {
+  const wordsPerMinute = 230;
+  const words = source
+    .replace(/^(import|export)\s.*$/gm, '')
+    .replace(/<\/?[A-Za-z][^>]*>/g, ' ')
+    .split(/\s+/)
+    .filter((word) => /\w/.test(word)).length;
+  return Math.max(1, Math.round(words / wordsPerMinute));
+}
+
+/**
  * Format a post date for display, e.g. "06 Oct 2026".
  */
 export function formatPostDate(date: Date): string {

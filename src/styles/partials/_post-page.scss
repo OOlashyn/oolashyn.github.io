@@ -15,23 +15,23 @@
     object-fit: cover;
   }
 
-  // The bottom of the cover fades into the page, so the title can sit over it with no card
-  // behind. Nearly opaque where the title starts, for contrast on light or busy covers.
+  // Only the bottom of the cover fades into the page, so the title can sit over it with no
+  // card behind. About 85% page colour where the title starts, for contrast on busy covers.
   &::after {
     content: "";
     position: absolute;
     inset: 0;
     background: linear-gradient(
       to bottom,
-      transparent 35%,
-      color-mix(in oklab, var(--main-bg-color) 75%, transparent) 72%,
-      var(--main-bg-color) 92%
+      transparent 55%,
+      color-mix(in oklab, var(--main-bg-color) 55%, transparent) 80%,
+      var(--main-bg-color)
     );
   }
 }
 
 // How far the post content rises over the faded bottom of the cover image
-$cover-overlap: 80px;
+$cover-overlap: 64px;
 
 // Width of the reading column: about 70 characters of body text per line. Code, media and
 // tables break out of it to the content's full width.
@@ -115,50 +115,16 @@ $measure: 40rem;
     text-align: center;
     margin: 0 0 var(--space-5);
   }
+  // Date and reading time
   .page-date {
-    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 0.5em;
+    margin: 0;
     font-size: 0.875rem;
     text-transform: uppercase;
     font-weight: 300;
-  }
-}
-
-.page-footer {
-  margin-top: var(--space-6);
-  padding-bottom: var(--space-6);
-  border-bottom: 1px solid var(--post-page-footer);
-  .page-tag,
-  .page-share {
-    text-transform: uppercase;
-    font-size: 0.75rem;
-    color: var(--main-h-color);
-  }
-  .page-tag {
-    margin-bottom: var(--space-2);
-    a {
-      text-decoration: none;
-      padding-right: var(--space-1);
-      &:hover {
-        opacity: .8;
-      }
-    }
-  }
-  .page-share {
-    // Center the 18px icons on the 12px label instead of sitting them on its baseline
-    display: flex;
-    align-items: center;
-
-    a {
-      display: inline-flex;
-      text-decoration: none;
-      color: var(--icon-color);
-      margin-left: var(--space-2);
-      font-size: 1.125rem;
-      &:hover {
-        color: var(--accent-hover);
-        transform: scale(1.3);
-      }
-    }
   }
 }
 
