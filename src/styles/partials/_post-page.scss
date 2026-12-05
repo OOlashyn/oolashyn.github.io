@@ -14,28 +14,42 @@
     width: 100%;
     object-fit: cover;
   }
+
+  // The bottom of the cover fades into the page, so the title can sit over it with no card
+  // behind. Nearly opaque where the title starts, for contrast on light or busy covers.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      transparent 35%,
+      color-mix(in oklab, var(--main-bg-color) 75%, transparent) 72%,
+      var(--main-bg-color) 92%
+    );
+  }
 }
 
-// How far the post card rises over the bottom of the cover image
+// How far the post content rises over the faded bottom of the cover image
 $cover-overlap: 80px;
 
 // Width of the reading column: about 70 characters of body text per line. Code, media and
-// tables break out of it to the card's full width.
+// tables break out of it to the content's full width.
 $measure: 40rem;
 
-// Narrower than other pages' 960px, so the sticky TOC fits beside the card on a 1366px laptop
+// Narrower than other pages' 960px, so the sticky TOC fits beside the post on a 1366px laptop
 .article-page > .post-wrapper {
   width: 52rem;
 }
 
+// The post sits straight on the page: no card surface. The inline padding only sets how far
+// code and images break out past the reading column.
 .page-content {
+  // Above the cover (a positioned element), which it overlaps
+  position: relative;
   margin-top: -$cover-overlap;
   margin-bottom: var(--space-8);
-  background-color: var(--main-bg-color);
   padding: var(--space-6);
-  border-top-left-radius: var(--radius-lg);
-  border-top-right-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
   font-size: 1.125rem;
   line-height: 1.7;
 
@@ -46,14 +60,14 @@ $measure: 40rem;
   }
 }
 
-// Every block of the post sits in the reading column, centred in the card. Two classes, so
+// Every block of the post sits in the reading column, centred in the content. Two classes, so
 // the inline margins win over the blocks' own `margin` shorthands (callouts, TOC).
 .article-page .page-content > * {
   max-width: $measure;
   margin-inline: auto;
 }
 
-// Wide blocks: code, screenshots, video and tables use the card's full width, and so do the
+// Wide blocks: code, screenshots, video and tables use the content's full width, and so do the
 // title and the blocks below the post
 .article-page .page-content > :is(
   .header-page,

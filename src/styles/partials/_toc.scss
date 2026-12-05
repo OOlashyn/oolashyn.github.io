@@ -69,12 +69,8 @@ $toc-sidebar-width: 220px;
 }
 
 @media (min-width: $toc-sidebar-min) {
-  .page-content {
-    position: relative;
-  }
-
   // Spans the whole post, so the list inside can stick while the reader scrolls through it.
-  // Starts below the cover image, which the post card overlaps at the top.
+  // Starts below the cover image, which the post content overlaps at the top.
   .post-toc {
     position: absolute;
     top: post-page.$cover-overlap + 30px;

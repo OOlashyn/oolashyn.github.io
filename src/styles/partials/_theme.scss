@@ -143,13 +143,6 @@
   }
 }
 
-.page-content {
-  @include when-dark {
-    border: 1px solid var(--light-brd-color);
-    box-shadow: none;
-  }
-}
-
 // Theme toggle button: show the icon for the theme you'd switch to
 .theme-toggle {
   :root:not(.js) & {
