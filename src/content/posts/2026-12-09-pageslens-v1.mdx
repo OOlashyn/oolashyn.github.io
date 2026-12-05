@@ -1,0 +1,241 @@
+---
+title: "pageslens 1.0: Lint, Test and Review Power Pages Access in Git"
+date: "2026-12-09 21:45:20 -0500"
+description: pageslens is a free, open source CLI and GitHub Action that reads your Power Pages site from source control and tells you what it does to access. It lints table permissions, web roles and Web API settings, tests the site against your own rules written as plain sentences, and shows reviewers what a pull request changes about who can see and change what. Version 1.0 is out - here is what it does and how to start.
+cardDescription: pageslens 1.0 is out. It lints your Power Pages site in git, tests it against rules written as plain sentences, and tells reviewers what a pull request does to access. Offline, deterministic, and ready for CI.
+# TODO: placeholder cover from the Power Pages Helper 2.0 post, replace before publishing
+img: ../../assets/covers/2026-12-02-cover.jpg
+tags: ['PowerPages']
+---
+
+import ImportantBlock from "@/components/mdx/ImportantBlock.astro";
+
+Here is a question I have been asked on almost every Power Pages project: "Can anonymous users read contacts?" The honest answer has always been "let me check". You open the Power Pages Management app, go through the table permissions one by one, follow the web roles, check which tables have the Web API turned on and which fields it exposes, and hope you didn't miss a parent permission somewhere. Then someone changes a permission in dev, and the question starts over.
+
+We have had the site configuration in git for years now (`pac pages download`, and `download-code-site` for code sites), so the answer is right there in the repository. It's just spread across dozens of YAML files with GUIDs pointing at other YAML files. Nobody reviews a pull request that flips `write: false` to `write: true` in `Asset---Logistics-Partner-Read.tablepermission.yml` and thinks "this lets every logistics partner edit every asset through the Web API".
+
+So I built a tool that does. It's called **pageslens**, and last week it hit **1.0**.
+
+## What it is (and what it isn't)
+
+pageslens is a CLI (and a GitHub Action) that reads a Power Pages site from source control and answers questions about access. It understands:
+
+* code sites (the `.powerpages-site` folder from `pac pages download-code-site`),
+* classic sites (the folder from `pac pages download`),
+* unpacked solutions that contain the site (`pac solution unpack` or `pac solution clone`).
+
+It does five things:
+
+* **`lint`** finds known mistakes in table permissions, web roles, Web API settings, page access rules and secrets typed into site settings.
+* **`test`** checks the site against your own requirements, written as short sentences ("anonymous cannot read contact").
+* **`diff`** shows what a change does to access: wider, narrower or neutral. Perfect for a pull request comment.
+* **`align`** checks that the download and the solution you deploy describe the same site.
+* **`docs`** writes an access matrix, the Web API surface and a Mermaid diagram as Markdown.
+
+What it **doesn't** do is connect to anything. No Dataverse, no `pac`, no auth profiles, no AI. It reads files, and the same folder gives the same output every time. That was the main design rule from day one, because it's what makes it safe to fail a build on.
+
+The idea started from [Proschi](https://github.com/gvart/proschi), a tool that lets you describe an architecture as code and test requirements against it before you build. I loved the shape of it: a text model, requirements as plain statements, `test` in CI, results in the pull request. Power Pages already has the text model (the site YAML), so pageslens borrows the rest.
+
+## Quick start
+
+You need Node.js 22 or later. Point pageslens at your site folder:
+
+```bash
+npx pageslens@1 lint path/to/site
+```
+
+`path/to/site` can be the `.powerpages-site` folder, the folder that contains it, a classic site folder, or an unpacked solution. pageslens figures out which one it is.
+
+## Lint: the mistakes we all make
+
+The first thing I did when `lint` worked was to run it on EcoFlux, the demo code site I use for talks and posts. I built that site myself and I was pretty sure it was fine:
+
+```bash
+npx pageslens@1 lint site
+```
+
+```text
+EcoFlux (site/.powerpages-site)
+
+site-settings/Webapi-error-innererror.sitesetting.yml
+  warning  Webapi/error/innererror is true, so Web API error responses include the server error behind them for anyone who calls the API; turn it off outside development.  webapi-inner-errors
+
+table-permissions/Asset---Asset-Manager-CRUD.tablepermission.yml
+  error    Table permission "Asset - Asset Manager CRUD" has account scope but no accountrelationship, so Power Pages can't tell which dwcrm_asset records it covers.  scope-relationship-missing
+
+...
+
+4 errors, 1 warning, 0 info
+Run pageslens explain <rule> for why it matters and how to fix it.
+```
+
+Well. Four account-scope permissions without the relationship that tells Power Pages which records belong to the contact's account. The `innererror` setting I turned on while debugging and never turned off. That's exactly the kind of thing nobody spots in a review.
+
+There are 19 rules in 1.0. A few of my favourites:
+
+* `webapi-wildcard-fields`: the Web API is enabled with `*` as the fields list (yes, still a thing).
+* `webapi-no-permission`: the Web API is enabled on a table that no table permission covers.
+* `setting-secret-value`: a `ClientSecret` or similar typed straight into a site setting, and now sitting in git.
+* `parent-chain-broken`: a parent-scope permission whose parent is missing, has no role, or loops.
+* `multiple-authenticated-roles`: more than one web role flagged as Authenticated Users.
+* `page-rules-conflict` and friends: page access rule problems on classic sites.
+
+Every rule has a stable id, a default severity you can change in `pageslens.config.yaml`, and a page that explains why it matters and how to fix it. You can read it in the [docs](https://pageslens.olashyn.dev) or right in the terminal with `pageslens explain scope-relationship-missing`. Exit codes are CI-friendly: `0` is clean, `1` means findings, `2` means pageslens couldn't run.
+
+## Test: your rules, in plain sentences
+
+Lint knows about common mistakes. It doesn't know your project. "Only the Billing role can see invoices" is a requirement of *your* site, and that's what `test` is for. You write a `pageslens.policy.yaml`:
+
+```yaml
+access:
+  - anonymous cannot read any table
+  - authenticated cannot read dwcrm_asset at global scope
+  - only "Asset Manager" can delete dwcrm_asset
+  - id: assets-delete
+    check: nobody can delete dwcrm_asset
+    because: Assets are archived, never deleted
+webapi:
+  - fields are explicit
+  - anonymous cannot call any table
+settings:
+  - registration is invite only
+pages:
+  - only "Administrators" can read pages under "/admin/"
+```
+
+Each line is one sentence in a fixed form. There is no expression language, no regex and no wildcards on purpose: a business analyst can read it, and a sentence pageslens doesn't understand is an error, not a silent pass.
+
+When a statement fails, pageslens tells you which grant breaks it and in which file:
+
+```text
+access
+  FAIL  authenticated cannot read dwcrm_asset at global scope  (line 2)
+        Authenticated Users has read on dwcrm_asset (global scope) from "Asset - Authenticated Users Read"  table-permissions/Asset---Authenticated-Users-Read.tablepermission.yml
+        Logistics Partner has read on dwcrm_asset (global scope) from "Asset - Logistics Partner Read"  table-permissions/Asset---Logistics-Partner-Read.tablepermission.yml
+  FAIL  nobody can delete dwcrm_asset  (line 3, assets-delete)
+        because: Assets are archived, never deleted
+        Asset Manager has delete on dwcrm_asset (account scope) from "Asset - Asset Manager CRUD"  table-permissions/Asset---Asset-Manager-CRUD.tablepermission.yml
+```
+
+Notice the second line of the first failure. "Logistics Partner" users are signed in, so they also get everything the Authenticated Users role grants. pageslens follows those rules for you, including parent chains, so the answer is the effective access, not just what one file says.
+
+A missing policy file fails the run too, so a CI step that checks nothing can't go green.
+
+## Diff: what does this pull request do to access?
+
+This is the one I'm most excited about. `diff` compares two versions of the site, two commits or two folders, and tells you what changed about **who can do what**, not which lines changed. Git already shows you the lines.
+
+Say a pull request turns on `write` for the Logistics Partner permission and, while at it, sets the asset Web API fields to `*`. It also renames a table permission file, because why not.
+
+```bash
+npx pageslens@1 diff origin/main HEAD --site site
+```
+
+```text
+Access changes in site, origin/main → HEAD: 2 wider, 0 narrower, 0 neutral
+
+Wider
+  + the Web API on dwcrm_asset now exposes every column (fields = *) (also reported by lint: webapi-wildcard-fields)
+      site-settings/Webapi-dwcrm_asset-fields.sitesetting.yml
+  + Logistics Partner gained write on dwcrm_asset (global scope) from "Asset - Logistics Partner Read" (the privilege was turned on) (Web API enabled)
+      table-permissions/Asset---Logistics-Partner-Read.tablepermission.yml
+```
+
+Two lines a reviewer can actually reason about. The renamed file isn't there at all: records are matched by GUID, so moving or renaming a file is not an access change. The same goes for splitting one permission into two that grant the same thing. Every change is classified as **wider**, **narrower** or **neutral**, and the rule is conservative: anything pageslens can't prove is narrower or neutral counts as wider.
+
+`--format markdown` gives you the same thing as a pull request comment, which is exactly what the GitHub Action posts.
+
+## Align: is it actually in the solution?
+
+If you deploy with solutions, you probably know this one. You create a new table permission in dev, it works, it's in the download, the PR is approved... and it's not in the solution, because new site components aren't added to the solution automatically. Test and prod never get it.
+
+```bash
+npx pageslens@1 align path/to/site path/to/solution
+```
+
+`align` compares the download with the unpacked solution record by record and reports components missing from the solution, records that differ, records that are active on one side and inactive on the other, and environment variables a setting needs that the solution doesn't have. All before the import, not after.
+
+## Docs: the access matrix you keep promising to write
+
+```bash
+npx pageslens@1 docs path/to/site --out docs/site
+```
+
+This writes plain Markdown: an access matrix, a page per role, the Web API surface, and a Mermaid diagram. Here's the matrix for EcoFlux:
+
+| Role | `dwcrm_asset` | `dwcrm_chainofcustody` | `dwcrm_conditionlog` | `dwcrm_marketplacelisting` |
+| --- | --- | --- | --- | --- |
+| Anonymous Users (every visitor) |  |  |  |  |
+| Asset Manager | RWCDT Account |  | RWCDA Account | RWCDA Account |
+| Authenticated Users (every signed-in user) | R Global | R Global | R Global | R Global |
+| Logistics Partner | RT Global | RWA Account |  |  |
+
+Commit it next to the site, regenerate it in CI, and it never goes stale. It's also a great thing to hand to a security reviewer who doesn't want to learn what `scope: 756150000` means.
+
+## In CI
+
+The GitHub Action does all of the above in one step. It runs `lint` and `test`, uploads the results to GitHub code scanning (so findings show up as alerts on the right YAML file), and posts the access changes as one pull request comment that it updates on every push:
+
+```yaml
+# .github/workflows/pageslens.yml
+name: pageslens
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  security-events: write # upload results to code scanning
+  pull-requests: write # the access-changes comment
+jobs:
+  pageslens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the merge base needs the history of both branches
+      - uses: OOlashyn/pageslens@v1.0.0
+        with:
+          path: site
+```
+
+Set `solution` to run `align` as well, and `settings` to check the site with a stage's deployment settings file (settings backed by environment variables are unknown in a plain download, and pageslens says so instead of guessing). Using Azure DevOps? There is a [recipe for Azure Pipelines](https://pageslens.olashyn.dev/guides/azure-devops/) with plain script steps, and [recipes for a full ALM workflow](https://pageslens.olashyn.dev/guides/alm/).
+
+## And with an agent?
+
+You might expect a 2026 tool to ship with a bunch of agent skills. My original plan had three. pageslens 1.0 ships none, and that was a deliberate decision.
+
+Before building the skills, I ran the same tasks with Claude Code on the test sites: once with no guidance at all, and once with a short "how to use pageslens" section in the project's `AGENTS.md`. Review and fix a broken site, review a branch's access changes, document the roles, answer a question about a setting. The result surprised me: the agent did just as well **without** any guidance. The CLI messages, `explain`, the `--format json` output and the README that comes with the npm package already gave it everything it needed. Two of my "working rules" even made it worse, because the agent followed them too literally.
+
+So pageslens gives the facts, and your agent explains them and proposes fixes. One line in `AGENTS.md` is enough for the agent to know pageslens is there:
+
+```markdown
+The Power Pages site is in `site/`. Check it with pageslens (`npx pageslens`): see https://pageslens.olashyn.dev/guides/agents/
+```
+
+The [agents guide](https://pageslens.olashyn.dev/guides/agents/) has the steps for reviewing a site, reviewing a pull request's access changes, and writing narrative docs on top of the generated ones. It also fits nicely next to Microsoft's Power Pages skills: they work with the environment, pageslens checks what's in git.
+
+## What 1.0 means
+
+pageslens went from 0.1.0 to 1.0.0 in about five weeks and fourteen releases. Feature-wise, 1.0 is the same as 0.13. What's new is a promise: from 1.0, pageslens follows semantic versioning, and a minor or patch release won't break a CI job or script that worked with the release before it. Commands, exit codes, the JSON and SARIF outputs, rule ids and default severities, the config and policy files all stay stable within 1.x. The [versioning page](https://pageslens.olashyn.dev/versioning/) has the full list.
+
+<ImportantBlock>
+New rules can still arrive in a minor release (at `warning` or `info`), and `npx pageslens` always runs the latest version. Pin an exact version in CI (`pageslens@1.0.0`, or `OOlashyn/pageslens@v1.0.0` for the action) and read the release notes before you move the pin.
+</ImportantBlock>
+
+## Limits, honestly
+
+* It's verified on **enhanced data model** sites: a code site, a classic site and unpacked solutions of both. Standard data model sites should download in the same layout, but I haven't checked one against a real site yet.
+* Server Logic, cloud flows and website access aren't part of the access analysis yet.
+* A few rules depend on runtime behaviour that I'm still confirming in a real environment. The [roadmap](https://github.com/OOlashyn/pageslens/blob/main/specs/ROADMAP.md) lists the open questions, and a rule's severity changes only with evidence, in the release notes.
+* No traffic or load simulation, and that's on purpose. Power Pages capacity depends on your licences and isn't documented in a way you could model honestly.
+
+## Conclusion
+
+Run `npx pageslens@1 lint` on your site. I'd be surprised if it comes back clean the first time (mine didn't). Then write a three-line policy file for the thing you get asked about the most, and add the action to your repository.
+
+Everything is on [GitHub](https://github.com/OOlashyn/pageslens) and the docs are at [pageslens.olashyn.dev](https://pageslens.olashyn.dev). If something doesn't work on your site, or you have an idea for a rule, open an [issue](https://github.com/OOlashyn/pageslens/issues). Real-world sites are what I need most right now, especially standard data model ones.
+
+## Credits
+
+{/* TODO: cover image credit */}
