@@ -264,7 +264,9 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   posts, newest first), `formatPostDate()`, `getPostSlug()` / `getPostUrl()`, and
   `getTagUrl()` / `getTagAnchor()` for links to a tag's section on the tags page.
 - The post list is `index.astro` (hero + first page) and `page[page].astro` (`/page2/` onwards,
-  via Astro's `paginate()`).
+  via Astro's `paginate()`). Later pages have an "Older posts" h1 with the page number and date
+  range; `Pagination.astro` shows "Page N of M" between Newer and Older, and the last page links
+  to the tags page instead.
 - Required frontmatter fields are validated by the Zod schema in `src/content.config.ts`, which
   also documents what each field is for. Some only look redundant: `description` (SEO, RSS and
   the Mailchimp newsletter) and `cardDescription` (post cards); `img` (site cover) and the
