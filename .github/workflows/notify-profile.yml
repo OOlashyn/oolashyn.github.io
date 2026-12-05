@@ -1,0 +1,35 @@
+name: Notify GitHub profile
+
+# After a successful deploy, ask OOlashyn/OOlashyn to refresh the
+# "Latest from the blog" list in the profile README from the new feed.
+#
+# Auth: a private GitHub App installed only on OOlashyn/OOlashyn
+# (Contents: Read and write). Each run mints a 1-hour installation token.
+#   vars.PROFILE_APP_ID     - the App ID
+#   secrets.PROFILE_APP_KEY - the App's private key (.pem contents)
+on:
+  workflow_run:
+    workflows: ["Deploy Astro to GitHub Pages"]
+    types: [completed]
+    branches: [master]
+
+permissions: {}
+
+jobs:
+  dispatch:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get short-lived App token for the profile repo
+        id: app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.PROFILE_APP_ID }}
+          private-key: ${{ secrets.PROFILE_APP_KEY }}
+          owner: OOlashyn
+          repositories: OOlashyn
+
+      - name: Send repository_dispatch to profile repo
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: gh api repos/OOlashyn/OOlashyn/dispatches -f event_type=blog-deployed
