@@ -31,12 +31,11 @@ const stars = Array.from({ length: 80 }, () => {
 <MissingLayout title="Page Not Found" description="Page not found">
   <style>
     .message-content {
-      width: 100vw;
+      width: 100%;
       position: relative;
       margin: 0;
-      padding: 0;
-      font-family: 'Tomorrow', sans-serif;
-      height: 70vh;
+      padding: var(--space-8) var(--space-4);
+      min-height: 70svh;
       background-image: linear-gradient(to top, #2e1753, #1f1746, #131537, #0d1028, #050819);
       display: flex;
       justify-content: center;
@@ -44,17 +43,6 @@ const stars = Array.from({ length: 80 }, () => {
       overflow: hidden;
     }
 
-    .text {
-      position: absolute;
-      top: 10%;
-      color: #fff;
-      text-align: center;
-    }
-
-    .error-code {
-      font-size: 3.125rem;
-      color: #fff;
-    }
 
     .star {
       position: absolute;
@@ -96,7 +84,8 @@ const stars = Array.from({ length: 80 }, () => {
       100% { translate: 110vw 0; rotate: 45deg; }
     }
 
-    /* Reduced motion: a still sky, stars spread out, astronaut parked */
+    /* Reduced motion: a still sky, stars spread out, astronaut parked in the bottom corner,
+       clear of the message */
     @media (prefers-reduced-motion: reduce) {
       .star {
         right: auto;
@@ -106,8 +95,12 @@ const stars = Array.from({ length: 80 }, () => {
       }
 
       .astronaut img {
+        top: auto;
+        right: var(--space-5);
+        bottom: var(--space-3);
+        left: auto;
+        width: 72px;
         animation: none;
-        translate: 60vw 0;
         rotate: 30deg;
       }
     }
@@ -121,12 +114,6 @@ const stars = Array.from({ length: 80 }, () => {
         style={`--top: ${star.top}%; --left: ${star.left}%; --duration: ${star.duration}s; --delay: ${star.delay}s; --twinkle-delay: ${star.twinkleDelay}s`}
       />
     ))}
-    <div class="text">
-      <div>Error</div>
-      <h1 class="error-code">404</h1>
-      <hr />
-      <div>Page not found</div>
-    </div>
     <div class="astronaut">
       <img
         src="https://images.vexels.com/media/users/3/152639/isolated/preview/506b575739e90613428cdb399175e2c8-space-astronaut-cartoon-by-vexels.png"
@@ -134,21 +121,24 @@ const stars = Array.from({ length: 80 }, () => {
         class="src"
       />
     </div>
+    {/* Above the stars and the astronaut, which drift behind it */}
+    <div class="not-found__message">
+      <h1 class="not-found__code">404</h1>
+      <p class="not-found__title">This page drifted off into space</p>
+      <p class="not-found__lede">It may have moved, or the address has a typo.</p>
+      <p class="not-found__suggestion" hidden>
+        Did you mean <a href="/"></a>?
+      </p>
+      <div class="not-found__actions">
+        <a class="not-found__button not-found__button--primary" href="/">Go to the home page</a>
+        <button class="not-found__button" type="button" data-open-search>Search the blog</button>
+        <a class="not-found__button" href="/tags/">Browse by tag</a>
+      </div>
+    </div>
   </div>
 
-  <section class="not-found wrapper" aria-labelledby="not-found-title">
-    <h2 class="not-found__title" id="not-found-title">This page doesn't exist</h2>
-    <p class="not-found__lede">It may have moved, or the address has a typo.</p>
-    <p class="not-found__suggestion" hidden>
-      Did you mean <a class="not-found__suggestion-link" href="/"></a>?
-    </p>
-    <div class="not-found__actions">
-      <a class="not-found__button not-found__button--primary" href="/">Go to the home page</a>
-      <button class="not-found__button" type="button" data-open-search>Search the blog</button>
-      <a class="not-found__button" href="/tags/">Browse by tag</a>
-    </div>
-
-    <h2 class="not-found__subtitle">Latest posts</h2>
+  <section class="not-found wrapper" aria-labelledby="not-found-latest">
+    <h2 class="not-found__subtitle" id="not-found-latest">Latest posts</h2>
     <ul class="not-found__posts">
       {latestPosts.map((post) => (
         <li>
