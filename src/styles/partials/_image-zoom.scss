@@ -6,8 +6,11 @@
   cursor: zoom-in;
 }
 
+// Fixed, as the browser's own modal dialog style: any other position computes to absolute in
+// the top layer, which puts the dialog at the top of the document, so showModal() focusing the
+// close button scrolled the post back to the top. Fixed is also the close button's containing block.
 .image-zoom {
-  position: relative;
+  position: fixed;
   max-inline-size: calc(100vw - 2rem);
   max-block-size: calc(100dvh - 2rem);
   padding: 0;
