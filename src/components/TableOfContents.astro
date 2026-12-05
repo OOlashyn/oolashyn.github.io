@@ -59,7 +59,7 @@ const entries = headings
 
   // Wide screens show the list as a sidebar beside the post, always open; narrower ones keep it
   // collapsed above the content. Matches the breakpoint in _toc.scss.
-  const sidebar = matchMedia('(min-width: 84.5em)');
+  const sidebar = matchMedia('(min-width: 80em)');
   const summary = details?.querySelector('summary');
   const syncOpen = (): void => {
     if (!details) return;
@@ -126,6 +126,13 @@ const entries = headings
     const syncAriaCurrent = (): void => setCurrent(toc?.querySelector('a:target-current') ?? null);
     syncAriaCurrent();
     document.addEventListener('scrollend', syncAriaCurrent);
+    // Some scrolls end without a scrollend (scrollIntoView, a restored position on reload): also
+    // sync shortly after scrolling stops
+    let scrollTimer: ReturnType<typeof setTimeout> | undefined;
+    addEventListener('scroll', () => {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(syncAriaCurrent, 150);
+    }, { passive: true });
     // A resize or a switch between the bar and the sidebar moves the headings without a scroll
     const syncSoon = (): void => {
       requestAnimationFrame(() => requestAnimationFrame(syncAriaCurrent));

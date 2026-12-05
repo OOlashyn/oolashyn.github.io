@@ -209,8 +209,9 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   `themechange` event (also fired on OS changes while no override is set). `color-scheme` on
   `:root` follows the theme so native UI (scrollbars, inputs) matches.
 - Post pages (`PostLayout.astro`) have no card: the text sits on the page under the cover, whose
-  bottom fades into the background. From `$toc-sidebar-min` (84.5em, in `_toc.scss`; also in the
-  `matchMedia` call in `TableOfContents.astro`) they become three columns: the "About this post"
+  bottom fades into the background. From `$toc-sidebar-min` (80em, in `_toc.scss`; also in the
+  `matchMedia` call in `TableOfContents.astro`) they become three columns, whose side columns
+  grow from 176px to 220px with the screen: the "About this post"
   rail (`_post-meta.scss`: tags, share) on the left, the TOC on the right.
   Narrower, the TOC is a collapsed bar that sticks to the top while the reader is in the post
   and names the current section, and the rail becomes a row after the post. The blocks after the

@@ -5,8 +5,11 @@
 
 @use "post-page";
 
-$toc-sidebar-min: 84.5em; // 1352px at the default size; keep in sync with the matchMedia query in TableOfContents.astro
-$toc-sidebar-width: 220px;
+$toc-sidebar-min: 80em; // 1280px at the default size; keep in sync with the matchMedia query in TableOfContents.astro
+// The side columns (this TOC and the rail in _post-meta.scss) grow with the screen: 11rem
+// (176px) at 1280px, where the 52rem post, two columns and two 24px gaps leave about 16px each
+// side beside a classic scrollbar (vw includes it), up to 220px from about 1370px.
+$toc-sidebar-width: clamp(11rem, 50vw - 29rem, 13.75rem);
 
 .post-toc {
   position: sticky;
@@ -174,11 +177,11 @@ $toc-sidebar-width: 220px;
 }
 
 // Post pages from the three-column width: the header spans the rail, post and TOC together (52rem
-// post + two 220px columns with 24px gaps), so the logo lines up with the rail and the icons with
+// post + two side columns with 24px gaps), so the logo lines up with the rail and the icons with
 // the TOC. Here rather than in _header.scss because this file owns the breakpoint.
 @media (min-width: $toc-sidebar-min) {
   :root:has(.article-page) .main-header > .wrapper {
-    width: 82.5rem;
+    width: calc(52rem + 2 * (#{$toc-sidebar-width} + 24px));
     max-width: calc(100% - 2rem);
   }
 }
