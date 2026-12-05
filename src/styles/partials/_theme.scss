@@ -128,6 +128,27 @@
   }
 }
 
+// Screenshots are mostly white; at full brightness they glare on the dark page
+.page-content p > img:only-child,
+.page-content p > .image-zoom-link:only-child img {
+  @include when-dark {
+    filter: brightness(0.9);
+  }
+}
+
+// On the light page a dark cover faded through a grey haze behind the title: start the fade
+// later and finish it sooner
+.page-image::after {
+  @include when-light {
+    background: linear-gradient(
+      to bottom,
+      transparent 62%,
+      color-mix(in oklab, var(--main-bg-color) 70%, transparent) 82%,
+      var(--main-bg-color) 94%
+    );
+  }
+}
+
 // Continues the code bar's border around the code, so the frame closes
 .code-bar + pre {
   @include when-dark {

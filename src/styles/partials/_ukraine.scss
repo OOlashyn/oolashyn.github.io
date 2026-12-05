@@ -133,6 +133,25 @@
   font-weight: 700;
 }
 
+// On a phone the two buttons wrapped to different heights: stack them at full width instead
+@media (max-width: $bp-phone) {
+  // A little less inline padding, so "Donate to the Ukrainian Army" fits on one line at 375px
+  .ukraine-appeal__band {
+    padding-inline: var(--space-4);
+  }
+
+  .ukraine-appeal .ukraine-appeal__button {
+    flex: 1 1 100%;
+    padding-inline: 0.75rem;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .ukraine-appeal__tag {
+    margin-inline: auto;
+  }
+}
+
 // Above the footer on pages other than posts
 .footer-appeal .ukraine-appeal {
   margin-block: var(--space-6);

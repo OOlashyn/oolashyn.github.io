@@ -14,10 +14,19 @@ if (!enabled && import.meta.env.DEV) {
 {enabled && (
   <section class="comments" aria-labelledby="comments-title" data-pagefind-ignore>
     <h2 class="comments__heading" id="comments-title">Comments</h2>
+    {/* Quiet by default, so the newsletter ends the page: the embed loads only when asked for.
+        The link works without JavaScript; the button is shown by the script. */}
     <p class="comments__intro">
-      Comments and reactions are GitHub Discussions: sign in with GitHub to join in.
+      Comments and reactions are GitHub Discussions.
+      <span class="comments__actions">
+        <button class="comments__show" type="button" aria-controls="giscus-container" hidden>
+          Show comments
+        </button>
+        <a href={`https://github.com/${repo}/discussions?discussions_q=${encodeURIComponent(`in:title ${term}`)}`}>
+          Open on GitHub
+        </a>
+      </span>
     </p>
-    {/* Holds space for the lazy iframe, so the footer doesn't jump when it loads */}
     <div
       id="giscus-container"
       class="giscus"
@@ -26,13 +35,12 @@ if (!enabled && import.meta.env.DEV) {
       data-category={category}
       data-category-id={categoryId}
       data-term={term}
+      tabindex="-1"
+      hidden
     ></div>
     {/* Shown instead when giscus.app is blocked or doesn't answer (content blockers, offline) */}
     <p class="comments__fallback" hidden>
-      Comments didn't load.
-      <a href={`https://github.com/${repo}/discussions?discussions_q=${encodeURIComponent(term)}`}>
-        Open the discussion on GitHub
-      </a>
+      Comments didn't load. Use the GitHub link above instead.
     </p>
   </section>
 )}
@@ -69,8 +77,6 @@ if (!enabled && import.meta.env.DEV) {
     script.setAttribute('data-input-position', 'bottom');
     script.setAttribute('data-theme', getGiscusTheme());
     script.setAttribute('data-lang', 'en');
-    // The comments sit at the end of the post: the iframe loads only when it nears the viewport
-    script.setAttribute('data-loading', 'lazy');
     script.setAttribute('crossorigin', 'anonymous');
     script.async = true;
     script.addEventListener('error', showFallback);
@@ -79,7 +85,7 @@ if (!enabled && import.meta.env.DEV) {
   }
 
   // Giscus messages the page once its iframe has loaded. If nothing arrives within a while of
-  // the comments coming into view (the iframe is lazy), assume it is blocked and link to GitHub.
+  // the reader asking for the comments, assume it is blocked and point to the GitHub link.
   let giscusAnswered = false;
   const fallbackDelay = 10000;
 
@@ -92,15 +98,15 @@ if (!enabled && import.meta.env.DEV) {
     fallback.hidden = false;
   }
 
-  function watchForAnswer(): void {
+  // "Show comments" loads the embed in place of the button
+  function showComments(button: HTMLButtonElement): void {
     const container = document.getElementById('giscus-container');
     if (!container) return;
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      setTimeout(showFallback, fallbackDelay);
-    });
-    observer.observe(container);
+    container.hidden = false;
+    button.hidden = true;
+    loadGiscus();
+    setTimeout(showFallback, fallbackDelay);
+    container.focus({ preventScroll: true });
   }
 
   function sendThemeToIframe(): void {
@@ -111,12 +117,15 @@ if (!enabled && import.meta.env.DEV) {
     );
   }
 
-  loadGiscus();
-  watchForAnswer();
+  const showButton = document.querySelector<HTMLButtonElement>('.comments__show');
+  if (showButton) {
+    showButton.hidden = false;
+    showButton.addEventListener('click', () => showComments(showButton), { once: true });
+  }
 
   document.addEventListener('themechange', sendThemeToIframe);
 
-  // The lazy iframe may load after the theme was toggled, when the message above had nowhere
+  // The iframe may load after the theme was toggled, when the message above had nowhere
   // to go; Giscus messages the page once it has loaded, so sync the theme then
   function onGiscusMessage(event: MessageEvent): void {
     if (event.origin !== 'https://giscus.app') return;

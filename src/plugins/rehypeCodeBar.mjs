@@ -16,6 +16,7 @@ const languageNames = {
   ps1: 'PowerShell',
   sh: 'Shell',
   bash: 'Shell',
+  shell: 'Shell',
   text: 'Text',
   txt: 'Text',
   plaintext: 'Text',

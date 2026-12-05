@@ -18,6 +18,12 @@
     object-fit: cover;
   }
 
+  // On a phone, so the title and the first paragraph show on the first screen (45svh left about
+  // three lines of the post)
+  @media (max-width: $bp-phone) {
+    height: clamp(12rem, 30svh, 16rem);
+  }
+
   // Only the bottom of the cover fades into the page, so the title can sit over it with no
   // card behind. About 85% page colour where the title starts, for contrast on busy covers.
   &::after {
@@ -60,16 +66,30 @@ $measure: 40rem;
     margin-left: auto;
     margin-right: auto;
   }
+
+  // Screenshots get the same rounded frame as code blocks; the hairline keeps a white
+  // screenshot's edge visible on the light page (dimmed in dark: _theme.scss)
+  p > img:only-child,
+  p > .image-zoom-link:only-child img {
+    border: 1px solid var(--light-brd-color);
+    border-radius: var(--radius-md);
+  }
 }
 
-// After the article (PostLayout.astro): the appeal, read next, newsletter and comments, all at
-// the content's full width. A box of its own, so the sticky TOC bar and the rail stop at the end
-// of the post instead of riding over these blocks.
+// After the article (PostLayout.astro): the appeal, read next, newsletter and comments, in the
+// reading column, so their edges line up with the text just read (only code and media break
+// out). A box of its own, so the sticky TOC bar and the rail stop at the end of the post
+// instead of riding over these blocks.
 .post-end {
   margin-bottom: var(--space-8);
   padding-inline: var(--space-6);
   font-size: 1.125rem;
   line-height: 1.7;
+
+  > * {
+    max-width: $measure;
+    margin-inline: auto;
+  }
 
   > :first-child {
     margin-top: var(--space-5);
@@ -208,6 +228,8 @@ $measure: 40rem;
 }
 
 .dwc-newsletter {
+  // The post's "Subscribe" links jump here
+  scroll-margin-top: var(--space-4);
   margin-top: var(--space-6);
   padding-bottom: var(--space-8);
   margin-bottom: var(--space-6);

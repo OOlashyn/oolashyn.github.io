@@ -68,7 +68,8 @@ const dateStr = formatPostDate(date);
             <div class="post-meta__inner">
               {tags.length > 0 && (
                 <div class="post-meta__group">
-                  <h2 class="post-meta__label" id="post-meta-tags">Tags</h2>
+                  {/* Labels, not headings: tags and share are not sections of the post */}
+                  <p class="post-meta__label" id="post-meta-tags">Tags</p>
                   <ul class="post-meta__tags" aria-labelledby="post-meta-tags">
                     {tags.map((tag) => (
                       <li>
@@ -79,8 +80,8 @@ const dateStr = formatPostDate(date);
                 </div>
               )}
               <div class="post-meta__group">
-                <h2 class="post-meta__label">Share</h2>
-                <div class="post-meta__share">
+                <p class="post-meta__label" id="post-meta-share">Share</p>
+                <div class="post-meta__share" role="group" aria-labelledby="post-meta-share">
                   <a
                     href={`https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(fullUrl)}`}
                     aria-label="Share on X"

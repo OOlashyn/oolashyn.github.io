@@ -17,6 +17,17 @@ $toc-sidebar-width: clamp(11rem, 50vw - 29rem, 13.75rem);
   z-index: 5;
   margin: 0 0 30px;
   font-family: var(--font-heading);
+
+  // Fills the gap above the stuck bar with the page colour, so text scrolling under the bar
+  // doesn't show as a sliced strip above it
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    block-size: var(--space-2);
+    background-color: var(--main-bg-color);
+  }
 }
 
 .post-toc__details {
@@ -144,6 +155,10 @@ $toc-sidebar-width: clamp(11rem, 50vw - 29rem, 13.75rem);
     left: calc(100% + 24px);
     width: $toc-sidebar-width;
     margin: 0;
+
+    &::before {
+      content: none;
+    }
   }
 
   .post-toc__details {

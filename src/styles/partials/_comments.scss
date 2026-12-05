@@ -1,5 +1,6 @@
-// Comments after a post (Giscus.astro): a heading and a line on how commenting works, then the
-// Giscus iframe, which loads lazily.
+// Comments after a post (Giscus.astro): a heading and one quiet line, so the newsletter is the
+// last thing on the page. "Show comments" loads the Giscus iframe in place; "Open on GitHub"
+// works without JavaScript.
 
 .comments {
   margin-top: var(--space-6);
@@ -11,22 +12,58 @@
 }
 
 .comments__intro {
-  margin: 0 0 var(--space-4);
+  margin: 0;
   font-size: 0.9375rem;
   color: var(--meta-text-color);
 }
 
-// About the height of an empty discussion (reactions, "0 comments" and the sign-in box)
+.comments__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-inline-start: var(--space-1);
+}
+
+// A text button, like the link beside it
+.comments__show {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: from-font;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--accent-hover);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// About the height of an empty discussion (reactions, "0 comments" and the sign-in box), so the
+// footer doesn't jump while the iframe loads
 .giscus {
   min-height: 20rem;
+  margin-top: var(--space-4);
+
+  // Focus moves here from the button (which hides) so keyboard users don't lose their place;
+  // the region itself needs no ring
+  &:focus {
+    outline: none;
+  }
+
+  &[hidden] {
+    display: none;
+  }
 }
 
 // giscus.app blocked or not answering (Giscus.astro)
 .comments__fallback {
-  margin: 0;
+  margin: var(--space-2) 0 0;
   font-size: 0.9375rem;
-}
-
-.giscus[hidden] {
-  display: none;
 }
