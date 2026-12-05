@@ -68,7 +68,8 @@
 
   // --- Code ---------------------------------------------------------------------------------
 
-  --inline-code-color: light-dark(var(--black), var(--white));
+  // Chip behind inline code: a quiet tint of the page, so code reads as code without shouting
+  --inline-code-bg: light-dark(hsl(220 20% 94%), hsl(200 3% 19%));
   --code-bar-bg: light-dark(#3b3b3b, #2a2a2a);
   --code-bar-bg-hover: light-dark(#656c7a, #4a4f5a);
   --diff-added-color: light-dark(#1a7f37, #3fb950);

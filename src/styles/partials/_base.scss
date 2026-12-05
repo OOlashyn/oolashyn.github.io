@@ -214,17 +214,23 @@ th {
   background-color: var(--card-bg-color);
 }
 
-// Inline code stands out from the body text in each theme (black in light, white in dark).
+// Inline code: the text colour of its surroundings (body text, or a link's colour) on a quiet
+// chip, a touch smaller than the prose, so a paragraph full of identifiers still reads as prose.
 // Geist Mono (--font-mono) names a font first, so the size never depends on the
-// `monospace, monospace` trick in normalize. font-size-adjust matches the x-height of Inter
-// (0.55), so code sits evenly in the line.
+// `monospace, monospace` trick in normalize. font-size-adjust sets its x-height a little under
+// Inter's (0.55).
 :not(pre) > code {
-  color: var(--inline-code-color);
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-sm);
+  background-color: var(--inline-code-bg);
+  color: inherit;
   font-family: var(--font-mono);
-  font-size-adjust: 0.55;
+  font-size-adjust: 0.5;
+  // A chip broken across lines keeps its padding and corners on both pieces
+  box-decoration-break: clone;
 
-  @supports not (font-size-adjust: 0.55) {
-    font-size: 0.95em;
+  @supports not (font-size-adjust: 0.5) {
+    font-size: 0.875em;
   }
 }
 

@@ -162,11 +162,13 @@ $toc-sidebar-width: 220px;
     }
   }
 
+  // Sub-items at the same size as their sections (13px wrapped awkwardly in the column); the
+  // indent carries the nesting. pretty, not balance: balance split two-line items oddly.
   .post-toc__list {
     font-size: 0.875rem;
 
-    ol {
-      font-size: 0.8125rem;
+    a {
+      text-wrap: pretty;
     }
   }
 }

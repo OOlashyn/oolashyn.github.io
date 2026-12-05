@@ -121,8 +121,9 @@
 }
 
 .post-row__description {
-  // Comfortable line length beside the thumbnail on wide screens
-  max-width: 65ch;
+  // Under 80 characters a line beside the thumbnail on wide screens. 58ch, not 65: Inter's "0"
+  // (what ch measures) is wider than its average character, so 65ch held about 87.
+  max-width: 58ch;
   margin: 0;
   color: var(--main-text-color);
   line-height: 1.6;
