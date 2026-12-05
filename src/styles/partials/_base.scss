@@ -99,6 +99,9 @@ img {
 
 a {
   color: var(--accent);
+  // Underlines clear the descenders and follow the font's own thickness
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: from-font;
 
   &:hover {
     color: var(--accent-hover);
@@ -174,6 +177,12 @@ pre {
   max-width: 90%;
   margin: 0 auto;
   position: relative;
+}
+
+// Native controls (checkboxes, radios, range) and the text caret in the brand violet
+:root {
+  accent-color: var(--accent-fill);
+  caret-color: var(--accent);
 }
 
 ::selection {

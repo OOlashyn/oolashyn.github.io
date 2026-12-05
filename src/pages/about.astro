@@ -40,7 +40,6 @@ const socialLinks = [
         />
       </div>
       <div class="about-intro">
-        <p class="about-eyebrow">Hi, I'm</p>
         <h1 id="about-name" class="about-name">{siteConfig.author}</h1>
         <p class="about-role">{siteConfig.authorJobTitle}</p>
         <ul class="about-highlights" aria-label="Highlights">
@@ -99,24 +98,26 @@ const socialLinks = [
 
     <section class="about-subscribe" aria-labelledby="about-subscribe">
       <div>
-        <h2 id="about-subscribe">Want the next post in your inbox?</h2>
-        <p>No spam, just new posts when they're out.</p>
+        <h2 id="about-subscribe">Never miss a post</h2>
+        <p>New posts by email. Zero spam, unsubscribe any time.</p>
       </div>
-      <form action={siteConfig.mailchimp} method="post" class="about-subscribe-form" target="_blank" novalidate>
+      <form action={siteConfig.mailchimp} method="post" class="about-subscribe-form" target="_blank">
         <input type="hidden" name="u" value={siteConfig.mailchimpU} />
         <input type="hidden" name="id" value={siteConfig.mailchimpId} />
+        <label class="about-subscribe__label" for="about-email">Email address</label>
         <div class="subscribe-modal__form-row">
           <input
             type="email"
             name="MERGE0"
-            aria-label="Email address"
-            placeholder="Your email address"
+            id="about-email"
+            placeholder="you@example.com"
             autocomplete="email"
             class="subscribe-modal__email"
             required
           />
           <input type="submit" value="Subscribe" name="subscribe" class="subscribe-modal__submit" />
         </div>
+        <p class="about-subscribe__note">Mailchimp opens in a new tab to finish signing up.</p>
       </form>
     </section>
   </div>

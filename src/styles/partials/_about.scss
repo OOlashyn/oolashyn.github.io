@@ -63,14 +63,6 @@
   }
 }
 
-.about-eyebrow {
-  margin: 0 0 4px;
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  letter-spacing: 0.04em;
-  color: var(--light-gray);
-}
-
 .about-name {
   margin: 0;
   font-size: clamp(2rem, 6cqi, 3.25rem);
@@ -316,7 +308,7 @@
   h2 {
     margin: 0;
     font-size: 1.4rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--main-h-color);
   }
 
@@ -329,6 +321,23 @@
   .subscribe-modal__form-row {
     margin-bottom: 0;
   }
+}
+
+// Same label and note as the newsletter after a post
+.about-subscribe__label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-family: var(--font-heading);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--main-h-color);
+}
+
+.about-subscribe .about-subscribe__note {
+  margin: var(--space-2) 0 0;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--tag-date-color);
 }
 
 .about-subscribe-form {
