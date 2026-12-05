@@ -1,0 +1,103 @@
+---
+// Reading tools in the post rail (PostLayout.astro, styles in _post-meta.scss): time left, back
+// to top and the system share sheet. Copy link shares the code blocks' handler (CopyCode.astro).
+---
+
+<script>
+  const rail = document.querySelector<HTMLElement>('.post-meta');
+  const article = document.querySelector<HTMLElement>('.page-content');
+  const title = document.getElementById('post-title');
+
+  // Time left, from the post's reading time and how far the article has scrolled: 0 when its
+  // top reaches the top of the screen, 1 when its bottom reaches the bottom (the same range as
+  // the progress line's view timeline in _post-meta.scss), weighted by words (wordsRead). Plain text, not a live region:
+  // screen readers find it when they look, without an announcement on every scroll.
+  const time = rail?.querySelector<HTMLElement>('.post-meta__time');
+  const fill = rail?.querySelector<HTMLElement>('.post-meta__bar-fill');
+  const readingTime = Number(rail?.dataset.readingTime ?? 0);
+  // Browsers without scroll-driven animations get the line from here instead (none under
+  // reduced motion, where the CSS hides it)
+  const drawLine = !CSS.supports('animation-timeline', 'view()')
+    && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Time left follows words, not pixels: a tall screenshot or code block isn't minutes of
+  // reading. Words per top-level block of the post, counted once.
+  const blocks = [...(article?.children ?? [])]
+    // Rendered blocks of the post only: not scripts or hidden elements, nor the title, TOC or rail
+    .filter((el) => el.getClientRects().length > 0 && !el.matches('.header-page, .post-toc, .post-meta'))
+    .map((el) => ({ el, words: (el.textContent ?? '').split(/\s+/).filter(Boolean).length }));
+  const totalWords = blocks.reduce((sum, block) => sum + block.words, 0);
+
+  // Share of the words read: those above a reading line that slides from the top of the screen
+  // to the bottom as the article scrolls through its range, so it reaches every word by the end
+  const wordsRead = (progress: number): number => {
+    if (totalWords === 0) return progress;
+    const line = progress * innerHeight;
+    let read = 0;
+    for (const { el, words } of blocks) {
+      const box = el.getBoundingClientRect();
+      if (box.bottom <= line) {
+        read += words;
+        continue;
+      }
+      if (box.top < line && box.height > 0) read += words * ((line - box.top) / box.height);
+      break;
+    }
+    return read / totalWords;
+  };
+
+  const readProgress = (): number => {
+    if (!article) return 0;
+    const box = article.getBoundingClientRect();
+    const range = box.height - innerHeight;
+    if (range <= 0) return box.top < 0 ? 1 : 0;
+    return Math.min(1, Math.max(0, -box.top / range));
+  };
+
+  const updateTime = (): void => {
+    const progress = readProgress();
+    let text = `${readingTime} min read`;
+    if (progress >= 1) text = 'Finished';
+    else if (progress > 0) text = `${Math.max(1, Math.ceil(readingTime * (1 - wordsRead(progress))))} min left`;
+    if (time && time.textContent !== text) time.textContent = text;
+    if (drawLine && fill) fill.style.transform = `scaleX(${progress})`;
+  };
+
+  if (time && readingTime > 0) {
+    let frame = 0;
+    const schedule = (): void => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        updateTime();
+      });
+    };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    updateTime();
+  }
+
+  // Time left and back to top: shown once the title has scrolled out of view (modern-web-guidance
+  // "scroll-position-aware-elements", its IntersectionObserver path); until then the date line
+  // under the title gives the reading time. Without JavaScript both simply stay visible. If back
+  // to top hides while focused (Home, Page Up), focus moves to the title instead of dropping to
+  // the start of the page.
+  const top = rail?.querySelector<HTMLAnchorElement>('.post-meta__top');
+  if (rail && title) {
+    new IntersectionObserver(([entry]) => {
+      const past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      if (!past && document.activeElement === top) title.focus({ preventScroll: true });
+      rail.classList.toggle('post-meta--past-title', past);
+    }).observe(title);
+  }
+
+  // System share sheet, where the browser has one (CSS shows it on narrow screens only)
+  const share = rail?.querySelector<HTMLButtonElement>('.post-meta__native-share');
+  if (share && 'share' in navigator) {
+    share.hidden = false;
+    share.addEventListener('click', () => {
+      // Closing the sheet without sharing rejects the promise; nothing to report then
+      navigator.share({ title: share.dataset.title, url: share.dataset.url }).catch(() => undefined);
+    });
+  }
+</script>

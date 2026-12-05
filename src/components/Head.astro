@@ -147,8 +147,9 @@ const jsonLdHtml = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c');
   <meta name="apple-mobile-web-app-status-bar-style" content="#311e3e" />
 
   <!-- Fonts -->
-  <Font cssVariable="--font-montserrat" preload />
-  <Font cssVariable="--font-lato" preload />
+  <Font cssVariable="--font-body" preload={[{ style: 'normal' }]} />
+  <Font cssVariable="--font-heading" preload />
+  <Font cssVariable="--font-mono" />
 
   <!-- Google verification -->
   <meta name="google-site-verification" content="e33KPrSW7_LHxFoA9XP_rkj1noTjubwKyfeCRAV9seg" />

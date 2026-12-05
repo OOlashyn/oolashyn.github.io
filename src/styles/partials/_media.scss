@@ -14,17 +14,27 @@
     max-width: 95%;
   }
 
+  // The post list and the appeal above the footer: at least 16px from the screen edge (95% left
+  // about 10px)
+  .content.wrapper,
+  .footer-appeal {
+    max-width: calc(100% - 2 * var(--space-4));
+  }
+
   .page-content {
-    margin-top: -50px;
-    padding: 15px;
+    margin-top: calc(-1 * var(--space-7));
+    padding: var(--space-4);
+  }
+
+  .post-end {
+    padding-inline: var(--space-4);
   }
 
   .header-page {
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5);
 
     h1 {
-      font-size: 1.6875rem;
-      margin: 0 0 10px;
+      margin: 0 0 var(--space-2);
     }
 
     .page-date {
@@ -37,9 +47,5 @@
   .search-icon,
   .search-icon-close {
     font-size: 1rem;
-  }
-
-  .page-image {
-    height: 380px;
   }
 }

@@ -2,7 +2,7 @@
 import HomeLayout from '@/layouts/HomeLayout.astro';
 import PostCard from '@/components/PostCard.astro';
 import { siteConfig } from '@/config';
-import { getSortedPosts } from '@/utils';
+import { formatPostDate, getSortedPosts } from '@/utils';
 import type { CollectionEntry } from 'astro:content';
 import type { GetStaticPaths, Page } from 'astro';
 
@@ -11,7 +11,7 @@ interface Props {
 }
 
 // Generates /page2/, /page3/, ... Page 1 is index.astro, which shows the newest post
-// as a hero above the grid, so it's excluded from the paginated posts.
+// as a hero above the list, so it's excluded from the paginated posts.
 export const getStaticPaths = (async ({ paginate }) => {
   const [, ...posts] = await getSortedPosts();
   return paginate(posts, {
@@ -22,15 +22,34 @@ export const getStaticPaths = (async ({ paginate }) => {
 }) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
+const pageLabel = `Page ${page.currentPage} of ${page.lastPage}`;
+const newest = page.data.at(0)?.data.date;
+const oldest = page.data.at(-1)?.data.date;
 ---
 
 <HomeLayout
-  title={`Page ${page.currentPage}`}
+  title={`Older posts, ${pageLabel.toLowerCase()}`}
   description={siteConfig.description}
   previousUrl={page.url.prev}
   nextUrl={page.url.next}
+  currentPage={page.currentPage}
+  lastPage={page.lastPage}
 >
-  <ol class="post-card-grid">
+  <header class="list-intro">
+    <h1 class="list-intro__title">Older posts</h1>
+    <p class="list-intro__meta">
+      {pageLabel}
+      {newest && oldest && (
+        <>
+          <span aria-hidden="true"> · </span>
+          <time datetime={newest.toISOString()}>{formatPostDate(newest)}</time>
+          {' to '}
+          <time datetime={oldest.toISOString()}>{formatPostDate(oldest)}</time>
+        </>
+      )}
+    </p>
+  </header>
+  <ol class="post-list">
     {page.data.map((post) => <PostCard post={post} />)}
   </ol>
 </HomeLayout>

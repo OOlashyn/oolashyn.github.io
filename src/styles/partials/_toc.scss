@@ -1,30 +1,141 @@
-// "On this page" list of a post's sections (TableOfContents.astro). Collapsed above the content
-// on narrow screens; a sticky sidebar in the right gutter once there is room for one.
+// "On this page" list of a post's sections (TableOfContents.astro). Phones (below $bp-tablet): a
+// collapsed box at the top of the post that scrolls away with it. Up to $toc-sidebar-min: a
+// collapsed bar that sticks to the top of the screen while the reader is in the post and names
+// the current section, so the list is one tap away anywhere in a long post. Wider: a sticky
+// sidebar in the right gutter.
 
+@use "breakpoints" as *;
 @use "post-page";
 
-$toc-sidebar-min: 88.75em; // 1420px at the default size; keep in sync with the matchMedia query in TableOfContents.astro
-$toc-sidebar-width: 220px;
+$toc-sidebar-min: 80em; // 1280px at the default size; keep in sync with the matchMedia query in TableOfContents.astro
+// The side columns (this TOC and the rail in _post-meta.scss) grow with the screen: 11rem
+// (176px) at 1280px, where the 52rem post, two columns and two 24px gaps leave about 16px each
+// side beside a classic scrollbar (vw includes it), up to 220px from about 1370px.
+$toc-sidebar-width: clamp(11rem, 50vw - 29rem, 13.75rem);
 
 .post-toc {
+  position: sticky;
+  top: var(--space-2);
+  z-index: 5;
   margin: 0 0 30px;
-  font-family: var(--font-lato);
+  font-family: var(--font-heading);
+
+  // Fills the gap above the stuck bar with the page colour, so text scrolling under the bar
+  // doesn't show as a sliced strip above it
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    block-size: var(--space-2);
+    background-color: var(--main-bg-color);
+  }
 }
 
 .post-toc__details {
-  border-left: 3px solid var(--link-color);
-  border-radius: 0 8px 8px 0;
+  border: 1px solid var(--light-brd-color);
+  border-radius: var(--radius-md);
   background-color: var(--card-bg-color);
+  box-shadow: var(--shadow-sm);
+
+  // A closed <details> doesn't lay out its content, so the native scrollspy marks no link and the
+  // collapsed bar can't name the section. Keep the list laid out but hidden: no height, out of the
+  // tab order and the accessibility tree.
+  &:not([open])::details-content {
+    content-visibility: visible;
+    display: block;
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
 }
 
 .post-toc__summary {
   padding: 12px 16px;
   cursor: pointer;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--main-h-color);
+
+  &::marker {
+    color: var(--accent);
+  }
+}
+
+// A flex row inside the summary, which stays a list item so it keeps its disclosure marker
+.post-toc__summary-text {
+  display: inline-flex;
+  gap: var(--space-2);
+  max-width: calc(100% - 1.25em);
+  vertical-align: bottom;
+}
+
+// The label never wraps: on a phone "On this page" broke onto two lines once a section name
+// joined it, growing the stuck bar from 48px to 72px. Only the section name gives way.
+#post-toc-title {
+  flex: none;
+  white-space: nowrap;
+}
+
+// The section in view, after the label. Filled in by the component's script; empty above the
+// first section.
+.post-toc__current {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 400;
+  color: var(--main-text-color);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:empty {
+    display: none;
+  }
+
+  &::before {
+    content: "·";
+    content: "·" / "";
+    margin-inline-end: var(--space-2);
+    color: var(--meta-text-color);
+  }
+}
+
+// Open, the list itself shows where the reader is
+.post-toc__details[open] .post-toc__current {
+  display: none;
+}
+
+// Open over the post: the list scrolls inside the bar instead of running off the screen
+.post-toc__details[open] .post-toc__list {
+  max-height: calc(100svh - 8rem);
+  overflow-y: auto;
+}
+
+// Section links land below the sticky bar, not under it
+@media (min-width: $bp-tablet) and (max-width: $toc-sidebar-min) {
+  .article-page .page-content [id] {
+    scroll-margin-top: 4.5rem;
+  }
+}
+
+// Phones: a plain collapsed box at the top of the post that scrolls away with it. Stuck, it took
+// a row of a small screen for the whole post; and without the stuck bar the section name has
+// nothing to say, so it goes too.
+@media (max-width: $bp-tablet) {
+  .post-toc {
+    position: static;
+
+    &::before {
+      content: none;
+    }
+  }
+
+  .post-toc__current {
+    display: none;
+  }
+
+  .article-page .page-content [id] {
+    scroll-margin-top: var(--space-4);
+  }
 }
 
 .post-toc__list {
@@ -56,32 +167,51 @@ $toc-sidebar-width: 220px;
     text-decoration: none;
 
     &:hover {
-      color: var(--link-color);
+      color: var(--accent);
     }
 
-    // :is() is forgiving, so browsers without :target-current still apply the fallback class
-    &:is(:target-current, .\:target-current) {
-      border-left-color: var(--link-color);
-      color: var(--link-color);
+    // :is() is forgiving, so browsers without :target-current still apply the fallback class.
+    // Only once the reader has reached the first section (.post-toc--reached, set by the script).
+    .post-toc--reached &:is(:target-current, .\:target-current) {
+      border-left-color: var(--accent);
+      color: var(--accent);
       font-weight: 700;
     }
   }
 }
 
-@media (min-width: $toc-sidebar-min) {
-  .page-content {
-    position: relative;
-  }
+// The collapsed bar's list, opened on tablets: taller rows for a thumb (about 32px each)
+@media (max-width: $toc-sidebar-min) {
+  .post-toc__list {
+    li {
+      margin: 0;
+    }
 
+    ol {
+      margin-top: 0;
+    }
+
+    a {
+      padding-block: 0.3rem;
+    }
+  }
+}
+
+@media (min-width: $toc-sidebar-min) {
   // Spans the whole post, so the list inside can stick while the reader scrolls through it.
-  // Starts below the cover image, which the post card overlaps at the top.
+  // Starts below the cover image, which the post content overlaps at the top.
   .post-toc {
     position: absolute;
+    z-index: auto;
     top: post-page.$cover-overlap + 30px;
     bottom: 0;
     left: calc(100% + 24px);
     width: $toc-sidebar-width;
     margin: 0;
+
+    &::before {
+      content: none;
+    }
   }
 
   .post-toc__details {
@@ -89,9 +219,19 @@ $toc-sidebar-width: 220px;
     top: 24px;
     max-height: calc(100dvh - 48px);
     overflow-y: auto;
-    border-left: 0;
-    border-radius: 8px;
+    border: 0;
     background-color: transparent;
+    box-shadow: none;
+  }
+
+  // The sidebar highlights the current section in the list itself
+  .post-toc__current {
+    display: none;
+  }
+
+  .post-toc__details[open] .post-toc__list {
+    max-height: none;
+    overflow-y: visible;
   }
 
   // Always open here; the heading is a label, not a toggle
@@ -104,11 +244,24 @@ $toc-sidebar-width: 220px;
     }
   }
 
+  // Sub-items at the same size as their sections (13px wrapped awkwardly in the column); the
+  // indent carries the nesting. pretty, not balance: balance split two-line items oddly.
   .post-toc__list {
     font-size: 0.875rem;
 
-    ol {
-      font-size: 0.8125rem;
+    a {
+      text-wrap: pretty;
     }
+  }
+}
+
+// Post pages from the three-column width: the header and footer span the rail, post and TOC
+// together (52rem post + two side columns with 24px gaps), so the logo and the footer links line
+// up with the rail, the icons and the copyright with the TOC. Here rather than in _header.scss
+// because this file owns the breakpoint.
+@media (min-width: $toc-sidebar-min) {
+  :root:has(.article-page) :is(.main-header, .main-footer) > .wrapper {
+    width: calc(52rem + 2 * (#{$toc-sidebar-width} + 24px));
+    max-width: calc(100% - 2rem);
   }
 }

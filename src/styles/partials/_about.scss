@@ -33,8 +33,8 @@
     content: "";
     position: absolute;
     inset: 16px -16px -16px 16px;
-    border-radius: 24px;
-    background-color: color-mix(in srgb, var(--purple) 22%, transparent);
+    border-radius: var(--radius-xl);
+    background-color: color-mix(in srgb, var(--accent) 22%, transparent);
   }
 
   img {
@@ -44,7 +44,7 @@
     block-size: auto;
     aspect-ratio: 1;
     object-fit: cover;
-    border-radius: 24px;
+    border-radius: var(--radius-xl);
   }
 
   @container (width < 640px) {
@@ -63,28 +63,21 @@
   }
 }
 
-.about-eyebrow {
-  margin: 0 0 4px;
-  font-family: var(--font-lato);
-  font-size: 1rem;
-  letter-spacing: 0.04em;
-  color: var(--light-gray);
-}
-
 .about-name {
   margin: 0;
   font-size: clamp(2rem, 6cqi, 3.25rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
+  letter-spacing: -0.025em;
   color: var(--main-h-color);
 }
 
 .about-role {
   margin: 10px 0 0;
-  font-family: var(--font-lato);
+  font-family: var(--font-heading);
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--link-color);
+  color: var(--accent);
 }
 
 .about-bio {
@@ -116,26 +109,24 @@
   align-items: center;
   gap: 8px;
   padding: 0.7rem 1.4rem;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   // Same colors and type as the header's Subscribe button (.nav-subscribe-btn)
-  background-color: var(--deep-purple);
+  background-color: var(--accent-fill);
   color: var(--white);
-  font-family: var(--font-lato);
-  font-size: 0.875rem;
+  font-family: var(--font-heading);
+  font-size: 0.9375rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   text-decoration: none;
   transition: background-color 0.2s ease;
 
   // Keep the text white: the global link hover color would otherwise tint it
   &:hover {
-    background-color: var(--dark-purple);
+    background-color: var(--accent-fill-hover);
     color: var(--white);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--deep-purple);
+    outline: 2px solid var(--accent);
     outline-offset: 3px;
   }
 
@@ -163,7 +154,7 @@
     transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 
     &:hover {
-      color: var(--icon-hover-color);
+      color: var(--accent-hover);
       background-color: var(--card-bg-color);
     }
   }
@@ -183,10 +174,10 @@
 
   li {
     padding: 0.3rem 0.85rem;
-    border: 1px solid color-mix(in srgb, var(--purple) 35%, transparent);
-    border-radius: 999px;
-    background-color: color-mix(in srgb, var(--purple) 8%, transparent);
-    font-family: var(--font-lato);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: var(--radius-full);
+    background-color: color-mix(in srgb, var(--accent) 8%, transparent);
+    font-family: var(--font-heading);
     font-size: 0.85rem;
     color: var(--main-h-color);
   }
@@ -217,13 +208,13 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-family: var(--font-lato);
+    font-family: var(--font-heading);
     font-weight: 700;
-    color: var(--link-color);
+    color: var(--accent);
     text-decoration: none;
 
     &:hover {
-      color: var(--link-hover-color);
+      color: var(--accent-hover);
     }
   }
 }
@@ -284,13 +275,13 @@
 
   a {
     flex: 1 1 320px;
-    font-family: var(--font-lato);
+    font-family: var(--font-heading);
     font-size: 1.1rem;
     color: var(--main-h-color);
     text-decoration: none;
 
     &:hover {
-      color: var(--link-color);
+      color: var(--accent);
     }
   }
 
@@ -311,13 +302,13 @@
   gap: 16px 32px;
   margin-top: 72px;
   padding: 32px;
-  border-radius: 16px;
-  background-color: color-mix(in srgb, var(--purple) 12%, transparent);
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
 
   h2 {
     margin: 0;
     font-size: 1.4rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--main-h-color);
   }
 
@@ -330,6 +321,23 @@
   .subscribe-modal__form-row {
     margin-bottom: 0;
   }
+}
+
+// Same label and note as the newsletter after a post
+.about-subscribe__label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-family: var(--font-heading);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--main-h-color);
+}
+
+.about-subscribe .about-subscribe__note {
+  margin: var(--space-2) 0 0;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--meta-text-color);
 }
 
 .about-subscribe-form {

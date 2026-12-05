@@ -12,16 +12,41 @@ if (!enabled && import.meta.env.DEV) {
 ---
 
 {enabled && (
-  <div
-    id="giscus-container"
-    class="giscus"
-    data-pagefind-ignore
-    data-repo={repo}
-    data-repo-id={repoId}
-    data-category={category}
-    data-category-id={categoryId}
-    data-term={term}
-  ></div>
+  <section class="comments" aria-labelledby="comments-title" data-pagefind-ignore>
+    <h2 class="comments__heading" id="comments-title">Comments</h2>
+    {/* Quiet by default, so the newsletter ends the page: the embed loads only when asked for,
+        and the same button hides it again. The link works without JavaScript; the button is
+        shown by the script. */}
+    <p class="comments__intro">
+      Comments live in GitHub Discussions; you'll need a GitHub account to join in.
+      <span class="comments__actions">
+        <button
+          class="comments__show"
+          type="button"
+          aria-controls="giscus-container"
+          aria-expanded="false"
+          hidden
+        >
+          Show comments
+        </button>
+        <a href={`https://github.com/${repo}/discussions?discussions_q=${encodeURIComponent(`in:title ${term}`)}`}>
+          Open on GitHub
+        </a>
+      </span>
+    </p>
+    {/* Loading, then (if giscus.app is blocked or doesn't answer) the failure; announced */}
+    <p class="comments__status" role="status"></p>
+    <div
+      id="giscus-container"
+      class="giscus"
+      data-repo={repo}
+      data-repo-id={repoId}
+      data-category={category}
+      data-category-id={categoryId}
+      data-term={term}
+      hidden
+    ></div>
+  </section>
 )}
 
 <script>
@@ -34,7 +59,6 @@ if (!enabled && import.meta.env.DEV) {
   }
 
   function loadGiscus(): void {
-    const container = document.getElementById('giscus-container');
     if (!container) return;
 
     const { repo, repoId, category, categoryId, term } = container.dataset;
@@ -56,12 +80,44 @@ if (!enabled && import.meta.env.DEV) {
     script.setAttribute('data-input-position', 'bottom');
     script.setAttribute('data-theme', getGiscusTheme());
     script.setAttribute('data-lang', 'en');
-    // The comments sit at the end of the post: the iframe loads only when it nears the viewport
-    script.setAttribute('data-loading', 'lazy');
     script.setAttribute('crossorigin', 'anonymous');
     script.async = true;
+    script.addEventListener('error', showFallback);
 
     container.appendChild(script);
+  }
+
+  // Giscus messages the page once its iframe has loaded. If nothing arrives within a while of
+  // the reader asking for the comments, assume it is blocked and point to the GitHub link.
+  let giscusAnswered = false;
+  let giscusLoading = false;
+  const fallbackDelay = 8000;
+
+  const container = document.getElementById('giscus-container');
+  const status = document.querySelector<HTMLElement>('.comments__status');
+  const toggle = document.querySelector<HTMLButtonElement>('.comments__show');
+
+  function setStatus(text: string): void {
+    if (status) status.textContent = text;
+  }
+
+  function showFallback(): void {
+    if (giscusAnswered || !container) return;
+    container.hidden = true;
+    setStatus("Comments didn't load. Use the GitHub link above instead.");
+  }
+
+  // "Show comments" loads the embed the first time; after that it shows and hides it
+  function setExpanded(expanded: boolean): void {
+    if (!container || !toggle) return;
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.textContent = expanded ? 'Hide comments' : 'Show comments';
+    container.hidden = !expanded;
+    if (!expanded || giscusLoading) return;
+    giscusLoading = true;
+    setStatus('Loading comments from GitHub…');
+    loadGiscus();
+    setTimeout(showFallback, fallbackDelay);
   }
 
   function sendThemeToIframe(): void {
@@ -72,15 +128,23 @@ if (!enabled && import.meta.env.DEV) {
     );
   }
 
-  loadGiscus();
+  if (toggle) {
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => setExpanded(toggle.getAttribute('aria-expanded') !== 'true'));
+  }
 
   document.addEventListener('themechange', sendThemeToIframe);
 
-  // The lazy iframe may load after the theme was toggled, when the message above had nowhere
+  // The iframe may load after the theme was toggled, when the message above had nowhere
   // to go; Giscus messages the page once it has loaded, so sync the theme then
   function onGiscusMessage(event: MessageEvent): void {
     if (event.origin !== 'https://giscus.app') return;
+    giscusAnswered = true;
     window.removeEventListener('message', onGiscusMessage);
+    setStatus('');
+    // A slow load that answered after the fallback showed: put the comments back, unless the
+    // reader has hidden them meanwhile
+    if (container && toggle?.getAttribute('aria-expanded') === 'true') container.hidden = false;
     sendThemeToIframe();
   }
   window.addEventListener('message', onGiscusMessage);

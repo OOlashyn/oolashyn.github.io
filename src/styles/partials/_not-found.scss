@@ -1,0 +1,138 @@
+// The 404 page (src/pages/404.astro). The message and the ways forward sit inside the star field,
+// over the drifting stars and astronaut; the latest posts follow as ordinary page content. The
+// sky is dark in both themes, so the text there is white.
+
+.not-found__message {
+  position: relative;
+  z-index: 1;
+  max-width: 36rem;
+  color: var(--white);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.not-found .not-found__code,
+.not-found__message .not-found__code {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(4rem, 3rem + 5vw, 7rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--white);
+}
+
+.not-found__title {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.not-found__lede,
+.not-found__suggestion {
+  margin: var(--space-2) 0 0;
+  font-size: 1.0625rem;
+  color: oklch(1 0 0 / 0.85);
+}
+
+.not-found__suggestion a {
+  color: var(--white);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: var(--violet-200);
+  }
+}
+
+.not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+// White outlines on the sky; the primary action is filled white
+.not-found__button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid oklch(1 0 0 / 0.7);
+  border-radius: var(--radius-sm);
+  background-color: oklch(0 0 0 / 0.2);
+  color: var(--white);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--white);
+    background-color: oklch(1 0 0 / 0.12);
+    color: var(--white);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+  }
+
+  &--primary {
+    border-color: var(--white);
+    background-color: var(--white);
+    color: var(--violet-900);
+
+    &:hover {
+      background-color: var(--violet-200);
+      border-color: var(--violet-200);
+      color: var(--violet-900);
+    }
+  }
+}
+
+// Latest posts, under the sky
+.not-found {
+  // Narrower than .wrapper's 960px, still within its 90% on phones
+  width: min(40rem, 90%);
+  padding-block: var(--space-6) var(--space-8);
+}
+
+.not-found .not-found__subtitle {
+  margin: 0 0 var(--space-3);
+  font-size: 1.375rem;
+}
+
+.not-found__posts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--light-brd-color);
+  }
+
+  a {
+    color: var(--card-title-color);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--accent-hover);
+    }
+  }
+
+  time {
+    font-size: 0.875rem;
+    color: var(--meta-text-color);
+  }
+}

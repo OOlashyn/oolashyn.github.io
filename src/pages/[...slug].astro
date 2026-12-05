@@ -2,7 +2,7 @@
 import PostLayout from '@/layouts/PostLayout.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
-import { getPostSlug } from '@/utils';
+import { getPostSlug, getReadingTime } from '@/utils';
 import { getSocialImageUrl } from '@/data/socialImages';
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -28,6 +28,7 @@ const { Content, headings } = await render(post);
   img={post.data.img}
   image={getSocialImageUrl('og', post.id)}
   tags={post.data.tags}
+  readingTime={getReadingTime(post.body ?? '')}
   headings={headings}
   url={Astro.url.pathname}
 >

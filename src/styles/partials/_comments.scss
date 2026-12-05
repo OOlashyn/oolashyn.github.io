@@ -1,0 +1,80 @@
+// Comments after a post (Giscus.astro): a heading and one quiet line, so the newsletter is the
+// last thing on the page. "Show comments" loads the Giscus iframe in place and toggles to "Hide
+// comments"; "Open on GitHub" works without JavaScript.
+
+.comments {
+  margin-top: var(--space-6);
+}
+
+.comments .comments__heading {
+  margin: 0 0 var(--space-2);
+  font-size: 1.375rem;
+}
+
+.comments__intro {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--meta-text-color);
+}
+
+// On a line of its own under the sentence, flush with it: the sentence fills the line at every
+// width, so inline the links always wrapped, indented by the space meant to follow it
+.comments__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-1);
+
+  // 44px tap targets on touch screens; the links stay text-sized
+  @media (pointer: coarse) {
+    > * {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 44px;
+    }
+  }
+}
+
+// A text button, like the link beside it
+.comments__show {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: from-font;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--accent-hover);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// About the height of an empty discussion (reactions, "0 comments" and the sign-in box), so the
+// footer doesn't jump while the iframe loads
+.giscus {
+  min-height: 20rem;
+  margin-top: var(--space-4);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// "Loading comments from GitHub…", then the failure if giscus.app doesn't answer. A live
+// region, so it stays rendered while empty (only its margin goes)
+.comments__status {
+  margin: var(--space-2) 0 0;
+  font-size: 0.9375rem;
+  color: var(--meta-text-color);
+
+  &:empty {
+    margin: 0;
+  }
+}

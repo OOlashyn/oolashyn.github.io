@@ -5,7 +5,9 @@ import { z } from 'astro/zod';
 const posts = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
   schema: ({ image }) => z.object({
-    title: z.string().min(1),
+    // A spaced hyphen ("Ep1 - Show only…") becomes a spaced en dash for display, the feed and
+    // the page <title>; write titles with a plain hyphen.
+    title: z.string().min(1).transform((title) => title.replaceAll(' - ', ' – ')),
     // Publish date. Also the RSS <pubDate> that Mailchimp uses to detect new posts —
     // changing it on an existing post can re-send that post to subscribers.
     date: z.coerce.date(),

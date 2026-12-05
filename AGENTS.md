@@ -153,7 +153,7 @@ tagMap.get(tag)!.push(post);
 
 ```typescript
 // Good — guard clause
-const el = document.getElementById('pagefind-search');
+const el = document.getElementById('search-dialog');
 if (!el) return;
 
 // Good — optional chaining + nullish coalescing
@@ -174,6 +174,11 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   init code directly. Prerendered pages run scripts before the reader sees them: defer anything
   that must only happen on a real visit (like analytics) until `document.prerendering` is false
   (see `Analytics.astro`).
+- The Ukraine appeal has two parts in the flag's colours (`--ukraine-*` tokens, the same in both
+  themes): `UkraineStrip.astro`, a one-row strip above the header on every page (`BaseLayout`),
+  and `UkraineAppeal.astro` (`#help-ukraine`), which the strip's "How to help" links to. Posts
+  render the appeal right after the article; every other page gets it from `Footer.astro`
+  (posts pass `appeal={false}`). Keep it on every page.
 - Header behaviour (mobile drawer, search overlay, subscribe modal, Escape handling) lives in
   `HeaderInteractions.astro`. The mobile nav is `NavDrawer.astro`: a `popover="manual"` rendered
   outside `.page-wrapper` (so the page can be made `inert` while it is open) whose swipe is native
@@ -181,11 +186,27 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
 
 ### SCSS / Styles
 
+- Search (`Search.astro`) is our own markup on Pagefind's search API (`/pagefind/pagefind.js`),
+  not Pagefind's prebuilt UI. The API loads on first intent (hovering or focusing the search
+  button, opening search, `/` or Ctrl/Cmd+K, a `?q=` link). The query is kept in `?q=` while
+  search is open, so Back from a result reopens it; closing (Escape or ×) clears it. Results
+  show the date from `data-pagefind-meta` on the post (`PostLayout.astro`), and link with
+  `?highlight=` so `pagefind-highlight.js` marks the words on the post. The date line and code
+  bar labels carry `data-pagefind-ignore`, so excerpts start with the text.
 - All styles live in `src/styles/`. The entry point is `main.scss`, which `@use`s partials.
 - Use the SCSS `@use` module system (not `@import`).
 - Each component has a corresponding partial in `src/styles/partials/` named `_component-name.scss`.
-- Light/dark theme lives in `partials/_theme.scss`: color variables per theme, plus
-  `@include when-light { ... }` / `@include when-dark { ... }` for theme-specific rules.
+- Light/dark theme lives in `partials/_theme.scss`. Every themed color is one `light-dark()`
+  custom property on `:root` (raw colors such as `--violet-600`, then semantic tokens such as
+  `--accent`, `--accent-fill`, `--main-text-color`); `light-dark()` follows `color-scheme`, so
+  add or change a color there, never with a media query. The brand accent is one violet hue:
+  `--accent` / `--accent-hover` for links, focus rings and active states, `--accent-fill` /
+  `--accent-fill-hover` for button backgrounds under white text. `@include when-light { ... }` /
+  `@include when-dark { ... }` remain for non-color rules (dark-mode borders, toggle icons).
+- Radii, shadows and spacing are tokens in `partials/_tokens.scss` (`--radius-sm|md|lg|xl|full`,
+  `--shadow-sm|md|lg|overlay`, `--space-1` … `--space-8`). Use them instead of literal values.
+  Shadows are for the light theme (their color is transparent in dark, where surfaces get a
+  border instead), so a surface never has both.
   By default the site follows the OS (`prefers-color-scheme`). `<html data-theme="light|dark">`
   exists only when the reader has overridden it with the toggle in `Header.astro`; the inline
   script in `Head.astro` applies a stored override before first paint and adds the `js` class.
@@ -194,6 +215,30 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   `matchMedia('(prefers-color-scheme: dark)')`, never `data-theme` alone, and listen for the
   `themechange` event (also fired on OS changes while no override is set). `color-scheme` on
   `:root` follows the theme so native UI (scrollbars, inputs) matches.
+- Post pages (`PostLayout.astro`) have no card: the text sits on the page under the cover, whose
+  bottom fades into the background. From `$toc-sidebar-min` (80em, in `_toc.scss`; also in the
+  `matchMedia` call in `TableOfContents.astro`) they become three columns, whose side columns
+  grow from 176px to 220px with the screen: the "Reading tools" rail on the left, the TOC on
+  the right (posts without a TOC put the rail in the right column). The rail
+  (`_post-meta.scss`, script in `PostTools.astro`) holds share links, "Copy link" (the code
+  blocks' copy handler in `CopyCode.astro`), tags, then, once the title scrolls away, time left
+  (from `readingTime` and the words above a reading line that slides down the screen as the
+  article scrolls, with a progress line on a view timeline) and "Back to top" (lands on the
+  title).
+  Narrower, the TOC is a collapsed bar that sticks to the top while the reader is in the post
+  and names the current section; on phones (below `$bp-tablet`) it is a plain collapsed box at
+  the top of the post that scrolls away with it. The rail becomes a row after the post: tags, share (plus
+  the system share sheet where `navigator.share` exists) and copy link. The blocks after the
+  article (appeal, read next, newsletter, comments, in that order) sit in `.post-end`, outside
+  `.page-content`, so the sticky bar and the rail stop at the end of the post. They share the
+  reading column's width; only code, screenshots, video and tables break out of it. Comments
+  are one quiet line ("Show comments" loads the Giscus iframe in place, "Open on GitHub" works
+  without JavaScript), so the newsletter ends the page. Keep the embed: the giscus category is
+  Announcements, where readers can't start a discussion, so giscus creates it on first comment.
+- Fonts are self-hosted through Astro's font API (`fonts` in `astro.config.mjs`, `<Font>` in
+  `Head.astro`): Inter for body text (`--font-body`), Geist for headings and interface text
+  (`--font-heading`; headings at 600 with slightly tight tracking, small labels at 700) and
+  Geist Mono for code (`--font-mono`, not preloaded).
 - CSS classes use `kebab-case`.
 - Font sizes use `rem` and media queries use the `em` breakpoints in `partials/_breakpoints.scss`
   (`@use "breakpoints" as *;`), so text and layout follow the reader's text size. Don't set a
@@ -226,7 +271,9 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   posts, newest first), `formatPostDate()`, `getPostSlug()` / `getPostUrl()`, and
   `getTagUrl()` / `getTagAnchor()` for links to a tag's section on the tags page.
 - The post list is `index.astro` (hero + first page) and `page[page].astro` (`/page2/` onwards,
-  via Astro's `paginate()`).
+  via Astro's `paginate()`). Later pages have an "Older posts" h1 with the page number and date
+  range; `Pagination.astro` shows "Page N of M" between Newer and Older, and the last page links
+  to the tags page instead.
 - Required frontmatter fields are validated by the Zod schema in `src/content.config.ts`, which
   also documents what each field is for. Some only look redundant: `description` (SEO, RSS and
   the Mailchimp newsletter) and `cardDescription` (post cards); `img` (site cover) and the
@@ -238,7 +285,8 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   new callout component to `feedCallouts` so its text reaches feed readers and Mailchimp.
 - Images inside posts (`![alt](/assets/img/...)`) are served from `public/` as-is, so their URLs
   stay stable for the RSS feed and sent newsletters. `src/plugins/rehypeImageSize.mjs` adds
-  their `width`/`height` (read with sharp at build time) and `loading="lazy"`. Raw `<img>` JSX
+  their `width`/`height` (read with sharp at build time) and `loading="lazy"`, and wraps images
+  wider than 1000px in a link to the file, which `ImageZoom.astro` opens in a dialog. Raw `<img>` JSX
   in MDX isn't processed: give it `width`/`height` by hand.
 - Cover images (`img:`) live in `src/assets/covers/` and are referenced relative to the post
   (`img: ../../assets/covers/2026-10-06-cover.jpg`) so Astro optimizes them; render them with

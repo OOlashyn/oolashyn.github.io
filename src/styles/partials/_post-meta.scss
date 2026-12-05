@@ -1,0 +1,365 @@
+// "Reading tools" (PostLayout.astro, script in PostTools.astro): reading tools and tags. On
+// wide screens a sticky rail left of the post, mirroring the TOC sidebar on the right: time left
+// share and copy link, tags, then time left with a progress line and back to top. Narrower, a row after the post
+// with tags, share (plus the system share sheet) and copy link; the sticky TOC bar already says
+// where the reader is, so the progress and back to top are wide-screen only.
+
+@use "post-page";
+@use "toc";
+@use "code";
+
+.post-meta {
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--post-page-footer);
+  font-family: var(--font-heading);
+}
+
+.post-meta__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+}
+
+.post-meta__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+// In the row, tags come first (left) and sharing last (right), as before the reading tools
+.post-meta__group--tags {
+  order: -1;
+}
+
+// Wide screens only (shown in the rail below)
+.post-meta__progress,
+.post-meta__top {
+  display: none;
+}
+
+// Time left: quiet meta text. Tabular numerals, so the line doesn't shift as the minutes change.
+.post-meta__time {
+  margin: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--meta-text-color);
+}
+
+// The progress line: neutral, not violet (it isn't something to act on)
+.post-meta__bar {
+  block-size: 2px;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--light-brd-color);
+  overflow: hidden;
+}
+
+.post-meta__bar-fill {
+  block-size: 100%;
+  background-color: var(--meta-text-color);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+// Driven by the article's own scroll position (modern-web-guidance "scroll-progress-indicator"):
+// full when the end of the post reaches the bottom of the screen. The script's time left uses
+// the same range. Without scroll-driven animations the script sets the transform instead.
+.page-content {
+  view-timeline: --post-read block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .post-meta__bar-fill {
+      animation: post-read-progress linear both;
+      animation-timeline: --post-read;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+
+@keyframes post-read-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+// Reduced motion: the words carry the progress on their own
+@media (prefers-reduced-motion: reduce) {
+  .post-meta__bar {
+    display: none;
+  }
+}
+
+// Copy link: a text button with the code blocks' Copy states (CopyCode.astro). Icon first, then
+// the label, both from pseudo-elements so the state classes can swap them.
+.copy-link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-block-size: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 600;
+  // Rests like the share icons beside it; violet only on hover
+  color: var(--icon-color);
+  cursor: pointer;
+  transition: color 0.2s ease;
+
+  &::before {
+    content: "";
+    inline-size: 1em;
+    block-size: 1em;
+    background-color: currentColor;
+    mask: code.$icon-link center / contain no-repeat;
+  }
+
+  &::after {
+    content: "Copy link";
+  }
+
+  // As tall as the share icons beside it on touch screens
+  @media (pointer: coarse) {
+    min-block-size: 44px;
+  }
+
+  &:hover {
+    color: var(--accent-hover);
+  }
+
+  &.copied {
+    &::before {
+      mask-image: code.$icon-check;
+    }
+
+    &::after {
+      content: "Copied";
+    }
+  }
+
+  &.copy-failed {
+    &::before {
+      mask-image: code.$icon-alert;
+    }
+
+    &::after {
+      content: "Copy failed";
+    }
+  }
+}
+
+// Shown under Copy link when the clipboard is blocked (CopyCode.astro), selected for copying
+.copy-link-fallback {
+  inline-size: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--light-brd-color);
+  border-radius: var(--radius-sm);
+  background-color: var(--main-bg-color);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: var(--main-text-color);
+}
+
+// Time left and back to top (wide screens) appear once the title has scrolled away
+// (PostTools.astro): under the title, the date line already gives the reading time. Last in the
+// rail, so nothing moves when they appear. Without JavaScript they stay visible.
+.js .post-meta:not(.post-meta--past-title) :is(.post-meta__progress, .post-meta__top) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .post-meta__progress,
+  .post-meta__top {
+    transition: opacity 0.2s ease, visibility 0.2s;
+  }
+}
+
+.post-meta__top {
+  align-items: center;
+  gap: 0.4em;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--meta-text-color);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--accent-hover);
+  }
+}
+
+// Same label style as the TOC's "On this page"
+.post-meta__label {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--main-h-color);
+}
+
+.post-meta__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    // The chip stays small; ::after grows the tap target to 44px tall
+    position: relative;
+    display: inline-block;
+    padding: 0.1rem 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: var(--radius-full);
+    background-color: color-mix(in srgb, var(--accent) 8%, transparent);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--main-h-color);
+    text-decoration: none;
+    transition: border-color 0.2s ease, color 0.2s ease;
+
+    &:hover {
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: -2px;
+      inset-block-start: 50%;
+      block-size: 44px;
+      translate: 0 -50%;
+    }
+  }
+}
+
+.post-meta__share {
+  // Each link is a 44px touch target around an 18px icon. The negative margin puts the first and
+  // last icons back on the group's edges, so the targets grow without moving the icons.
+  --share-target: 44px;
+  --share-icon: 1.125rem;
+
+  display: flex;
+  margin: calc((var(--share-icon) - var(--share-target)) / 2);
+
+  a,
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    min-inline-size: var(--share-target);
+    min-block-size: var(--share-target);
+    font-size: var(--share-icon);
+    color: var(--icon-color);
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: var(--accent-hover);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: color 0.2s ease, scale 0.2s ease;
+
+      &:hover {
+        scale: 1.15;
+      }
+    }
+  }
+}
+
+// Shown by the script where navigator.share exists; on wide screens the icons and Copy link cover
+// sharing, so the sheet stays a phone and tablet affordance
+.post-meta__share .post-meta__native-share[hidden] {
+  display: none;
+}
+
+@media (min-width: toc.$toc-sidebar-min) {
+  .post-meta__share .post-meta__native-share {
+    display: none;
+  }
+
+  .post-meta__group--tags {
+    order: 0;
+  }
+
+  .post-meta__progress {
+    display: block;
+    align-self: stretch;
+  }
+
+  .post-meta__top {
+    display: inline-flex;
+  }
+
+  // Spans the whole post like the TOC, so the inner block can stick while the reader scrolls
+  .post-meta {
+    position: absolute;
+    top: post-page.$cover-overlap + 30px;
+    right: calc(100% + 24px);
+    bottom: 0;
+    width: toc.$toc-sidebar-width;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  // Right-aligned, so it reads towards the text column
+  .post-meta__inner {
+    position: sticky;
+    top: 24px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: var(--space-5);
+    // Lines the first label up with the TOC's heading
+    padding: 12px 16px 0 0;
+    text-align: end;
+  }
+
+  .post-meta__group {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-2);
+  }
+
+  .post-meta__tags {
+    justify-content: flex-end;
+  }
+
+  // Posts with too few sections for a TOC (most 2019-2021 posts): the rail takes the TOC's
+  // column instead of leaving the right one empty, aligned towards the text like the TOC
+  .page-content:not(:has(.post-toc)) {
+    .post-meta {
+      right: auto;
+      left: calc(100% + 24px);
+    }
+
+    .post-meta__inner,
+    .post-meta__group {
+      align-items: flex-start;
+    }
+
+    .post-meta__inner {
+      padding: 12px 0 0 16px;
+      text-align: start;
+    }
+
+    .post-meta__tags {
+      justify-content: flex-start;
+    }
+  }
+}

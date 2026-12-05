@@ -4,9 +4,10 @@
   box-sizing: border-box;
 }
 
+// Clip sideways overflow without making <body> a scroll container, so the window scrolls the
+// page (scroll restoration, scroll-margin and the phone toolbar all expect that)
 html, body {
-  height: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 html {
@@ -15,7 +16,7 @@ html {
 }
 
 body {
-  font-family: var(--font-montserrat);
+  font-family: var(--font-body);
   color: var(--main-text-color);
   margin: 0;
   background-color: var(--main-bg-color);
@@ -23,9 +24,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+// Geist headings at 600 over Inter body at 400: the faces are close, so weight, size and
+// slightly tight tracking carry the difference. Small interface labels stay at 700.
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-lato);
-  font-weight: 400;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   // Even line lengths instead of a lone word on the last line (short text only: the
   // algorithm is costly and gives up beyond ~6 lines)
   text-wrap: balance;
@@ -57,11 +62,11 @@ p, blockquote, li {
   left: 0.5rem;
   z-index: 300;
   padding: 0.6rem 1rem;
-  border-radius: 0.25rem;
-  font-family: var(--font-lato);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-heading);
   font-weight: 700;
   color: var(--white);
-  background-color: var(--deep-purple);
+  background-color: var(--accent-fill);
   text-decoration: none;
 
   &:focus-visible {
@@ -70,13 +75,21 @@ p, blockquote, li {
   }
 }
 
+// One focus ring for the whole site, in the accent colour. :where() keeps it at zero
+// specificity, so components that draw their own ring (cards, the skip link) still win.
+:where(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::placeholder {
+  color: var(--placeholder-color);
+  opacity: 1;
+}
+
 // The skip link's target: focusable from script/anchor only, so no focus ring of its own
 main:focus {
   outline: none;
-}
-
-h3 {
-  font-weight: 600;
 }
 
 img {
@@ -85,10 +98,13 @@ img {
 }
 
 a {
-  color: var(--link-color);
+  color: var(--accent);
+  // Underlines clear the descenders and follow the font's own thickness
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: from-font;
 
   &:hover {
-    color: var(--link-hover-color);
+    color: var(--accent-hover);
   }
 }
 
@@ -102,11 +118,17 @@ blockquote {
 
 pre {
   padding: 16px 32px;
+  font-family: var(--font-mono);
   overflow-x: auto;
-  // 15px at the 16px body size: close to the text, with a little more room for long lines
-  font-size: 0.9375em;
+  // Code blocks are dark in both themes (Shiki github-dark), so their scrollbar is too; it is
+  // the only cue that a long line continues
+  color-scheme: dark;
+  // 15px: a little smaller than body text (16px, 18px in posts), with more room for long lines
+  font-size: 0.9375rem;
 
+  // normalize sets `monospace, monospace` on code itself
   code {
+    font-family: inherit;
     border: 0;
     padding-right: 0;
     padding-left: 0;
@@ -160,8 +182,14 @@ pre {
   position: relative;
 }
 
+// Native controls (checkboxes, radios, range) and the text caret in the brand violet
+:root {
+  accent-color: var(--accent-fill);
+  caret-color: var(--accent);
+}
+
 ::selection {
-  background: rgba(49, 30, 62, 0.7);
+  background: color-mix(in oklab, var(--violet-900) 75%, transparent);
   color: var(--white);
 }
 
@@ -189,16 +217,23 @@ th {
   background-color: var(--card-bg-color);
 }
 
-// Inline code stands out from the body text in each theme (black in light, white in dark).
-// A named font first, so the size never depends on the `monospace, monospace` trick in normalize.
-// font-size-adjust matches the x-height of Montserrat (0.51), so code sits evenly in the line.
+// Inline code: the text colour of its surroundings (body text, or a link's colour) on a quiet
+// chip, a touch smaller than the prose, so a paragraph full of identifiers still reads as prose.
+// Geist Mono (--font-mono) names a font first, so the size never depends on the
+// `monospace, monospace` trick in normalize. font-size-adjust sets its x-height a little under
+// Inter's (0.55).
 :not(pre) > code {
-  color: var(--inline-code-color);
-  font-family: Consolas, ui-monospace, Menlo, 'Liberation Mono', monospace;
-  font-size-adjust: 0.51;
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-sm);
+  background-color: var(--inline-code-bg);
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size-adjust: 0.5;
+  // A chip broken across lines keeps its padding and corners on both pieces
+  box-decoration-break: clone;
 
-  @supports not (font-size-adjust: 0.51) {
-    font-size: 0.95em;
+  @supports not (font-size-adjust: 0.5) {
+    font-size: 0.875em;
   }
 }
 

@@ -1,4 +1,6 @@
 ---
+// A later change to a post, inside it. The RSS feed renders it as a blockquote labelled
+// "Update" (feedCallouts in src/data/feeds.ts).
 import { Icon } from 'astro-icon/components';
 
 interface Props {
@@ -8,12 +10,11 @@ interface Props {
 const { text } = Astro.props;
 ---
 
-<div class="update-block">
-  <span class="update-block__header">
-    <strong>
-      <Icon name="lucide:alert-circle" aria-hidden="true" size={18} /><span>UPDATE</span>
-    </strong>
-  </span>
-  <br />
-  {text ? <Fragment set:html={text} /> : <slot />}
+<div class="callout callout--update">
+  <p class="callout__label">
+    <Icon name="lucide:history" aria-hidden="true" />Update
+  </p>
+  <div class="callout__body">
+    {text ? <Fragment set:html={text} /> : <slot />}
+  </div>
 </div>

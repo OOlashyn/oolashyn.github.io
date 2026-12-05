@@ -67,9 +67,9 @@
   overflow-y: auto;
   scroll-snap-align: start;
   scrollbar-width: none;
-  font-family: var(--font-lato);
+  font-family: var(--font-heading);
   background-color: var(--main-bg-color);
-  box-shadow: 0 0 40px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-overlay);
 
   // Focus lands on the sheet itself when the drawer opens; it's a container, not a control
   &:focus {
@@ -100,7 +100,6 @@
     font-size: 1.125rem;
     font-weight: 400;
     text-decoration: none;
-    text-transform: uppercase;
     color: var(--main-text-color);
     -webkit-tap-highlight-color: transparent;
 

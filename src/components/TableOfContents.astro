@@ -30,7 +30,10 @@ const entries = headings
   <nav class="post-toc" aria-labelledby="post-toc-title" data-pagefind-ignore>
     <details class="post-toc__details">
       <summary class="post-toc__summary">
-        <span id="post-toc-title">On this page</span>
+        <span class="post-toc__summary-text">
+          <span id="post-toc-title">On this page</span>
+          <span class="post-toc__current" aria-hidden="true"></span>
+        </span>
       </summary>
       <ol class="post-toc__list">
         {entries.map(({ heading, children }) => (
@@ -56,26 +59,75 @@ const entries = headings
 
   // Wide screens show the list as a sidebar beside the post, always open; narrower ones keep it
   // collapsed above the content. Matches the breakpoint in _toc.scss.
-  const sidebar = matchMedia('(min-width: 88.75em)');
+  const sidebar = matchMedia('(min-width: 80em)');
+  const summary = details?.querySelector('summary');
   const syncOpen = (): void => {
-    if (details) details.open = sidebar.matches;
+    if (!details) return;
+    details.open = sidebar.matches;
+    // In the sidebar the heading is a label, not a toggle: keep it out of the tab order so Enter
+    // or Space can't collapse a list the mouse could then never reopen, and out of the
+    // accessibility tree so it isn't announced as an expanded button. The nav still takes its
+    // name from the label (aria-labelledby reads hidden elements).
+    if (sidebar.matches) {
+      summary?.setAttribute('tabindex', '-1');
+      summary?.setAttribute('aria-hidden', 'true');
+    } else {
+      summary?.removeAttribute('tabindex');
+      summary?.removeAttribute('aria-hidden');
+    }
   };
   syncOpen();
   sidebar.addEventListener('change', syncOpen);
-
-  // On phones, close the list after a jump so it doesn't sit over the section just opened
-  toc?.addEventListener('click', (event) => {
-    if (!sidebar.matches && (event.target as HTMLElement).closest('a') && details) {
-      details.open = false;
-    }
+  details?.addEventListener('toggle', () => {
+    if (sidebar.matches && !details.open) details.open = true;
   });
 
+  // The collapsed list on narrower screens sticks over the post while open. Close it after a
+  // jump, on Escape, on a tap outside it, and once the reader has scrolled about a screen on.
+  const isOpenBar = (): boolean => !sidebar.matches && (details?.open ?? false);
+  const closeBar = (): void => {
+    if (details) details.open = false;
+  };
+  toc?.addEventListener('click', (event) => {
+    if (isOpenBar() && (event.target as HTMLElement).closest('a')) closeBar();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !isOpenBar()) return;
+    closeBar();
+    summary?.focus();
+  });
+  document.addEventListener('click', (event) => {
+    if (isOpenBar() && !toc?.contains(event.target as Node)) closeBar();
+  });
+  let openedAt = 0;
+  details?.addEventListener('toggle', () => {
+    if (details.open) openedAt = scrollY;
+  });
+  addEventListener('scroll', () => {
+    if (isOpenBar() && Math.abs(scrollY - openedAt) > innerHeight) closeBar();
+  }, { passive: true });
+
   const links = [...(toc?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
-  const setCurrent = (current: Element | null): void => {
+  const currentLabel = toc?.querySelector<HTMLElement>('.post-toc__current');
+  const setCurrent = (candidate: Element | null): void => {
+    // No section is current until the reader reaches the first one (the native scrollspy marks
+    // the first link from the top of the page). The highlight in _toc.scss waits for this class.
+    // Later sections are taken as the scrollspy marks them: it moves on while the next heading is
+    // still low on the screen, and testing those headings too would blank the label mid-section.
+    const heading = candidate instanceof HTMLAnchorElement
+      ? document.getElementById(decodeURIComponent(candidate.hash.slice(1)))
+      : null;
+    const reached = heading !== null
+      && (candidate !== links[0] || heading.getBoundingClientRect().top < innerHeight / 2);
+    const current = reached ? candidate : null;
+    toc?.classList.toggle('post-toc--reached', reached);
+
     links.forEach((link) => {
       if (link === current) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
+    // The collapsed bar names the section in view
+    if (currentLabel) currentLabel.textContent = current?.textContent ?? '';
   };
 
   // Scrollspy: browsers with scroll-target-group highlight the link natively (:target-current);
@@ -83,8 +135,23 @@ const entries = headings
   if (CSS.supports('scroll-target-group: auto')) {
     const syncAriaCurrent = (): void => setCurrent(toc?.querySelector('a:target-current') ?? null);
     syncAriaCurrent();
-    // Capture: the page scrolls on <body> here, and scrollend doesn't bubble up from elements
-    document.addEventListener('scrollend', syncAriaCurrent, { capture: true });
+    document.addEventListener('scrollend', syncAriaCurrent);
+    // Some scrolls end without a scrollend (scrollIntoView, a restored position on reload): also
+    // sync shortly after scrolling stops
+    let scrollTimer: ReturnType<typeof setTimeout> | undefined;
+    addEventListener('scroll', () => {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(syncAriaCurrent, 150);
+    }, { passive: true });
+    // A resize or a switch between the bar and the sidebar moves the headings without a scroll
+    const syncSoon = (): void => {
+      requestAnimationFrame(() => requestAnimationFrame(syncAriaCurrent));
+    };
+    sidebar.addEventListener('change', syncSoon);
+    addEventListener('resize', syncSoon);
+    // A jump to a section (a TOC link) scrolls instantly with no scrollend; sync once the
+    // browser has updated :target-current for the new position
+    addEventListener('hashchange', () => requestAnimationFrame(() => requestAnimationFrame(syncAriaCurrent)));
   } else if (links.length > 0) {
     // Fallback: the current section is the last heading that has scrolled into the top third
     const headings = links
@@ -99,5 +166,6 @@ const entries = headings
     };
     const observer = new IntersectionObserver(update, { rootMargin: '0px 0px -66% 0px' });
     headings.forEach((heading) => observer.observe(heading));
+    addEventListener('resize', () => requestAnimationFrame(update));
   }
 </script>

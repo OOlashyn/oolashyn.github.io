@@ -2,7 +2,7 @@
   margin: 100px 0 100px;
   h1 {
     text-align: center;
-    font-family: var(--font-lato);
+    font-family: var(--font-heading);
     font-weight: 400;
     font-size: 2.25rem;
     text-align: center;
@@ -17,7 +17,7 @@
         display: inline-block;
         &:hover {
           opacity: .8;
-          color: var(--link-hover-color);
+          color: var(--accent-hover);
         }
       }
     }
@@ -27,8 +27,7 @@
       a {
         display: inline-block;
         text-decoration: none;
-        text-transform: uppercase;
-        font-size: 0.75rem;
+        font-size: 0.9375rem;
         margin-bottom: 10px;
         &:hover {
           text-decoration: underline;
@@ -37,7 +36,7 @@
       }
     }
     small {
-      color: var(--tag-date-color);
+      color: var(--meta-text-color);
     }
   }
 }

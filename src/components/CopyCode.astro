@@ -6,26 +6,61 @@
 <div class="visually-hidden" role="status" id="copy-status"></div>
 
 <script>
-  // One delegated listener covers every code block on the page
+  const timers = new WeakMap<HTMLButtonElement, ReturnType<typeof setTimeout>>();
+  const copyKeys = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘C' : 'Ctrl+C';
+
+  // When the clipboard is blocked (an in-app browser, a denied permission), select the text so
+  // the reader can copy it themselves: the code in place, the link in a read-only field shown
+  // under the button
+  const selectForCopy = (btn: HTMLButtonElement, isLink: boolean): void => {
+    if (!isLink) {
+      const code = btn.closest('.code-bar')?.nextElementSibling?.querySelector('code');
+      if (code) getSelection()?.selectAllChildren(code);
+      return;
+    }
+    let field = btn.nextElementSibling;
+    if (!(field instanceof HTMLInputElement)) {
+      field = Object.assign(document.createElement('input'), {
+        className: 'copy-link-fallback',
+        readOnly: true,
+        value: btn.dataset.url ?? location.href,
+      });
+      (field as HTMLInputElement).setAttribute('aria-label', 'Link to this post');
+      btn.after(field);
+    }
+    (field as HTMLInputElement).select();
+  };
+
+  // One delegated listener covers every code block on the page and the post's "Copy link"
+  // button (PostLayout.astro), which share the Copy / Copied / Copy failed states
   document.addEventListener('click', async (e) => {
-    const btn = (e.target as Element | null)?.closest<HTMLButtonElement>('.copy-code-button');
+    const btn = (e.target as Element | null)?.closest<HTMLButtonElement>('.copy-code-button, .copy-link-button');
     if (!btn) return;
 
-    const pre = btn.closest('.code-bar')?.nextElementSibling;
-    const code = pre?.querySelector('code');
-    if (!code) return;
+    const isLink = btn.classList.contains('copy-link-button');
+    const text = isLink
+      ? btn.dataset.url ?? location.href
+      : btn.closest('.code-bar')?.nextElementSibling?.querySelector('code')?.textContent;
+    if (text == null) return;
 
-    const copied = await navigator.clipboard.writeText(code.textContent ?? '').then(() => true, () => false);
+    const copied = await (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(() => true, () => false);
+    if (!copied) selectForCopy(btn, isLink);
     const status = document.getElementById('copy-status');
     if (status) {
+      const what = isLink ? 'link' : 'code';
       // Clear first so copying twice in a row is announced again
       status.textContent = '';
       requestAnimationFrame(() => {
-        status.textContent = copied ? 'Code copied to clipboard' : 'Could not copy code';
+        status.textContent = copied
+          ? `${isLink ? 'Link' : 'Code'} copied to clipboard`
+          : `Could not copy ${what}. It's selected: press ${copyKeys} to copy it.`;
       });
     }
 
+    // A repeat click restarts the state instead of stacking timers
+    clearTimeout(timers.get(btn));
+    btn.classList.remove('copied', 'copy-failed');
     btn.classList.add(copied ? 'copied' : 'copy-failed');
-    setTimeout(() => btn.classList.remove('copied', 'copy-failed'), 2000);
+    timers.set(btn, setTimeout(() => btn.classList.remove('copied', 'copy-failed'), 2000));
   });
 </script>

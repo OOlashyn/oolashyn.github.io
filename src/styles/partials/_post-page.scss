@@ -4,91 +4,167 @@
   position: relative;
   padding: 0;
   margin: 0;
-  height: 500px;
+  // Scales with the screen, so the title and the first lines of the post show on a laptop's
+  // first screen (the cover alone took over half of a 1440x900 screen at a fixed 500px). svh,
+  // not dvh: the height mustn't jump as a phone's toolbar slides away.
+  height: clamp(15rem, 45svh, 31.25rem);
   background-color: var(--main-bg-color);
   overflow: hidden;
 
+  // Only the bottom of the cover fades into the page, so the title can sit over it with no
+  // card behind: the image itself fades (a mask) onto the box's page colour, about 85% page
+  // colour where the title starts, for contrast on busy covers. A gradient laid over the image
+  // left a hairline: the image's bottom edge sits on a fractional pixel and one row of it
+  // showed below the overlay's end (light-theme stops in _theme.scss).
   .cover-image {
     display: block;
     height: 100%;
     width: 100%;
     object-fit: cover;
+    mask-image: linear-gradient(to bottom, #000 55%, rgb(0 0 0 / 0.45) 80%, transparent);
+  }
+
+  // On a phone, so the title and the first paragraph show on the first screen (45svh left about
+  // three lines of the post)
+  @media (max-width: $bp-phone) {
+    height: clamp(12rem, 30svh, 16rem);
   }
 }
 
-// How far the post card rises over the bottom of the cover image
-$cover-overlap: 80px;
+// How far the post content rises over the faded bottom of the cover image
+$cover-overlap: 64px;
 
+// Width of the reading column: about 70 characters of body text per line. Code, media and
+// tables break out of it to the content's full width.
+$measure: 40rem;
+
+// Narrower than other pages' 960px, so the sticky TOC fits beside the post on a 1366px laptop
+.article-page > .post-wrapper {
+  width: 52rem;
+}
+
+// The post sits straight on the page: no card surface. The inline padding only sets how far
+// code and images break out past the reading column.
 .page-content {
+  // Above the cover (a positioned element), which it overlaps
+  position: relative;
   margin-top: -$cover-overlap;
-  margin-bottom: 100px;
-  background-color: var(--main-bg-color);
-  padding: 30px;
-  border-top-left-radius: 20px;
-  border-top-right-radius: 20px;
-  box-shadow: 0px 1px 1px rgba(0, 0, 0, 0.3);
+  padding: var(--space-6);
+  font-size: 1.125rem;
+  line-height: 1.7;
 
   p > img:only-child {
     display: block;
     margin-left: auto;
     margin-right: auto;
   }
+
+  // Screenshots get the same rounded frame as code blocks; the hairline keeps a white
+  // screenshot's edge visible on the light page (dimmed in dark: _theme.scss)
+  p > img:only-child,
+  p > .image-zoom-link:only-child img {
+    border: 1px solid var(--light-brd-color);
+    border-radius: var(--radius-md);
+  }
+}
+
+// After the article (PostLayout.astro): the appeal, read next, newsletter and comments, in the
+// reading column, so their edges line up with the text just read (only code and media break
+// out). A box of its own, so the sticky TOC bar and the rail stop at the end of the post
+// instead of riding over these blocks.
+.post-end {
+  margin-bottom: var(--space-8);
+  padding-inline: var(--space-6);
+  font-size: 1.125rem;
+  line-height: 1.7;
+
+  > * {
+    max-width: $measure;
+    margin-inline: auto;
+  }
+
+  > :first-child {
+    margin-top: var(--space-5);
+  }
+}
+
+// Every block of the post sits in the reading column, centred in the content. Two classes, so
+// the inline margins win over the blocks' own `margin` shorthands (callouts, TOC).
+.article-page .page-content > * {
+  max-width: $measure;
+  margin-inline: auto;
+}
+
+// Wide blocks: code, screenshots, video and tables use the content's full width, and so do the
+// title and the sticky TOC bar (narrower than it, wide blocks showed around the stuck bar)
+.article-page .page-content > :is(
+  .header-page,
+  .post-toc,
+  .code-bar,
+  pre,
+  table,
+  video,
+  .embed-container,
+  p:has(> img:only-child, > .image-zoom-link:only-child)
+) {
+  max-width: 100%;
+}
+
+// Section headings inside the post. rem, not em: the reading column is a fixed width.
+.page-content {
+  > h2 {
+    margin-block: 2.25rem 0.75rem;
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+    line-height: 1.25;
+  }
+
+  > h3 {
+    margin-block: 1.75rem 0.5rem;
+    font-size: 1.3125rem;
+    line-height: 1.3;
+  }
+
+  > h4 {
+    margin-block: 1.5rem 0.5rem;
+    font-size: 1.125rem;
+  }
 }
 
 .header-page {
   position: relative;
-  margin-bottom: 30px;
+  margin-bottom: var(--space-6);
   h1 {
-    font-family: var(--font-lato);
-    font-weight: 400;
-    font-size: 2.25rem;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: clamp(1.875rem, 1.25rem + 2.5vw, 2.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
     text-align: center;
-    margin: 0 0 20px;
+    margin: 0 0 var(--space-3);
+    // "Back to top" in the rail lands here, with some room above
+    scroll-margin-top: var(--space-6);
   }
+
+  // Date and reading time, each with a decorative icon
   .page-date {
-    text-align: center;
-    font-size: 0.875rem;
-    text-transform: uppercase;
-    font-weight: 300;
-  }
-}
-
-.page-footer {
-  margin-top: 30px;
-  padding-bottom: 30px;
-  padding-bottom: 30px;
-  border-bottom: 1px solid var(--post-page-footer);
-  .page-tag,
-  .page-share {
-    text-transform: uppercase;
-    font-size: 0.75rem;
-    color: var(--main-h-color);
-  }
-  .page-tag {
-    margin-bottom: 10px;
-    a {
-      text-decoration: none;
-      padding-right: 5px;
-      &:hover {
-        opacity: .8;
-      }
-    }
-  }
-  .page-share {
-    // Center the 18px icons on the 12px label instead of sitting them on its baseline
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-1) var(--space-5);
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--meta-text-color);
+  }
 
-    a {
-      display: inline-flex;
-      text-decoration: none;
-      color: var(--icon-color);
-      margin-left: 10px;
-      font-size: 1.125rem;
-      &:hover {
-        color: var(--icon-hover-color);
-        transform: scale(1.3);
-      }
+  .page-date__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+
+    svg {
+      flex: none;
+      width: 1.05em;
+      height: 1.05em;
     }
   }
 }
@@ -106,7 +182,7 @@ $cover-overlap: 80px;
     content: "#";
     content: "#" / ""; // decorative: keep it out of the heading's accessible name
     margin-left: 0.35em;
-    color: var(--link-color);
+    color: var(--accent);
     opacity: 0;
     transition: opacity 0.2s ease;
   }
@@ -121,84 +197,6 @@ $cover-overlap: 80px;
     &::after {
       opacity: 0.4;
     }
-  }
-}
-
-.recent-box {
-  margin-top: 30px;
-  padding-bottom: 30px;
-  border-bottom: 1px solid var(--recent-post-brd-color);
-  .recent-title {
-    font-family: var(--font-lato);
-    font-weight: 400;
-    text-align: center;
-    margin: 0 0 30px;
-  }
-  .recent-list {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-
-    @media (max-width: $bp-tablet) {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    @media (max-width: $bp-phone) {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .recent-item {
-    position: relative;
-    display: block;
-    height: 150px;
-    overflow: hidden;
-    border-radius: 8px;
-    text-decoration: none;
-
-    // Single column on phones: scale height with width so covers aren't cropped to a thin strip
-    @media (max-width: $bp-phone) {
-      height: auto;
-      aspect-ratio: 16 / 9;
-    }
-
-    // Bottom gradient keeps the title readable on light or busy cover images
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(0, 0, 0, .85) 0%, rgba(0, 0, 0, .45) 55%, rgba(0, 0, 0, .1) 100%);
-    }
-
-    &:hover .recent-item__image,
-    &:focus-visible .recent-item__image {
-      transform: scale(1.05);
-    }
-  }
-
-  .recent-item__image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform .3s;
-  }
-
-  .recent-item__title {
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
-    z-index: 1;
-    color: var(--white);
-    font-size: 0.875rem;
-    font-weight: 700;
-    line-height: 1.35;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 }
 
@@ -225,25 +223,50 @@ $cover-overlap: 80px;
 }
 
 .dwc-newsletter {
-  margin-top: 30px;
-  padding-bottom: 60px;
-  margin-bottom: 30px;
-  border-bottom: 1px solid var(--gray);
+  // The post's "Subscribe" links jump here
+  scroll-margin-top: var(--space-4);
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-6);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--post-page-footer);
+
+  .newsletter__title {
+    margin: 0;
+    font-size: 1.375rem;
+  }
+
+  .newsletter__body {
+    margin: var(--space-1) 0 var(--space-4);
+  }
+
+  .newsletter__label {
+    display: block;
+    margin-bottom: var(--space-1);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--main-h-color);
+  }
+
+  .newsletter__note {
+    margin: var(--space-2) 0 0;
+    font-size: 0.875rem;
+    color: var(--meta-text-color);
+  }
 
   // Only override border-radius — let _newsletter.scss handle layout/colors
   .email-input {
-    border-radius: 0.25rem 0 0 0.25rem;
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
 
     @media (max-width: $bp-phone) {
-      border-radius: 0.25rem;
+      border-radius: var(--radius-sm);
     }
   }
 
   .newsletter-box_submit {
-    border-radius: 0 0.25rem 0.25rem 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 
     @media (max-width: $bp-phone) {
-      border-radius: 0.25rem;
+      border-radius: var(--radius-sm);
     }
   }
 }
