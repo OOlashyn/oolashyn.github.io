@@ -2,6 +2,7 @@ import type { ImageMetadata } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import sharp from 'sharp';
 
+import { getCoverSvg } from '@/data/covers';
 import { getPostSlug } from '@/utils';
 
 // Share images generated from each post's cover at build time (see src/pages/[kind]/[slug].jpg.ts),
@@ -28,19 +29,27 @@ export function getSocialImageUrl(kind: SocialImageKind, postId: string): string
 }
 
 /**
- * Render a post's share image: its cover, cropped from the centre to the kind's size.
+ * Render a post's share image: its cover, cropped from the centre to the kind's size. Posts
+ * without a cover photo get their generated cover (src/data/covers.ts).
  */
 export async function renderSocialImage(
   post: CollectionEntry<'posts'>,
   kind: SocialImageKind,
 ): Promise<Uint8Array<ArrayBuffer>> {
+  const { width, height } = socialImageSizes[kind];
+  // No cover photo: the generated cover, in the dark theme's colours
+  if (!post.data.img) {
+    const svg = getCoverSvg(getPostSlug(post.id), post.data.tags, width, height);
+    const image = await sharp(Buffer.from(svg)).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
+    return new Uint8Array(image);
+  }
+
   // Astro's image metadata carries the source file path; it isn't in the public type
   const { fsPath } = post.data.img as ImageMetadata & { fsPath?: string };
   if (!fsPath) {
     throw new Error(`Can't find the cover file for "${post.id}" to render its ${kind} image`);
   }
 
-  const { width, height } = socialImageSizes[kind];
   const image = await sharp(fsPath)
     .resize(width, height, { fit: 'cover' })
     .jpeg({ quality: 82, mozjpeg: true })

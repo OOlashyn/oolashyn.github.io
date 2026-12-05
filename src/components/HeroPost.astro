@@ -3,9 +3,9 @@
 // the card (see _hero-post.scss), so the image and the "Read article" button are clickable
 // without being extra tab stops. The tag link sits above it.
 import type { CollectionEntry } from 'astro:content';
-import { formatPostDate, getPostUrl, getTagUrl } from '@/utils';
+import { formatPostDate, getPostSlug, getPostUrl, getTagUrl } from '@/utils';
 import { Icon } from 'astro-icon/components';
-import CoverImage from '@/components/CoverImage.astro';
+import PostCover from '@/components/PostCover.astro';
 
 interface Props {
   post: CollectionEntry<'posts'>;
@@ -17,9 +17,12 @@ const category = post.data.tags?.[0] ?? null;
 
 <div class="hero-post">
   <div class="hero-post__image-link">
-    <CoverImage
-      src={post.data.img}
+    <PostCover
+      img={post.data.img}
+      slug={getPostSlug(post.id)}
+      tags={post.data.tags}
       class="hero-post__image"
+      close
       sizes="(max-width: 768px) 100vw, 720px"
       priority
     />

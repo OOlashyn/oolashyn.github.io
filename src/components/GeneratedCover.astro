@@ -1,0 +1,33 @@
+---
+// A post's generated cover (src/data/covers.ts), drawn inline so it follows the light and dark
+// themes: each colour is a light-dark() pair on the <svg>. Sized by its class like the photo
+// covers (CoverImage.astro); preserveAspectRatio="slice" crops it like object-fit: cover.
+// Decorative, like the photos (their alt is empty).
+import { closeViewBox, coverHeight, coverWidth, drawCover, getCoverPalette, nextCoverId } from '@/data/covers';
+import type { CoverPalette } from '@/data/covers';
+
+interface Props {
+  slug: string;
+  tags: string[];
+  class?: string;
+  /** Small covers zoom in on the nodes (cards, the featured post, "Read next") */
+  close?: boolean;
+}
+
+const { slug, tags, class: className, close = false } = Astro.props;
+const light = getCoverPalette(tags, 'light');
+const dark = getCoverPalette(tags, 'dark');
+const keys = Object.keys(light) as (keyof CoverPalette)[];
+const themeColors = keys.map((key) => `--cover-${key}: light-dark(${light[key]}, ${dark[key]})`).join(';');
+const paint = Object.fromEntries(keys.map((key) => [key, `var(--cover-${key})`])) as unknown as CoverPalette;
+---
+
+<svg
+  class:list={['generated-cover', className]}
+  style={themeColors}
+  viewBox={close ? closeViewBox : `0 0 ${coverWidth} ${coverHeight}`}
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+  focusable="false"
+  set:html={drawCover(slug, paint, nextCoverId())}
+/>

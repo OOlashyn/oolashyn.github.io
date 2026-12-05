@@ -4,8 +4,8 @@
 // is a row with a thumbnail, date and title; the title link covers the row (see
 // _read-next.scss).
 import type { CollectionEntry } from 'astro:content';
-import { formatPostDate, getPostUrl, getSortedPosts } from '@/utils';
-import CoverImage from '@/components/CoverImage.astro';
+import { formatPostDate, getPostSlug, getPostUrl, getSortedPosts } from '@/utils';
+import PostCover from '@/components/PostCover.astro';
 
 interface Props {
   tags: string[];
@@ -32,7 +32,14 @@ const readNext = (await getSortedPosts())
     {readNext.map((post) => (
       <li class="read-next__item">
         <article class="read-next__card">
-          <CoverImage src={post.data.img} class="read-next__image" sizes="96px" />
+          <PostCover
+            img={post.data.img}
+            slug={getPostSlug(post.id)}
+            tags={post.data.tags}
+            class="read-next__image"
+            close
+            sizes="96px"
+          />
           <div class="read-next__text">
             <time class="read-next__date" datetime={post.data.date.toISOString()}>
               {formatPostDate(post.data.date)}

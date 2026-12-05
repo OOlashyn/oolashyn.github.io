@@ -8,7 +8,7 @@ import Giscus from '@/components/Giscus.astro';
 import CopyCode from '@/components/CopyCode.astro';
 import PostTools from '@/components/PostTools.astro';
 import ImageZoom from '@/components/ImageZoom.astro';
-import CoverImage from '@/components/CoverImage.astro';
+import PostCover from '@/components/PostCover.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 import { Icon } from 'astro-icon/components';
 import { formatPostDate, getTagUrl } from '@/utils';
@@ -19,6 +19,8 @@ interface Props {
   description?: string;
   date: Date;
   img?: ImageMetadata;
+  /** Seeds the generated cover when there is no img */
+  slug: string;
   image?: string;
   tags?: string[];
   readingTime: number;
@@ -26,7 +28,7 @@ interface Props {
   url: string;
 }
 
-const { title, description, date, img, image, tags = [], readingTime, headings = [], url } = Astro.props;
+const { title, description, date, img, slug, image, tags = [], readingTime, headings = [], url } = Astro.props;
 const fullUrl = new URL(url, Astro.site).href;
 const dateStr = formatPostDate(date);
 ---
@@ -40,11 +42,16 @@ const dateStr = formatPostDate(date);
   <div class="flex-container">
     <main id="content" tabindex="-1">
     <article class="article-page" data-pagefind-body>
-      {img && (
-        <div class="page-image">
-          <CoverImage src={img} class="cover-image" sizes="(max-width: 768px) 760px, 100vw" priority />
-        </div>
-      )}
+      <div class="page-image">
+        <PostCover
+          img={img}
+          slug={slug}
+          tags={tags}
+          class="cover-image"
+          sizes="(max-width: 768px) 760px, 100vw"
+          priority
+        />
+      </div>
       <div class="wrapper post-wrapper">
         <div class="page-content">
           <div class="header-page">

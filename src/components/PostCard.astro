@@ -3,8 +3,8 @@
 // title, description and tags. The title link covers the whole row (see _post-card.scss);
 // tag links sit above it.
 import type { CollectionEntry } from 'astro:content';
-import { formatPostDate, getPostUrl, getTagUrl } from '@/utils';
-import CoverImage from '@/components/CoverImage.astro';
+import { formatPostDate, getPostSlug, getPostUrl, getTagUrl } from '@/utils';
+import PostCover from '@/components/PostCover.astro';
 
 interface Props {
   post: CollectionEntry<'posts'>;
@@ -16,9 +16,12 @@ const tags = post.data.tags ?? [];
 
 <li class="post-list__item">
   <article class="post-row">
-    <CoverImage
-      src={post.data.img}
+    <PostCover
+      img={post.data.img}
+      slug={getPostSlug(post.id)}
+      tags={tags}
       class="post-row__image"
+      close
       sizes="(max-width: 37.5em) 96px, 224px"
     />
     <header class="post-row__header">
