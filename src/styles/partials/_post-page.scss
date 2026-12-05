@@ -30,12 +30,12 @@ $measure: 40rem;
 
 .page-content {
   margin-top: -$cover-overlap;
-  margin-bottom: 100px;
+  margin-bottom: var(--space-8);
   background-color: var(--main-bg-color);
-  padding: 30px;
-  border-top-left-radius: 20px;
-  border-top-right-radius: 20px;
-  box-shadow: 0px 1px 1px rgba(0, 0, 0, 0.3);
+  padding: var(--space-6);
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
   font-size: 1.125rem;
   line-height: 1.7;
 
@@ -91,7 +91,7 @@ $measure: 40rem;
 
 .header-page {
   position: relative;
-  margin-bottom: 30px;
+  margin-bottom: var(--space-6);
   h1 {
     font-family: var(--font-lato);
     font-weight: 700;
@@ -99,7 +99,7 @@ $measure: 40rem;
     line-height: 1.15;
     letter-spacing: -0.015em;
     text-align: center;
-    margin: 0 0 20px;
+    margin: 0 0 var(--space-5);
   }
   .page-date {
     text-align: center;
@@ -110,9 +110,8 @@ $measure: 40rem;
 }
 
 .page-footer {
-  margin-top: 30px;
-  padding-bottom: 30px;
-  padding-bottom: 30px;
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-6);
   border-bottom: 1px solid var(--post-page-footer);
   .page-tag,
   .page-share {
@@ -121,10 +120,10 @@ $measure: 40rem;
     color: var(--main-h-color);
   }
   .page-tag {
-    margin-bottom: 10px;
+    margin-bottom: var(--space-2);
     a {
       text-decoration: none;
-      padding-right: 5px;
+      padding-right: var(--space-1);
       &:hover {
         opacity: .8;
       }
@@ -139,10 +138,10 @@ $measure: 40rem;
       display: inline-flex;
       text-decoration: none;
       color: var(--icon-color);
-      margin-left: 10px;
+      margin-left: var(--space-2);
       font-size: 1.125rem;
       &:hover {
-        color: var(--icon-hover-color);
+        color: var(--accent-hover);
         transform: scale(1.3);
       }
     }
@@ -162,7 +161,7 @@ $measure: 40rem;
     content: "#";
     content: "#" / ""; // decorative: keep it out of the heading's accessible name
     margin-left: 0.35em;
-    color: var(--link-color);
+    color: var(--accent);
     opacity: 0;
     transition: opacity 0.2s ease;
   }
@@ -181,19 +180,19 @@ $measure: 40rem;
 }
 
 .recent-box {
-  margin-top: 30px;
-  padding-bottom: 30px;
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-6);
   border-bottom: 1px solid var(--recent-post-brd-color);
   .recent-title {
     font-family: var(--font-lato);
     font-weight: 400;
     text-align: center;
-    margin: 0 0 30px;
+    margin: 0 0 var(--space-6);
   }
   .recent-list {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+    gap: var(--space-2);
 
     @media (max-width: $bp-tablet) {
       grid-template-columns: repeat(2, 1fr);
@@ -209,7 +208,7 @@ $measure: 40rem;
     display: block;
     height: 150px;
     overflow: hidden;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     text-decoration: none;
 
     // Single column on phones: scale height with width so covers aren't cropped to a thin strip
@@ -281,25 +280,25 @@ $measure: 40rem;
 }
 
 .dwc-newsletter {
-  margin-top: 30px;
-  padding-bottom: 60px;
-  margin-bottom: 30px;
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-8);
+  margin-bottom: var(--space-6);
   border-bottom: 1px solid var(--gray);
 
   // Only override border-radius — let _newsletter.scss handle layout/colors
   .email-input {
-    border-radius: 0.25rem 0 0 0.25rem;
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
 
     @media (max-width: $bp-phone) {
-      border-radius: 0.25rem;
+      border-radius: var(--radius-sm);
     }
   }
 
   .newsletter-box_submit {
-    border-radius: 0 0.25rem 0.25rem 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 
     @media (max-width: $bp-phone) {
-      border-radius: 0.25rem;
+      border-radius: var(--radius-sm);
     }
   }
 }

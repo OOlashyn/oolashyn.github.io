@@ -1,4 +1,5 @@
 @use "partials/normalize";
+@use "partials/tokens";
 @use "partials/base";
 @use "partials/header";
 @use "partials/nav-drawer";
@@ -12,7 +13,6 @@
 @use "partials/about";
 @use "partials/projects";
 @use "partials/tags";
-@use "partials/animate";
 @use "partials/code";
 @use "partials/video";
 @use "partials/newsletter";

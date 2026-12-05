@@ -58,11 +58,11 @@ p, blockquote, li {
   left: 0.5rem;
   z-index: 300;
   padding: 0.6rem 1rem;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   font-family: var(--font-lato);
   font-weight: 700;
   color: var(--white);
-  background-color: var(--deep-purple);
+  background-color: var(--accent-fill);
   text-decoration: none;
 
   &:focus-visible {
@@ -82,10 +82,10 @@ img {
 }
 
 a {
-  color: var(--link-color);
+  color: var(--accent);
 
   &:hover {
-    color: var(--link-hover-color);
+    color: var(--accent-hover);
   }
 }
 
@@ -158,7 +158,7 @@ pre {
 }
 
 ::selection {
-  background: rgba(49, 30, 62, 0.7);
+  background: color-mix(in oklab, var(--violet-900) 75%, transparent);
   color: var(--white);
 }
 

@@ -65,7 +65,7 @@
   &__card {
     background-color: var(--card-bg-color);
     border: 1px solid var(--light-brd-color);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-lg);
     max-width: 520px;
     width: 100%;
     padding: 2rem 2rem 1.5rem;
@@ -91,10 +91,10 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--purple);
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
       opacity: 1;
-      border-radius: 0.2rem;
+      border-radius: var(--radius-sm);
     }
   }
 
@@ -132,27 +132,27 @@
     font-size: 0.9rem;
     border: 1px solid var(--light-brd-color);
     border-right: none;
-    border-radius: 0.25rem 0 0 0.25rem;
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
     background-color: var(--main-bg-color);
     color: var(--main-text-color);
     outline: none;
 
     &:focus {
-      border-color: var(--purple);
+      border-color: var(--accent);
     }
 
     @media (max-width: $bp-phone) {
       border-right: 1px solid var(--light-brd-color);
-      border-radius: 0.25rem;
+      border-radius: var(--radius-sm);
     }
   }
 
   &__submit {
     padding: 0.65rem 1.4rem;
-    background-color: var(--purple);
+    background-color: var(--accent-fill);
     color: var(--white);
     border: none;
-    border-radius: 0 0.25rem 0.25rem 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     font-size: 0.85rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -162,11 +162,11 @@
     transition: background-color 0.2s ease;
 
     &:hover {
-      background-color: var(--deep-purple);
+      background-color: var(--accent-fill-hover);
     }
 
     @media (max-width: $bp-phone) {
-      border-radius: 0.25rem;
+      border-radius: var(--radius-sm);
     }
   }
 

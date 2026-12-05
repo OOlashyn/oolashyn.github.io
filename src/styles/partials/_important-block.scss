@@ -1,8 +1,8 @@
 .important-block{
     background-color: var(--important-block-bg-color);
-    padding: 10px 20px;
-    border-radius: 5px;
-    margin: 30px 0px;
+    padding: var(--space-2) var(--space-5);
+    border-radius: var(--radius-md);
+    margin: var(--space-6) 0;
 
     &__header{
         color: var(--important-block-header-color);
@@ -11,7 +11,7 @@
         strong {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: var(--space-1);
         }
 
         span {

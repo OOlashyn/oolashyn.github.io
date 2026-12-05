@@ -4,11 +4,6 @@
   display: flex;
   flex-direction: column;
   padding: 0;
-  
-  animation-delay: 0.75s;
-  animation-duration: 0.7s;
-  animation-fill-mode: both;
-  animation-name: fadeInDown;
 }
 
 .post-card-grid {
@@ -20,19 +15,19 @@
   list-style: none;
   margin: 0 0 2rem;
 
-  animation-delay: 0.75s;
-  animation-duration: 0.7s;
-  animation-fill-mode: both;
-  animation-name: fadeInDown;
-
   @media (max-width: $bp-card) {
     grid-template-columns: 1fr;
   }
 }
 
 .tag-link {
+  color: var(--link-muted-color);
   text-decoration: none;
   font-weight: 600;
+}
+
+.post-card-title {
+  color: var(--card-title-color);
 }
 
 .post-card {
@@ -79,7 +74,7 @@
 .post-card.grid-card {
   flex-direction: column;
   flex: 1;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid var(--light-brd-color);
   background-color: var(--card-bg-color);

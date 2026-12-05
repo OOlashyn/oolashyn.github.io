@@ -12,8 +12,8 @@ $toc-sidebar-width: 220px;
 }
 
 .post-toc__details {
-  border-left: 3px solid var(--link-color);
-  border-radius: 0 8px 8px 0;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
   background-color: var(--card-bg-color);
 }
 
@@ -56,13 +56,13 @@ $toc-sidebar-width: 220px;
     text-decoration: none;
 
     &:hover {
-      color: var(--link-color);
+      color: var(--accent);
     }
 
     // :is() is forgiving, so browsers without :target-current still apply the fallback class
     &:is(:target-current, .\:target-current) {
-      border-left-color: var(--link-color);
-      color: var(--link-color);
+      border-left-color: var(--accent);
+      color: var(--accent);
       font-weight: 700;
     }
   }
@@ -90,7 +90,7 @@ $toc-sidebar-width: 220px;
     max-height: calc(100dvh - 48px);
     overflow-y: auto;
     border-left: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background-color: transparent;
   }
 

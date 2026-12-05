@@ -1,0 +1,32 @@
+// Design tokens that don't change with the theme: corner radii, elevation and spacing.
+// Colours live in _theme.scss.
+
+:root {
+  // Corner radii: controls (buttons, inputs) < blocks inside content (code, callouts, TOC) <
+  // cards and dialogs < large decorative shapes. Circles use 50%.
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-full: 999px;
+
+  // Elevation: soft, layered shadows tinted with the brand hue, for the light theme. In the dark
+  // theme surfaces use a border instead (see the dark-only rules in _theme.scss), so the shadow
+  // colour is transparent there and nothing has both.
+  --shadow-color: light-dark(oklch(0.3 0.05 290 / 0.08), transparent);
+  --shadow-sm: 0 1px 2px var(--shadow-color), 0 1px 3px var(--shadow-color);
+  --shadow-md: 0 1px 2px var(--shadow-color), 0 4px 12px var(--shadow-color);
+  --shadow-lg: 0 2px 4px var(--shadow-color), 0 12px 32px var(--shadow-color);
+  // Overlays (drawer, dialogs) sit above the page in both themes, so they keep a real shadow
+  --shadow-overlay: 0 0 40px oklch(0 0 0 / 0.3);
+
+  // Spacing scale (rem, so it follows the reader's text size)
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+}

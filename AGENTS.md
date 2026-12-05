@@ -184,8 +184,17 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
 - All styles live in `src/styles/`. The entry point is `main.scss`, which `@use`s partials.
 - Use the SCSS `@use` module system (not `@import`).
 - Each component has a corresponding partial in `src/styles/partials/` named `_component-name.scss`.
-- Light/dark theme lives in `partials/_theme.scss`: color variables per theme, plus
-  `@include when-light { ... }` / `@include when-dark { ... }` for theme-specific rules.
+- Light/dark theme lives in `partials/_theme.scss`. Every themed color is one `light-dark()`
+  custom property on `:root` (raw colors such as `--violet-600`, then semantic tokens such as
+  `--accent`, `--accent-fill`, `--main-text-color`); `light-dark()` follows `color-scheme`, so
+  add or change a color there, never with a media query. The brand accent is one violet hue:
+  `--accent` / `--accent-hover` for links, focus rings and active states, `--accent-fill` /
+  `--accent-fill-hover` for button backgrounds under white text. `@include when-light { ... }` /
+  `@include when-dark { ... }` remain for non-color rules (dark-mode borders, toggle icons).
+- Radii, shadows and spacing are tokens in `partials/_tokens.scss` (`--radius-sm|md|lg|xl|full`,
+  `--shadow-sm|md|lg|overlay`, `--space-1` … `--space-8`). Use them instead of literal values.
+  Shadows are for the light theme (their color is transparent in dark, where surfaces get a
+  border instead), so a surface never has both.
   By default the site follows the OS (`prefers-color-scheme`). `<html data-theme="light|dark">`
   exists only when the reader has overridden it with the toggle in `Header.astro`; the inline
   script in `Head.astro` applies a stored override before first paint and adds the `js` class.

@@ -1,5 +1,5 @@
 .pagination {
-  margin-bottom: 30px;
+  margin-bottom: var(--space-6);
   .previous {
     float: left;
   }
@@ -13,14 +13,14 @@
     text-decoration: none;
     text-transform: uppercase;
     font-size: 1.25rem;
-    color: var(--link-color);
+    color: var(--link-muted-color);
     svg {
       width: 1.35em;
       height: 1.35em;
     }
     &:hover {
       opacity: .8;
-      color: var(--link-hover-color);
+      color: var(--accent-hover);
     }
   }
 }

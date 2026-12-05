@@ -1,70 +1,96 @@
 // Light / dark theme.
 //
-// By default the site follows the OS preference through the media queries below. When the
-// reader overrides it with the header toggle, an inline script in <head> (see Head.astro) sets
-// <html data-theme="light|dark"> before first paint. It also adds the `js` class.
+// By default the site follows the OS preference: `color-scheme: light dark` on :root lets the
+// browser pick. When the reader overrides it with the header toggle, an inline script in <head>
+// (see Head.astro) sets <html data-theme="light|dark"> before first paint, and the rules below
+// pin `color-scheme` to match. It also adds the `js` class.
+//
+// Every themed colour is one `light-dark()` token: the browser takes the first value in the
+// light scheme and the second in the dark one, following the used `color-scheme`. Tokens come in
+// two tiers: raw colours (the same in both themes), then semantic ones that components use.
 
-@mixin light-vars {
-  --light-brd-color: hsl(220, 13%, 86%);
-  --purple: #5d47c6;
-  --code-bar-bg: #3b3b3b;
-  --code-bar-bg-hover: #656c7a;
-  --card-bg-color: hsl(220, 20%, 97%);
-  --inline-code-color: var(--black);
+:root {
+  // --- Raw colours --------------------------------------------------------------------------
 
-  --icon-hover-color: var(--dark-pink);
-  --link-color: var(--purple);
-  --link-hover-color: var(--deep-purple);
-  --main-text-color: var(--dark-gray);
-  --main-bg-color: var(--white);
-  --main-h-color: var(--dark-purple);
-  --blockquote-brd-color: var(--dark-purple);
-  --blockquote-color: var(--dark-purple);
-  --post-page-footer: var(--lighten-gray);
-  --recent-post-brd-color: var(--lighten-gray);
-  --important-block-bg-color: #7cd7ff66;
-  --important-block-header-color: var(--dark-gray);
-  --update-block-bg-color: #efd9fd;
-  --update-block-header-color: var(--dark-gray);
-  --footer-bg-color: #efefef;
-  --tag-date-color: var(--dark-purple);
-  --diff-added-color: #1a7f37;
-  --diff-removed-color: #cf222e;
-  --logo-ink: #311e3e;
-  --logo-muted: #6a5a75;
+  --black: #000;
+  --white: #fff;
+  --gray: #efefef;
+  --light-gray: #999999;
+  --lighten-gray: #d9d9d9;
+  --dark-gray: #3e3e40;
+
+  // Brand violet: one hue (the logo dot's), from light to dark. 600 is the light theme's link
+  // colour, 300 the dark theme's; 700 fills buttons in both.
+  --violet-200: oklch(0.86 0.08 290);
+  --violet-300: oklch(0.78 0.12 290);
+  --violet-500: oklch(0.606 0.219 292.7); // #8b5cf6
+  --violet-600: oklch(0.496 0.188 285); // #5d47c6
+  --violet-700: oklch(0.42 0.176 284); // #4733a7
+  --violet-900: oklch(0.275 0.062 310); // #311e3e
+
+  // --- Accent (links, focus rings, active states, buttons) ----------------------------------
+
+  // Text-level accent: 6.6:1 on white, 8:1 on the dark background
+  --accent: light-dark(var(--violet-600), var(--violet-300));
+  --accent-hover: light-dark(var(--violet-700), var(--violet-200));
+  // Button backgrounds, under white text (9.1:1)
+  --accent-fill: var(--violet-700);
+  --accent-fill-hover: light-dark(var(--violet-900), var(--violet-600));
+
+  // --- Surfaces, text and borders -----------------------------------------------------------
+
+  --main-bg-color: light-dark(var(--white), hsl(200 3% 12%));
+  --card-bg-color: light-dark(hsl(220 20% 97%), hsl(200 3% 16%));
+  --footer-bg-color: light-dark(#efefef, hsl(200 3% 12%));
+  --main-text-color: light-dark(var(--dark-gray), hsl(0 0% 85%));
+  --main-h-color: light-dark(var(--violet-900), hsl(0 0% 85%));
+  --card-title-color: light-dark(var(--dark-gray), hsl(0 0% 85%));
+  // Secondary links (tags, pagination): quiet until hovered
+  --link-muted-color: light-dark(#101010a8, var(--violet-300));
+  --tag-date-color: light-dark(var(--violet-900), var(--violet-300));
+  --icon-color: var(--light-gray);
+  --light-brd-color: light-dark(hsl(220 13% 86%), hsl(0 0% 30%));
+  --post-page-footer: light-dark(var(--lighten-gray), hsl(0 0% 30%));
+  --recent-post-brd-color: var(--post-page-footer);
+  --blockquote-brd-color: var(--main-h-color);
+  --blockquote-color: var(--main-h-color);
+
+  // --- Code ---------------------------------------------------------------------------------
+
+  --inline-code-color: light-dark(var(--black), var(--white));
+  --code-bar-bg: light-dark(#3b3b3b, #2a2a2a);
+  --code-bar-bg-hover: light-dark(#656c7a, #4a4f5a);
+  --diff-added-color: light-dark(#1a7f37, #3fb950);
+  --diff-removed-color: light-dark(#cf222e, #f85149);
+
+  // --- Callouts -----------------------------------------------------------------------------
+
+  --important-block-bg-color: light-dark(#7cd7ff66, #002b4d);
+  --important-block-header-color: light-dark(var(--dark-gray), #a3d7ff);
+  --update-block-bg-color: light-dark(#efd9fd, #3b2e58);
+  --update-block-header-color: light-dark(var(--dark-gray), #efd9fd);
+
+  // --- Logo ---------------------------------------------------------------------------------
+
+  --logo-ink: light-dark(#311e3e, #f4f3ef);
+  --logo-muted: light-dark(#6a5a75, #b9aec2);
+  --logo-accent: var(--violet-500);
+
+  // Native UI (scrollbars, form controls, autofill, the search input) and every light-dark()
+  // token above follow the OS until the reader picks a theme
+  color-scheme: light dark;
 }
 
-@mixin dark-vars {
-  --light-brd-color: hsl(0, 0%, 30%);
-  --purple: #7f5af0;
-  --code-bar-bg: #2a2a2a;
-  --code-bar-bg-hover: #4a4f5a;
-  --card-bg-color: hsl(200, 3%, 16%);
-  --inline-code-color: var(--white);
-
-  --icon-hover-color: #bbe1fa;
-  --link-color: #bbe1fa;
-  --link-hover-color: #86cbf8;
-  --main-text-color: hsl(0, 0%, 85%);
-  --main-bg-color: hsl(200, 3%, 12%);
-  --main-h-color: hsl(0, 0%, 85%);
-  --blockquote-brd-color: hsl(0, 0%, 85%);
-  --blockquote-color: hsl(0, 0%, 85%);
-  --post-page-footer: var(--light-brd-color);
-  --recent-post-brd-color: var(--light-brd-color);
-  --important-block-bg-color: #002b4d;
-  --important-block-header-color: #a3d7ff;
-  --update-block-bg-color: #3b2e58;
-  --update-block-header-color: #efd9fd;
-  --footer-bg-color: hsl(200, 3%, 12%);
-  --tag-date-color: #bbe1fa;
-  --diff-added-color: #3fb950;
-  --diff-removed-color: #f85149;
-  --logo-ink: #f4f3ef;
-  --logo-muted: #b9aec2;
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
-// Scope rules to one theme: `.foo { @include when-dark { ... } }`
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+// Scope non-colour rules to one theme: `.foo { @include when-dark { ... } }`. For colours, use
+// a light-dark() token instead.
 @mixin when-light {
   :root[data-theme="light"] & { @content; }
   @media (prefers-color-scheme: light) {
@@ -79,66 +105,8 @@
   }
 }
 
-// Variables
-:root {
-  // The same in both themes
-  --black: #000;
-  --white: #fff;
-  --dark-purple: #311e3e;
-  --dark-pink: #87314e;
-  --gray: #efefef;
-  --light-gray: #999999;
-  --lighten-gray: #d9d9d9;
-  --dark-gray: #3e3e40;
-  --deep-purple: #4733a7;
-  --logo-accent: #8b5cf6;
-  --icon-color: var(--light-gray);
-
-  @include light-vars;
-  // Native UI (scrollbars, form controls, autofill, the search input) follows the theme
-  color-scheme: light dark;
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  @include dark-vars;
-  color-scheme: dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    @include dark-vars;
-  }
-}
-
-// Light-only rules
-.post-card-title {
-  @include when-light {
-    color: var(--dark-gray);
-
-    &:hover {
-      color: var(--deep-purple);
-    }
-  }
-}
-
-.tag-link {
-  @include when-light {
-    color: #101010a8;
-  }
-}
-
-.previous,
-.next {
-  @include when-light {
-    color: #101010a8 !important;
-  }
-}
-
-// Dark-only rules
+// Dark-only rules: shadows don't read on a dark background, so surfaces get a border there
+// instead (and drop the shadow, so they never have both)
 .code-bar {
   @include when-dark {
     border-top: 1px solid var(--light-brd-color);
@@ -165,6 +133,7 @@
 .main-header {
   @include when-dark {
     border-bottom: 1px solid var(--light-brd-color);
+    box-shadow: none;
   }
 }
 
@@ -177,6 +146,7 @@
 .page-content {
   @include when-dark {
     border: 1px solid var(--light-brd-color);
+    box-shadow: none;
   }
 }
 

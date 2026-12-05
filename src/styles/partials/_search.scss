@@ -45,7 +45,7 @@
 
   /* Override Pagefind UI variables using site theme variables.
      Scoped here so class specificity beats Pagefind's :root defaults. */
-  --pagefind-ui-primary: var(--link-color);
+  --pagefind-ui-primary: var(--accent);
   --pagefind-ui-text: var(--main-text-color);
   --pagefind-ui-background: var(--main-bg-color);
   --pagefind-ui-border: var(--light-brd-color);
@@ -84,9 +84,9 @@
 
     a {
       text-decoration: none;
-      color: var(--link-color);
+      color: var(--accent);
       &:hover {
-        color: var(--link-hover-color);
+        color: var(--accent-hover);
         opacity: .8;
       }
     }
@@ -106,11 +106,11 @@
   // Pagefind colours result links with --pagefind-ui-text (0,4,0); !important is the only way
   // to give them the site's link colour without matching its generated svelte-* classes
   .pagefind-ui__result-link {
-    color: var(--link-color) !important;
+    color: var(--accent) !important;
     text-decoration: none;
 
     &:hover {
-      color: var(--link-hover-color) !important;
+      color: var(--accent-hover) !important;
       text-decoration: underline;
     }
   }

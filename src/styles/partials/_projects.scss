@@ -32,11 +32,11 @@
   margin-top: 20px;
   font-family: var(--font-lato);
   font-weight: 700;
-  color: var(--link-color);
+  color: var(--accent);
   text-decoration: none;
 
   &:hover {
-    color: var(--link-hover-color);
+    color: var(--accent-hover);
   }
 
   svg {
@@ -119,11 +119,11 @@
   }
 
   &:hover {
-    background-color: var(--deep-purple);
+    background-color: var(--accent-fill);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--purple);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 }
@@ -173,9 +173,9 @@
 
   li {
     padding: 0.2rem 0.7rem;
-    border: 1px solid color-mix(in srgb, var(--purple) 35%, transparent);
-    border-radius: 999px;
-    background-color: color-mix(in srgb, var(--purple) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: var(--radius-full);
+    background-color: color-mix(in srgb, var(--accent) 8%, transparent);
     font-family: var(--font-lato);
     font-size: 0.8rem;
     color: var(--main-h-color);
@@ -191,7 +191,7 @@
   margin: auto;
   padding: 0;
   border: 1px solid var(--light-brd-color);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background-color: var(--card-bg-color);
   color: var(--main-text-color);
   // Scroll gestures over the viewer or its backdrop don't move the page underneath
@@ -260,7 +260,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--purple);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 }
