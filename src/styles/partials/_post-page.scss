@@ -103,10 +103,11 @@ $measure: 40rem;
   margin-inline: auto;
 }
 
-// Wide blocks: code, screenshots, video and tables use the content's full width, and so does
-// the title
+// Wide blocks: code, screenshots, video and tables use the content's full width, and so do the
+// title and the sticky TOC bar (narrower than it, wide blocks showed around the stuck bar)
 .article-page .page-content > :is(
   .header-page,
+  .post-toc,
   .code-bar,
   pre,
   table,

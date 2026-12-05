@@ -68,9 +68,17 @@ $toc-sidebar-width: clamp(11rem, 50vw - 29rem, 13.75rem);
   vertical-align: bottom;
 }
 
+// The label never wraps: on a phone "On this page" broke onto two lines once a section name
+// joined it, growing the stuck bar from 48px to 72px. Only the section name gives way.
+#post-toc-title {
+  flex: none;
+  white-space: nowrap;
+}
+
 // The section in view, after the label. Filled in by the component's script; empty above the
 // first section.
 .post-toc__current {
+  min-width: 0;
   overflow: hidden;
   font-weight: 400;
   color: var(--main-text-color);
