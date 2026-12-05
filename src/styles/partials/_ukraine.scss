@@ -99,11 +99,17 @@
 }
 
 .ukraine-appeal .ukraine-appeal__title {
-  margin: 0 0 var(--space-5);
+  margin: 0 0 var(--space-2);
   font-size: 1.5rem;
   line-height: 1.25;
   color: var(--white);
   text-wrap: balance;
+}
+
+.ukraine-appeal__lede {
+  margin: 0 0 var(--space-5);
+  color: var(--white);
+  line-height: 1.5;
 }
 
 // The one action: a yellow button on the blue, with the army account as a plain link beside it
