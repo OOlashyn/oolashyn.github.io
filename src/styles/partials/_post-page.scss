@@ -148,6 +148,8 @@ $measure: 40rem;
     letter-spacing: -0.025em;
     text-align: center;
     margin: 0 0 var(--space-3);
+    // "Back to top" in the rail lands here, with some room above
+    scroll-margin-top: var(--space-6);
   }
 
   // Date and reading time, each with a decorative icon

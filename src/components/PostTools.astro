@@ -1,0 +1,76 @@
+---
+// Reading tools in the post rail (PostLayout.astro, styles in _post-meta.scss): time left, back
+// to top and the system share sheet. Copy link shares the code blocks' handler (CopyCode.astro).
+---
+
+<script>
+  const rail = document.querySelector<HTMLElement>('.post-meta');
+  const article = document.querySelector<HTMLElement>('.page-content');
+  const title = document.getElementById('post-title');
+
+  // Time left, from the post's reading time and how far the article has scrolled: 0 when its
+  // top reaches the top of the screen, 1 when its bottom reaches the bottom (the same range as
+  // the progress line's view timeline in _post-meta.scss). Plain text, not a live region:
+  // screen readers find it when they look, without an announcement on every scroll.
+  const time = rail?.querySelector<HTMLElement>('.post-meta__time');
+  const fill = rail?.querySelector<HTMLElement>('.post-meta__bar-fill');
+  const readingTime = Number(rail?.dataset.readingTime ?? 0);
+  // Browsers without scroll-driven animations get the line from here instead (none under
+  // reduced motion, where the CSS hides it)
+  const drawLine = !CSS.supports('animation-timeline', 'view()')
+    && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const readProgress = (): number => {
+    if (!article) return 0;
+    const box = article.getBoundingClientRect();
+    const range = box.height - innerHeight;
+    if (range <= 0) return box.top < 0 ? 1 : 0;
+    return Math.min(1, Math.max(0, -box.top / range));
+  };
+
+  const updateTime = (): void => {
+    const progress = readProgress();
+    let text = `${readingTime} min read`;
+    if (progress >= 1) text = 'Finished';
+    else if (progress > 0) text = `${Math.ceil(readingTime * (1 - progress))} min left`;
+    if (time && time.textContent !== text) time.textContent = text;
+    if (drawLine && fill) fill.style.transform = `scaleX(${progress})`;
+  };
+
+  if (time && readingTime > 0) {
+    let frame = 0;
+    const schedule = (): void => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        updateTime();
+      });
+    };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    updateTime();
+  }
+
+  // Back to top: shown once the title has scrolled out of view (modern-web-guidance
+  // "scroll-position-aware-elements", its IntersectionObserver path). Without JavaScript the
+  // link simply stays visible. If it hides while focused (Home, Page Up), focus moves to the
+  // title instead of dropping to the start of the page.
+  const top = rail?.querySelector<HTMLAnchorElement>('.post-meta__top');
+  if (top && title) {
+    new IntersectionObserver(([entry]) => {
+      const show = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      if (!show && document.activeElement === top) title.focus({ preventScroll: true });
+      top.classList.toggle('post-meta__top--shown', show);
+    }).observe(title);
+  }
+
+  // System share sheet, where the browser has one (CSS shows it on narrow screens only)
+  const share = rail?.querySelector<HTMLButtonElement>('.post-meta__native-share');
+  if (share && 'share' in navigator) {
+    share.hidden = false;
+    share.addEventListener('click', () => {
+      // Closing the sheet without sharing rejects the promise; nothing to report then
+      navigator.share({ title: share.dataset.title, url: share.dataset.url }).catch(() => undefined);
+    });
+  }
+</script>

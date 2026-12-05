@@ -212,9 +212,13 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   bottom fades into the background. From `$toc-sidebar-min` (80em, in `_toc.scss`; also in the
   `matchMedia` call in `TableOfContents.astro`) they become three columns, whose side columns
   grow from 176px to 220px with the screen: the "About this post"
-  rail (`_post-meta.scss`: tags, share) on the left, the TOC on the right.
+  rail on the left, the TOC on the right. The rail holds reading tools (`_post-meta.scss`,
+  script in `PostTools.astro`): time left (from `readingTime` and the article's scroll, with a
+  progress line on a view timeline over the same range), share links, "Copy link" (the code
+  blocks' copy handler in `CopyCode.astro`), tags, and "Back to top" (lands on the title).
   Narrower, the TOC is a collapsed bar that sticks to the top while the reader is in the post
-  and names the current section, and the rail becomes a row after the post. The blocks after the
+  and names the current section, and the rail becomes a row after the post: tags, share (plus
+  the system share sheet where `navigator.share` exists) and copy link. The blocks after the
   article (appeal, read next, newsletter, comments, in that order) sit in `.post-end`, outside
   `.page-content`, so the sticky bar and the rail stop at the end of the post. They share the
   reading column's width; only code, screenshots, video and tables break out of it. Comments

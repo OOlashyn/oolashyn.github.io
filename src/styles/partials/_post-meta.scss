@@ -1,9 +1,12 @@
-// "About this post" (PostLayout.astro): tags and share links. A row after the post on narrow
-// screens; on wide ones a sticky rail left of the post, mirroring the TOC sidebar on the right so
-// the page is balanced. The date and reading time show once, under the title.
+// "About this post" (PostLayout.astro, script in PostTools.astro): reading tools and tags. On
+// wide screens a sticky rail left of the post, mirroring the TOC sidebar on the right: time left
+// with a progress line, share and copy link, tags, back to top. Narrower, a row after the post
+// with tags, share (plus the system share sheet) and copy link; the sticky TOC bar already says
+// where the reader is, so the progress and back to top are wide-screen only.
 
 @use "post-page";
 @use "toc";
+@use "code";
 
 .post-meta {
   margin-top: var(--space-6);
@@ -25,6 +28,148 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+}
+
+// In the row, tags come first (left) and sharing last (right), as before the reading tools
+.post-meta__group--tags {
+  order: -1;
+}
+
+// Wide screens only (shown in the rail below)
+.post-meta__progress,
+.post-meta__top {
+  display: none;
+}
+
+// Time left: quiet meta text. Tabular numerals, so the line doesn't shift as the minutes change.
+.post-meta__time {
+  margin: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--meta-text-color);
+}
+
+// The progress line: neutral, not violet (it isn't something to act on)
+.post-meta__bar {
+  block-size: 2px;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--light-brd-color);
+  overflow: hidden;
+}
+
+.post-meta__bar-fill {
+  block-size: 100%;
+  background-color: var(--meta-text-color);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+// Driven by the article's own scroll position (modern-web-guidance "scroll-progress-indicator"):
+// full when the end of the post reaches the bottom of the screen. The script's time left uses
+// the same range. Without scroll-driven animations the script sets the transform instead.
+.page-content {
+  view-timeline: --post-read block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .post-meta__bar-fill {
+      animation: post-read-progress linear both;
+      animation-timeline: --post-read;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+
+@keyframes post-read-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+// Reduced motion: the words carry the progress on their own
+@media (prefers-reduced-motion: reduce) {
+  .post-meta__bar {
+    display: none;
+  }
+}
+
+// Copy link: a text button with the code blocks' Copy states (CopyCode.astro). Icon first, then
+// the label, both from pseudo-elements so the state classes can swap them.
+.copy-link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-block-size: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+
+  &::before {
+    content: "";
+    inline-size: 1em;
+    block-size: 1em;
+    background-color: currentColor;
+    mask: code.$icon-link center / contain no-repeat;
+  }
+
+  &::after {
+    content: "Copy link";
+  }
+
+  &:hover {
+    color: var(--accent-hover);
+  }
+
+  &.copied {
+    &::before {
+      mask-image: code.$icon-check;
+    }
+
+    &::after {
+      content: "Copied";
+    }
+  }
+
+  &.copy-failed {
+    &::before {
+      mask-image: code.$icon-alert;
+    }
+
+    &::after {
+      content: "Copy failed";
+    }
+  }
+}
+
+// Back to top (wide screens): appears once the title has scrolled away (PostTools.astro). Without
+// JavaScript it stays visible.
+.post-meta__top {
+  align-items: center;
+  gap: 0.4em;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--meta-text-color);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--accent-hover);
+  }
+
+  .js &:not(.post-meta__top--shown) {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 0.2s ease, visibility 0.2s;
+  }
 }
 
 // Same label style as the TOC's "On this page"
@@ -84,10 +229,15 @@
   display: flex;
   margin: calc((var(--share-icon) - var(--share-target)) / 2);
 
-  a {
+  a,
+  button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
     min-inline-size: var(--share-target);
     min-block-size: var(--share-target);
     font-size: var(--share-icon);
@@ -108,7 +258,30 @@
   }
 }
 
+// Shown by the script where navigator.share exists; on wide screens the icons and Copy link cover
+// sharing, so the sheet stays a phone and tablet affordance
+.post-meta__share .post-meta__native-share[hidden] {
+  display: none;
+}
+
 @media (min-width: toc.$toc-sidebar-min) {
+  .post-meta__share .post-meta__native-share {
+    display: none;
+  }
+
+  .post-meta__group--tags {
+    order: 0;
+  }
+
+  .post-meta__progress {
+    display: block;
+    align-self: stretch;
+  }
+
+  .post-meta__top {
+    display: inline-flex;
+  }
+
   // Spans the whole post like the TOC, so the inner block can stick while the reader scrolls
   .post-meta {
     position: absolute;

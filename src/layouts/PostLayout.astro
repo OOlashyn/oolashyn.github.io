@@ -6,6 +6,7 @@ import Newsletter from '@/components/Newsletter.astro';
 import ReadNext from '@/components/ReadNext.astro';
 import Giscus from '@/components/Giscus.astro';
 import CopyCode from '@/components/CopyCode.astro';
+import PostTools from '@/components/PostTools.astro';
 import ImageZoom from '@/components/ImageZoom.astro';
 import CoverImage from '@/components/CoverImage.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
@@ -47,7 +48,7 @@ const dateStr = formatPostDate(date);
       <div class="wrapper post-wrapper">
         <div class="page-content">
           <div class="header-page">
-            <h1 class="page-title">{title}</h1>
+            <h1 class="page-title" id="post-title" tabindex="-1">{title}</h1>
             <p class="page-date">
               <span class="page-date__item">
                 <Icon name="lucide:calendar" aria-hidden="true" />
@@ -61,27 +62,39 @@ const dateStr = formatPostDate(date);
           </div>
           <TableOfContents headings={headings} />
           <slot />
-          {/* Tags and share links. Wide screens: a sticky rail left of the post (mirroring the
-               TOC on the right). Narrower: a row after the post. The date and reading time
-               show once, under the title. */}
-          <aside class="post-meta" aria-label="About this post" data-pagefind-ignore>
+          {/* Reading tools and tags. Wide screens: a sticky rail left of the post (mirroring the
+               TOC on the right) with time left, share, copy link, tags and back to top.
+               Narrower: a row after the post with tags, share and copy link; the sticky TOC bar
+               already says where the reader is. The date and reading time show once, under the
+               title. */}
+          <aside
+            class="post-meta"
+            aria-label="About this post"
+            data-reading-time={readingTime}
+            data-pagefind-ignore
+          >
             <div class="post-meta__inner">
-              {tags.length > 0 && (
-                <div class="post-meta__group">
-                  {/* Labels, not headings: tags and share are not sections of the post */}
-                  <p class="post-meta__label" id="post-meta-tags">Tags</p>
-                  <ul class="post-meta__tags" aria-labelledby="post-meta-tags">
-                    {tags.map((tag) => (
-                      <li>
-                        <a href={getTagUrl(tag)} data-pagefind-filter={`tag:${tag}`}>#{tag}</a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <div class="post-meta__group">
+              <div class="post-meta__progress">
+                <p class="post-meta__time">{readingTime} min read</p>
+                {/* Decorative: the time above says the same in words */}
+                <div class="post-meta__bar"><div class="post-meta__bar-fill"></div></div>
+              </div>
+              <div class="post-meta__group post-meta__group--share">
                 <p class="post-meta__label" id="post-meta-share">Share</p>
                 <div class="post-meta__share" role="group" aria-labelledby="post-meta-share">
+                  {/* The system share sheet (Teams, Slack, Messages, apps). Phones only, where
+                       readers expect it; shown by the script where the browser has it. */}
+                  <button
+                    class="post-meta__native-share"
+                    type="button"
+                    aria-label="More ways to share"
+                    title="More ways to share"
+                    data-title={title}
+                    data-url={fullUrl}
+                    hidden
+                  >
+                    <Icon name="lucide:share" aria-hidden="true" />
+                  </button>
                   <a
                     href={`https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(fullUrl)}`}
                     aria-label="Share on X"
@@ -111,7 +124,27 @@ const dateStr = formatPostDate(date);
                     <Icon name="simple-icons:linkedin" aria-hidden="true" />
                   </a>
                 </div>
+                {/* Copies the canonical URL, not the address bar (which may carry a #section) */}
+                <button class="copy-link-button" type="button" aria-label="Copy link" data-url={fullUrl}></button>
               </div>
+              {tags.length > 0 && (
+                <div class="post-meta__group post-meta__group--tags">
+                  {/* Labels, not headings: tags and share are not sections of the post */}
+                  <p class="post-meta__label" id="post-meta-tags">Tags</p>
+                  <ul class="post-meta__tags" aria-labelledby="post-meta-tags">
+                    {tags.map((tag) => (
+                      <li>
+                        <a href={getTagUrl(tag)} data-pagefind-filter={`tag:${tag}`}>#{tag}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {/* Shown once the title has scrolled away; lands on the title, not the strip */}
+              <a class="post-meta__top" href="#post-title">
+                <Icon name="lucide:arrow-up" aria-hidden="true" />
+                Back to top
+              </a>
             </div>
           </aside>
         </div>
@@ -128,6 +161,7 @@ const dateStr = formatPostDate(date);
     </main>
     <Footer appeal={false} />
     <CopyCode />
+    <PostTools />
     <ImageZoom />
   </div>
 </BaseLayout>
