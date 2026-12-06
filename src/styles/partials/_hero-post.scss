@@ -213,7 +213,7 @@
     }
   }
 
-  // Phones: a shorter image and a clamped description, so the list starts on the first screen
+  // Phones: a shorter image, so the list starts on the first screen
   @media (max-width: $bp-phone) {
     margin-bottom: var(--space-4);
 
@@ -223,14 +223,6 @@
 
     &__content {
       padding: var(--space-4);
-    }
-
-    &__description {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-      line-clamp: 3;
-      overflow: hidden;
     }
   }
 }
