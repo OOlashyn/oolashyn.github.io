@@ -133,12 +133,7 @@
   margin: 0;
   color: var(--main-text-color);
   line-height: 1.6;
-  // Long card descriptions stop at three lines, so rows keep a steady rhythm
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
+  // Not clamped: rows stay even because cardDescription is kept under ~200 characters
 }
 
 // Above the stretched title link, so tags stay their own links
