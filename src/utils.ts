@@ -1,5 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
+import { codeBlockWords, wordsPerMinute } from '@/data/readingTime';
+
 /**
  * Get the URL slug from a content collection post ID.
  * Strips the file extension (.mdx, .md) from the ID.
@@ -41,16 +43,23 @@ export async function getSortedPosts(): Promise<CollectionEntry<'posts'>[]> {
 
 /**
  * Estimate a post's reading time in whole minutes (at least 1) from its Markdown/MDX source.
- * MDX imports and JSX tags aren't read, so they don't count; code and link text do.
+ * Prose (link text included) counts by words; fenced code blocks count by lines, capped per
+ * block (src/data/readingTime.ts). MDX imports and JSX tags aren't read, so they don't count.
+ * Collapsed `<details>` blocks (such as full code listings) are optional reading and don't count
+ * either.
  */
 export function getReadingTime(source: string): number {
-  const wordsPerMinute = 230;
-  const words = source
+  let codeWords = 0;
+  const prose = source
+    .replace(/<details[\s>][\s\S]*?<\/details>/g, ' ')
+    .replace(/^ *(`{3,}|~{3,})[^\n]*\n([\s\S]*?)^ *\1 *$/gm, (_match: string, _fence: string, code: string): string => {
+      codeWords += codeBlockWords(code);
+      return ' ';
+    })
     .replace(/^(import|export)\s.*$/gm, '')
-    .replace(/<\/?[A-Za-z][^>]*>/g, ' ')
-    .split(/\s+/)
-    .filter((word) => /\w/.test(word)).length;
-  return Math.max(1, Math.round(words / wordsPerMinute));
+    .replace(/<\/?[A-Za-z][^>]*>/g, ' ');
+  const proseWords = prose.split(/\s+/).filter((word) => /\w/.test(word)).length;
+  return Math.max(1, Math.round((proseWords + codeWords) / wordsPerMinute));
 }
 
 /**

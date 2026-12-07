@@ -1,0 +1,575 @@
+---
+title: "Server Logic in Practice: Custom APIs"
+date: "2026-12-06 22:45:20 -0500"
+description: Server Logic runs as the signed-in user, which is exactly right until you need data the user can't see. In the second part of Server Logic in Practice, I call a Custom API from Server Logic, elevate inside its plugin to a dedicated service user, and go through the pitfalls I hit along the way. Check it out to find out more.
+cardDescription: Server Logic runs as the signed-in user, which is exactly right until you need data the user can't see. In this post, I call a Custom API from Server Logic, elevate inside its plugin to a dedicated service user, and go through the pitfalls along the way.
+img: ../../assets/covers/2026-12-06-cover.jpg
+tags: ['PowerPages']
+---
+In [the first part](/server-logic-the-good-the-bad-the-ugly/) of **Server Logic in Practice**, I went through the good, the bad and the ugly of Server Logic. One of the good parts was that your code runs on behalf of the signed-in user, with their table permissions applied. It's the reason Server Logic is safe by default, and it's also the first wall you hit on a real project.
+
+Sooner or later, your endpoint needs data the user isn't allowed to see, or work that has to leave Dataverse altogether. When the work stays inside Dataverse, a Custom API is the tool for it: a message of your own, backed by a C# plugin, so complex business rules (limits, expiry dates, attempt counters) live in code, and the answer comes back in the same request. When the work needs to leave Dataverse through a connector, like sending an email or posting to Teams, a cloud flow is the better fit, at least until Server Logic gets the connector support Microsoft has announced.
+
+Setting up a Custom API takes a few pieces: the definition, a way to tell who's calling, a dedicated user to act as, and the plugin that ties them together. This post builds them in that order, calls the result from Server Logic, and covers the pitfalls I hit along the way. Cloud flows get the next part.
+
+## The example: a promo-code checkout
+
+Everything here is built and tested on a small training-course site, where a signed-in customer has a cart and applies a promo code. Behind it there's one Server Logic endpoint, `checkout`, and three tables:
+
+* `dwcrm_cartitem` - the customer's cart, readable through a contact-scoped table permission;
+* `dwcrm_promocode` - the codes, their discount, expiry and usage limit (**no web role can read it**);
+* `dwcrm_promoattempt` - a log of every code a customer tried.
+
+Reading the cart is plain Server Logic: it runs as the user, so the contact-scoped permission returns only their own items. The full endpoint is in the listings at the end.
+
+The example runs on a classic site, but everything here works the same on SPA sites.
+
+![The checkout with two courses in the cart and WELCOME10 applied: subtotal €548.00, discount €54.80, total €493.20](/assets/img/2026-12-06-checkout-page.jpg)
+
+## The problem: data the user can't see
+
+When the customer applies a promo code, the endpoint has to check it against the promo table: does the code exist, has it expired, are there uses left? But promo codes are exactly the data customers must never see, so no web role has a table permission on `dwcrm_promocode`, on purpose. Server Logic can't run a request as anyone else, so it can't read that table either.
+
+There are a few tempting shortcuts, and I'd avoid all of them:
+
+* **Grant read on the promo table.** It works today, but now every surface that reads the table can show the codes: Liquid, lists, any endpoint you add later, and the Web API if someone ever enables it. The risk isn't this endpoint; it's every one after it.
+* **Use Global scope "just for this".** Same problem, bigger blast radius.
+* **Move the check to a Companion App.** You're back to an external service with its own authentication and its own copy of the business logic. That's what Server Logic was meant to replace.
+
+What we need is a way to ask Dataverse one narrow question as someone else ("is this code valid for this customer?") and get only the answer back. That's where a Custom API comes in.
+
+## Custom API
+
+Server Logic calls a [Custom API](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api) with `Server.Connector.Dataverse.InvokeCustomApi`, and the plugin behind it decides what runs with elevated privileges and what comes back.
+
+### Designing it
+
+`dwcrm_ValidatePromoCode` is an **unbound action** (not bound to a table: in my tests, Server Logic could only call unbound ones), with "Allowed custom processing step type" set to None:
+
+| | Name | Type |
+|---|---|---|
+| Input | `PromoCode` | String |
+| Output | `IsValid` | Boolean |
+| Output | `DiscountPercent` | Decimal |
+| Output | `Reason` | String |
+
+![The dwcrm_ValidatePromoCode Custom API record: binding type Global, Is Function No, allowed custom processing step type None, plugin type DancingWithCrm.Checkout.ValidatePromoCode](/assets/img/2026-12-06-custom-api-record.jpg)
+
+And the browser can't call it: **the Power Pages Web API can't call Custom API actions or functions**, so from the site, the only way in is through your Server Logic.
+
+### Who's calling: the site, not the customer
+
+The plugin works per customer, so it has to know which contact is calling. With classic authorization, the plugin context won't say on its own: `UserId` and `InitiatingUserId` are Dataverse users, and your site users are contacts. I traced both: for every call, they held the site's application user, `# Portals-<site name>`. Dataverse sees the site calling, not the customer.
+
+The straightforward approach is a `ContactId` parameter, filled from `Server.User.contactid` in Server Logic. It works, but the plugin then trusts whatever contact ID it's given. The browser can't reach the Custom API, but other Dataverse users and apps can, so in this case someone with access could pass another customer's ID and lock them out of promo codes.
+
+However, there is a better way. If you've ever built Power Pages-specific plugins, you know about [`IPluginExecutionContext2`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.xrm.sdk.ipluginexecutioncontext2), with `IsPortalsClientCall` (identifying if the call was initiated from the site) and `PortalsContactId` (the ID of the contact who triggered the call) properties.
+
+The catch: the documentation only says they're set for calls that come from "a portals client", and doesn't mention Server Logic. So I checked them on site version 9.8.9.29:
+
+| Called from | `IsPortalsClientCall` | `PortalsContactId` |
+|---|---|---|
+| Server Logic `post()`, over HTTP | `True` | the signed-in contact |
+| Server Logic from the `{% serverlogic %}` Liquid tag | `True` | the signed-in contact |
+| The Dataverse Web API, as an admin | `False` | empty |
+
+So the plugin takes the contact from the platform and refuses everything else. It keeps both checks in a small `PortalCaller` class: `Require()` checks that the call came through the site, and `RequireContact()` also returns the contact:
+
+```csharp
+// Require(): the call came through the site
+var portal = context as IPluginExecutionContext2;
+if (portal == null || !portal.IsPortalsClientCall)
+{
+    throw new InvalidPluginExecutionException(
+        "This API can only be called from the Power Pages site.");
+}
+
+// RequireContact(): ...and from a signed-in contact,
+// whose ID the platform supplies
+if (portal.PortalsContactId == Guid.Empty)
+{
+    throw new InvalidPluginExecutionException(
+        "This API needs a signed-in contact.");
+}
+```
+
+A direct call to the Custom API now fails with "This API can only be called from the Power Pages site", and the plugin needs no `ContactId` parameter.
+
+Since this is observed behaviour, not fully documented, the check is built to fail loudly rather than expose anything. If a future release stops filling these fields for Server Logic, the plugin refuses the call instead of guessing the contact, so nobody gets someone else's data.
+
+If you'd rather not depend on undocumented fields (well to be more precise, documented just not for this use case), passing `ContactId` from Server Logic is good enough for most cases, as long as the client never supplies it. Just know that the plugin then trusts whatever contact ID it's given.
+
+One more consequence of running as the site: Dataverse's audit can't show the customer. If you need to know which customer made a change, store the contact on the row yourself, in a custom lookup column.
+
+The caller may also change. With [enhanced authorization](https://learn.microsoft.com/en-us/power-pages/security/enhanced-authorization) (preview), Microsoft says plugins run as the calling user, a per-contact system user. I haven't been able to test it yet: on my site the preview never took effect (no contact was ever mapped to a system user), so everything in this post is classic authorization. If you're on enhanced authorization, check what your plugin runs as. The approach in the next section doesn't depend on it: the plugin chooses its own user.
+
+### Elevate to a dedicated user, not SYSTEM
+
+The plugin still has to read the promo table: the customer can't, and the site's application user shouldn't. The quickest way to elevate in a plugin is `CreateOrganizationService(null)`. In a plugin, `null` means the SYSTEM user (see [SDK reference](https://learn.microsoft.com/en-us/dotnet/api/microsoft.xrm.sdk.iorganizationservicefactory.createorganizationservice)). It's supported, but it's the bluntest option: SYSTEM bypasses all security, so a bug in the plugin can read or change anything, and every row it creates says SYSTEM.
+
+`CreateOrganizationService()` also takes any user's ID, and Microsoft documents that too: [Impersonate a user](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/impersonate-a-user#during-plug-in-execution) says it works "as long as that user has the permissions". So the safer setup is:
+
+* create a dedicated application user for the plugin to act as;
+* give it a security role with only what the plugin needs. Here, that's Read on `dwcrm_promocode`; Read, Create and Append on `dwcrm_promoattempt`; and Append To on `contact`.
+
+The plugin gets a connection as that user from a small `ServiceUser.Create` helper. It finds the user by the app registration ID, which is the same in every environment of the tenant, unlike the user's own ID:
+
+```csharp
+// A read-only lookup of one systemuser row, as SYSTEM,
+// so it works whoever the caller is.
+var query = new QueryExpression("systemuser") { TopCount = 1 };
+query.Criteria.AddCondition("applicationid", ConditionOperator.Equal, AppId);
+var system = factory.CreateOrganizationService(null);
+var userId = system.RetrieveMultiple(query).Entities[0].Id;
+
+return factory.CreateOrganizationService(userId);
+```
+
+The full class caches the ID and fails with a clear message if the user is missing.
+
+Then I checked that the setup works:
+
+* **The rows show who did the work.** Promo attempts are now created and owned by `# DWCRM Checkout Service` (my test app user), and Dataverse fills `createdonbehalfby` with the caller, the site's application user.
+* **The role is what limits the plugin.** I removed Create on `dwcrm_promoattempt` from the role, and the next call failed with "Principal user (Id=…, type=8…)" missing the privilege. With the privilege back, it worked again.
+
+Two practical notes. A Custom API's main operation has no plugin step, so you can't pick the user with the step's "Run in User's Context" setting, as you can for regular plugins; it has to happen in code. And application users aren't solution-aware: the role moves with your solution, but each environment needs its own application user for the same app, with the role assigned to it.
+
+### The plugin
+
+With all the pieces in place, let's create the plugin itself. The project is a standard one (created via `pac plugin init`), registered as the main operation of the Custom API, and the interesting part is short:
+
+```csharp
+// The contact comes from the platform, not from a parameter:
+// only the site can call this API.
+Guid contactId = PortalCaller.RequireContact(context, trace);
+
+// Elevate deliberately, to the checkout service user,
+// for the promo lookup and the attempt log only.
+IOrganizationService checkoutUserOrgService =
+    ServiceUser.Create(factory, trace);
+
+var reason = "too_many_attempts";
+if (CountRecentFailures(checkoutUserOrgService, contactId)
+    < MaxFailedAttempts)
+{
+    // not_found, expired, used_up or ok
+    reason = Check(FindPromo(checkoutUserOrgService, code));
+}
+LogAttempt(checkoutUserOrgService, contactId, code, reason == "ok");
+
+context.OutputParameters["IsValid"] = reason == "ok";
+// DiscountPercent too, when the code is valid
+context.OutputParameters["Reason"] = reason;
+```
+
+A few things to note:
+
+* **It returns the minimum.** A yes or no, a percentage, and a reason. Never the code list, never the usage of other customers.
+* **It has its own brute-force protection.** A promo code is a secret the user types in, so someone will eventually script it. Every attempt is written to `dwcrm_promoattempt`, and after five failed attempts in 15 minutes the plugin answers `too_many_attempts` without looking at the code at all.
+* **It doesn't count a use.** Validating a code isn't redeeming it; incrementing the usage count belongs to placing the order.
+
+The full class is in the listings at the end of the post.
+
+### Calling it from Server Logic
+
+`InvokeCustomApi` returns the same wrapper as the other connector calls: a JSON string whose `Body` is another JSON string. It's the parse-twice pattern from Part 1's FetchXML example, so the endpoint wraps it once:
+
+```js
+// The connector doesn't throw on a Dataverse error,
+// so check IsSuccessStatusCode first.
+function dataverse(result) {
+  const response = JSON.parse(result);
+  if (!response.IsSuccessStatusCode) {
+    throw new Error(
+      'Dataverse ' + response.StatusCode + ': ' + response.ReasonPhrase);
+  }
+  return response.Body ? JSON.parse(response.Body) : null;
+}
+
+function validatePromo(code) {
+  return dataverse(
+    Server.Connector.Dataverse.InvokeCustomApi(
+      'post', 
+      'dwcrm_ValidatePromoCode', 
+      JSON.stringify({ PromoCode: code })
+    )
+  );
+}
+```
+
+`validatePromo()` returns the Custom API's outputs as plain properties: `IsValid`, `DiscountPercent` and `Reason`. `post()` calls it between reading the cart and pricing it; the full endpoint is in the listings at the end.
+
+The customer never needed a table permission on `dwcrm_promocode`, and no web role needed a privilege to call the Custom API.
+
+## Two gotchas with InvokeCustomApi
+
+That's the happy path. Here's what I hit getting there.
+
+### Only unbound Custom APIs work
+
+Learn's [server objects](https://learn.microsoft.com/en-us/power-pages/configure/server-objects) page shows `InvokeCustomApi` examples for bound Custom APIs. On my site, none of them worked. I made two bound copies of a working Custom API, one bound to `contact` and one to `dwcrm_promocode`, and called them on my own contact, on another contact, on a contact that doesn't exist and on a promo record. Every call failed with the same generic error, before it ever reached Dataverse (no plugin trace):
+
+```txt
+400 9004010A UnexpectedError
+```
+
+The unbound version, called from the same endpoint in the same request, worked. This matches the [9.8.9 release notes](https://learn.microsoft.com/en-us/power-platform/released-versions/portals/pagesversion989x), which talk about invoking **unbound** Custom APIs "through a dedicated, permission-hardened execution path". So design your Custom APIs as unbound and pass record IDs as parameters.
+
+### A new Custom API is invisible until the metadata changes
+
+This one cost me the most time (and was the most surprising as well). When I later added another Custom API, every call to it from Server Logic failed with the same `400 9004010A UnexpectedError`, while the first one kept working. Clear cache didn't help. Publishing all customizations didn't help. Restarting the site didn't help.
+
+What did help was changing something unrelated: the description of a table.
+
+As far as I can tell, Power Pages caches Dataverse metadata and refreshes it when Dataverse's metadata version (`globalmetadataversion`) changes. Creating a Custom API (or its parameters) doesn't change that version, so the site keeps working from a list that doesn't include your new API, and tells you only that an unexpected error occurred. My first Custom API probably only worked because registering the plugin assembly around the same time had bumped the version.
+
+So after creating a Custom API, make any real metadata change (edit a table description, add a column) before testing it through the site. I haven't checked whether a solution import bumps it, so after deploying a new Custom API to another environment, call it through the site before you call it done.
+
+## When to use which
+
+In the [Backend Trifecta](/power-pages-backend-trifecta/) post, I recommended starting with Server Logic, switching to cloud flows when the ecosystem matters, and keeping the Companion App for heavy tasks. That still holds. With Custom APIs in the picture, here's the more detailed version I use now:
+
+| You need to… | Use |
+|---|---|
+| Read or write the user's own data, validate input, call an API with a key | Server Logic, as the user |
+| Read data or do work the user has no permission for, and get the answer right away | Server Logic → unbound Custom API → plugin that elevates to a dedicated service user for one narrow question |
+| Send an email, post to Teams, update SharePoint | A cloud flow (the next part covers calling one safely) |
+| Use a NuGet package, heavy compute, or a VNet | A Companion App |
+
+And you don't have to pick one. The checkout already uses two: Server Logic for the cart and a Custom API for the promo code. In the next part, a cloud flow joins them for the email.
+
+## Conclusion
+
+Running as the user is what makes Server Logic safe, and Custom APIs are how you reach data beyond the user's permissions without giving that up. The rules I follow after building this:
+
+* Need data the user can't see? Use an unbound Custom API, elevate inside the plugin to a dedicated least-privilege user (not SYSTEM) for one narrow question, and return only the answer.
+* Need a Custom API that only your site can call? Check `IPluginExecutionContext2.IsPortalsClientCall`, and take the contact from `PortalsContactId`, not from a parameter. With classic authorization, `UserId` is the site's application user, not the customer.
+* After creating a Custom API, change some metadata before testing it, or the site won't see it.
+
+Next in **Server Logic in Practice**: cloud flows. Server Logic can't send an email on its own, so I'll call a flow from it with `TriggerAsync`, show how the browser can call the same flow with any payload, and fix it. Subscribe so you don't miss it.
+
+## Full listings
+
+<details>
+<summary>checkout.js (the complete Server Logic endpoint)</summary>
+
+```js
+// checkout: the promo-code checkout endpoint.
+// Runs as the signed-in user: the contact-scoped table permission on dwcrm_cartitem
+// decides which rows come back, so there is no contact filter here.
+
+const REASONS = {
+  not_found: 'That code is not valid.',
+  expired: 'That code has expired.',
+  used_up: 'That code has been fully used.',
+  too_many_attempts: 'Too many attempts. Try again in 15 minutes.'
+};
+
+function dataverse(result) {
+  const response = JSON.parse(result);
+  if (!response.IsSuccessStatusCode) {
+    throw new Error('Dataverse ' + response.StatusCode + ': ' + response.ReasonPhrase);
+  }
+  return response.Body ? JSON.parse(response.Body) : null;
+}
+
+const ok = (data) => JSON.stringify({ ok: true, data: data });
+const fail = (code, message) => JSON.stringify({ ok: false, error: { code: code, message: message } });
+const round2 = (n) => Math.round(n * 100) / 100;
+
+// Expected failures are returned with fail(); anything else is logged and rethrown (HTTP 400 to the browser).
+function guarded(name, handler) {
+  try {
+    return handler();
+  } catch (e) {
+    Server.Logger.Error('checkout.' + name + ' failed: ' + e.message);
+    throw e;
+  }
+}
+
+function toLine(item) {
+  const course = item.dwcrm_CourseId || {};
+  const price = course.dwcrm_price || 0;
+  return {
+    course: course.dwcrm_name,
+    price: price,
+    quantity: item.dwcrm_quantity,
+    lineTotal: round2(price * item.dwcrm_quantity)
+  };
+}
+
+function readCart() {
+  const items = dataverse(Server.Connector.Dataverse.RetrieveMultipleRecords(
+    'dwcrm_cartitems',
+    '$select=dwcrm_quantity&$expand=dwcrm_CourseId($select=dwcrm_name,dwcrm_price)'
+  )).value;
+  const lines = items.map(toLine);
+  return { lines: lines, itemCount: lines.length, total: round2(lines.reduce((sum, line) => sum + line.lineTotal, 0)) };
+}
+
+// The shared read. Liquid can call it directly at render time; get() wraps it for the browser.
+function getCartSummary() {
+  return guarded('getCartSummary', () => ok(readCart()));
+}
+
+function get() {
+  return getCartSummary();
+}
+
+// The promo table is unreadable for every web role; the Custom API reads it as a dedicated service user
+// and returns only the verdict. The plugin takes the contact from the platform (PortalsContactId).
+function validatePromo(code) {
+  return dataverse(Server.Connector.Dataverse.InvokeCustomApi('post', 'dwcrm_ValidatePromoCode',
+    JSON.stringify({ PromoCode: code })));
+}
+
+// Body: { "code": "WELCOME10" }. The code is optional; without one, post() returns the cart total.
+function priceCart() {
+  const input = JSON.parse(Server.Context.Body || '{}');
+  const code = typeof input.code === 'string' ? input.code.trim().toUpperCase() : '';
+  if (code.length > 50) {
+    return fail('invalid_input', 'That code is too long.');
+  }
+  const cart = readCart();
+  if (cart.itemCount === 0) {
+    return fail('empty_cart', 'Your cart is empty.');
+  }
+  let promo = null;
+  if (code.length > 0) {
+    const verdict = validatePromo(code);
+    if (!verdict.IsValid) {
+      return fail(verdict.Reason, REASONS[verdict.Reason] || 'That code is not valid.');
+    }
+    promo = { code: code, percent: verdict.DiscountPercent, discount: round2(cart.total * verdict.DiscountPercent / 100) };
+  }
+  const priced = {
+    lines: cart.lines,
+    itemCount: cart.itemCount,
+    total: cart.total,
+    promo: promo,
+    totalAfterDiscount: round2(cart.total - (promo ? promo.discount : 0))
+  };
+  return ok(priced);
+}
+
+function post() {
+  return guarded('post', priceCart);
+}
+```
+
+</details>
+
+<details>
+<summary>ValidatePromoCode.cs (plugin for dwcrm_ValidatePromoCode)</summary>
+
+`PluginBase` is the base class `pac plugin init` generates.
+
+```csharp
+using Microsoft.Xrm.Sdk;
+using Microsoft.Xrm.Sdk.Query;
+using System;
+
+namespace DancingWithCrm.Checkout
+{
+    /// <summary>
+    /// Main operation of the unbound Custom API dwcrm_ValidatePromoCode.
+    /// The caller (the checkout server logic) can't read dwcrm_promocode; this plugin reads it as the checkout service user,
+    /// answers one question about one code for the signed-in contact, and returns only the verdict.
+    /// </summary>
+    public class ValidatePromoCode : PluginBase
+    {
+        private const int MaxFailedAttempts = 5;
+        private static readonly TimeSpan AttemptWindow = TimeSpan.FromMinutes(15);
+
+        public ValidatePromoCode(string unsecureConfiguration, string secureConfiguration)
+            : base(typeof(ValidatePromoCode))
+        {
+        }
+
+        protected override void ExecuteDataversePlugin(ILocalPluginContext localPluginContext)
+        {
+            var context = localPluginContext.PluginExecutionContext;
+            var trace = localPluginContext.TracingService;
+
+            // UserId is the site's application user, not the customer.
+            trace.Trace("UserId={0} InitiatingUserId={1} Depth={2} CorrelationId={3}",
+                context.UserId, context.InitiatingUserId, context.Depth, context.CorrelationId);
+
+            // The contact comes from the platform, not from a parameter: only the site can call this API.
+            var contactId = PortalCaller.RequireContact(context, trace);
+            var code = ((string)context.InputParameters["PromoCode"] ?? string.Empty).Trim().ToUpperInvariant();
+
+            // Elevate deliberately, to the checkout service user, for the promo lookup and the attempt log only.
+            var factory = (IOrganizationServiceFactory)localPluginContext.ServiceProvider.GetService(typeof(IOrganizationServiceFactory));
+            var checkoutUserOrgService = ServiceUser.Create(factory, trace);
+
+            string reason;
+            decimal discount = 0m;
+            if (CountRecentFailures(checkoutUserOrgService, contactId) >= MaxFailedAttempts)
+            {
+                reason = "too_many_attempts";
+            }
+            else
+            {
+                var promo = FindPromo(checkoutUserOrgService, code);
+                reason = Check(promo);
+                if (reason == "ok")
+                {
+                    discount = promo.GetAttributeValue<decimal>("dwcrm_discountpercent");
+                }
+            }
+
+            LogAttempt(checkoutUserOrgService, contactId, code, reason == "ok");
+            trace.Trace("code={0} contact={1} reason={2}", code, contactId, reason);
+
+            context.OutputParameters["IsValid"] = reason == "ok";
+            context.OutputParameters["DiscountPercent"] = discount;
+            context.OutputParameters["Reason"] = reason;
+        }
+
+        private static Entity FindPromo(IOrganizationService service, string code)
+        {
+            if (code.Length == 0 || code.Length > 50) return null;
+            var query = new QueryExpression("dwcrm_promocode")
+            {
+                ColumnSet = new ColumnSet("dwcrm_discountpercent", "dwcrm_expireson", "dwcrm_usagelimit", "dwcrm_usagecount"),
+                TopCount = 1
+            };
+            query.Criteria.AddCondition("dwcrm_code", ConditionOperator.Equal, code);
+            query.Criteria.AddCondition("statecode", ConditionOperator.Equal, 0);
+            var result = service.RetrieveMultiple(query).Entities;
+            return result.Count == 0 ? null : result[0];
+        }
+
+        private static string Check(Entity promo)
+        {
+            if (promo == null) return "not_found";
+            var expiresOn = promo.GetAttributeValue<DateTime?>("dwcrm_expireson");
+            if (expiresOn.HasValue && expiresOn.Value.Date < DateTime.UtcNow.Date) return "expired";
+            var limit = promo.GetAttributeValue<int?>("dwcrm_usagelimit");
+            if (limit.HasValue && promo.GetAttributeValue<int>("dwcrm_usagecount") >= limit.Value) return "used_up";
+            return "ok";
+        }
+
+        private static int CountRecentFailures(IOrganizationService service, Guid contactId)
+        {
+            var query = new QueryExpression("dwcrm_promoattempt") { ColumnSet = new ColumnSet(false) };
+            query.Criteria.AddCondition("dwcrm_contactid", ConditionOperator.Equal, contactId);
+            query.Criteria.AddCondition("dwcrm_issuccess", ConditionOperator.Equal, false);
+            query.Criteria.AddCondition("dwcrm_attemptedon", ConditionOperator.GreaterThan, DateTime.UtcNow - AttemptWindow);
+            return service.RetrieveMultiple(query).Entities.Count;
+        }
+
+        private static void LogAttempt(IOrganizationService service, Guid contactId, string code, bool success)
+        {
+            service.Create(new Entity("dwcrm_promoattempt")
+            {
+                ["dwcrm_name"] = code.Length > 0 ? code : "(empty)",
+                ["dwcrm_contactid"] = new EntityReference("contact", contactId),
+                ["dwcrm_codeentered"] = code.Length > 50 ? code.Substring(0, 50) : code,
+                ["dwcrm_issuccess"] = success,
+                ["dwcrm_attemptedon"] = DateTime.UtcNow
+            });
+        }
+    }
+}
+```
+
+</details>
+
+<details>
+<summary>PortalCaller.cs (who is calling, from the platform)</summary>
+
+```csharp
+using Microsoft.Xrm.Sdk;
+using System;
+
+namespace DancingWithCrm.Checkout
+{
+    /// <summary>
+    /// Who is behind the call, as the platform sees it. When Power Pages server logic invokes a Custom API,
+    /// IPluginExecutionContext2 carries IsPortalsClientCall = true and the signed-in contact in PortalsContactId
+    /// Any other caller gets false and an empty GUID.
+    /// </summary>
+    internal static class PortalCaller
+    {
+        /// <summary>Refuses any call that doesn't come from the Power Pages site.</summary>
+        public static void Require(IPluginExecutionContext context, ITracingService trace)
+        {
+            var portal = context as IPluginExecutionContext2;
+            var fromPortal = portal != null && portal.IsPortalsClientCall;
+            trace.Trace("IsPortalsClientCall={0} PortalsContactId={1}",
+                fromPortal, portal != null ? portal.PortalsContactId : Guid.Empty);
+            if (!fromPortal)
+            {
+                throw new InvalidPluginExecutionException("This API can only be called from the Power Pages site.");
+            }
+        }
+
+        /// <summary>The signed-in contact behind a call from the Power Pages site; refuses every other caller.</summary>
+        public static Guid RequireContact(IPluginExecutionContext context, ITracingService trace)
+        {
+            Require(context, trace);
+            var contactId = ((IPluginExecutionContext2)context).PortalsContactId;
+            if (contactId == Guid.Empty)
+            {
+                throw new InvalidPluginExecutionException("This API needs a signed-in contact.");
+            }
+            return contactId;
+        }
+    }
+}
+```
+
+</details>
+
+<details>
+<summary>ServiceUser.cs (the dedicated user the plugin acts as)</summary>
+
+```csharp
+using Microsoft.Xrm.Sdk;
+using Microsoft.Xrm.Sdk.Query;
+using System;
+
+namespace DancingWithCrm.Checkout
+{
+    /// <summary>
+    /// The dedicated application user the checkout plugins act as, instead of SYSTEM.
+    /// Its security role allows only what the plugins do: read promo codes, read and create promo attempts.
+    /// </summary>
+    internal static class ServiceUser
+    {
+        // Entra app ID of the checkout service app. The app ID is the same in every environment of the tenant;
+        // the systemuserid isn't, so it's looked up once per sandbox worker and cached.
+        private static readonly Guid AppId = new Guid("<your app id>");
+        private static object cachedUserId; // boxed Guid: reference writes are atomic
+
+        public static IOrganizationService Create(IOrganizationServiceFactory factory, ITracingService trace)
+        {
+            var userId = cachedUserId as Guid?;
+            if (userId == null)
+            {
+                // A read-only lookup of one systemuser row, as SYSTEM, so it works whoever the caller is.
+                var lookup = factory.CreateOrganizationService(null);
+                var query = new QueryExpression("systemuser") { ColumnSet = new ColumnSet("isdisabled"), TopCount = 1 };
+                query.Criteria.AddCondition("applicationid", ConditionOperator.Equal, AppId);
+                var found = lookup.RetrieveMultiple(query).Entities;
+                if (found.Count == 0)
+                {
+                    throw new InvalidPluginExecutionException("Checkout service user not found for app " + AppId + ".");
+                }
+                userId = found[0].Id;
+                cachedUserId = userId.Value;
+            }
+            trace.Trace("acting as service user {0}", userId.Value);
+            return factory.CreateOrganizationService(userId.Value);
+        }
+    }
+}
+```
+
+</details>
+
+## Credits
+
+Cover image by [Igor Ovsyannykov](https://pixabay.com/users/igorovsyannykov-6222956/?utm_source=link-attribution&utm_medium=referral&utm_campaign=image&utm_content=2974645) from [Pixabay](https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=image&utm_content=2974645)
