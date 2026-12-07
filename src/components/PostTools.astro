@@ -4,6 +4,8 @@
 ---
 
 <script>
+  import { codeBlockWords } from '@/data/readingTime';
+
   const rail = document.querySelector<HTMLElement>('.post-meta');
   const article = document.querySelector<HTMLElement>('.page-content');
   const title = document.getElementById('post-title');
@@ -20,12 +22,23 @@
   const drawLine = !CSS.supports('animation-timeline', 'view()')
     && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Time left follows words, not pixels: a tall screenshot or code block isn't minutes of
-  // reading. Words per top-level block of the post, counted once.
+  // Time left follows words, not pixels: a tall screenshot isn't minutes of reading. Words per
+  // top-level block of the post, counted once, the way getReadingTime() in utils.ts counts them:
+  // code by lines (codeBlockWords()), and nothing in <details> (full code listings), which is
+  // optional reading. Code bar labels ("JavaScript") aren't read.
+  const countWords = (text: string | null): number => (text ?? '').split(/\s+/).filter(Boolean).length;
+  const within = (el: Element, selector: string): Element[] =>
+    el.matches(selector) ? [el] : [...el.querySelectorAll(selector)];
   const blocks = [...(article?.children ?? [])]
     // Rendered blocks of the post only: not scripts or hidden elements, nor the title, TOC or rail
     .filter((el) => el.getClientRects().length > 0 && !el.matches('.header-page, .post-toc, .post-meta'))
-    .map((el) => ({ el, words: (el.textContent ?? '').split(/\s+/).filter(Boolean).length }));
+    .map((el) => {
+      const unread = within(el, 'details:not(details details), pre:not(details pre), .code-bar:not(details .code-bar)');
+      const skipped = unread.reduce((sum, node) => sum + countWords(node.textContent), 0);
+      const code = within(el, 'pre:not(details pre)')
+        .reduce((sum, pre) => sum + codeBlockWords(pre.textContent ?? ''), 0);
+      return { el, words: countWords(el.textContent) - skipped + code };
+    });
   const totalWords = blocks.reduce((sum, block) => sum + block.words, 0);
 
   // Share of the words read: those above a reading line that slides from the top of the screen
