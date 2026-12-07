@@ -246,7 +246,7 @@ Running as the user is what makes Server Logic safe, and Custom APIs are how you
 * Need a Custom API that only your site can call? Check `IPluginExecutionContext2.IsPortalsClientCall`, and take the contact from `PortalsContactId`, not from a parameter. With classic authorization, `UserId` is the site's application user, not the customer.
 * After creating a Custom API, change some metadata before testing it, or the site won't see it.
 
-Next in **Server Logic in Practice**: cloud flows. Server Logic can't send an email on its own, so I'll call a flow from it with `TriggerAsync`, show how the browser can call the same flow with any payload, and fix it. Subscribe so you don't miss it.
+Next in **Server Logic in Practice**: cloud flows. Server Logic can't send an email on its own, so I'll call a flow from it with `TriggerAsync`, show why that flow shouldn't trust its payload even when only Server Logic calls it, and make it check instead. Subscribe so you don't miss it.
 
 ## Full listings
 
