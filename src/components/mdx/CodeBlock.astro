@@ -13,7 +13,5 @@ const { lang, code, codeTitle } = Astro.props;
     <div class="code-title">{codeTitle}</div>
   </div>
 )}
-{code && (
-  <pre><code class={lang ? `language-${lang}` : ''}>{code}</code></pre>
-)}
+{code && <pre><code class={lang ? `language-${lang}` : ''}>{code}</code></pre>}
 <slot />

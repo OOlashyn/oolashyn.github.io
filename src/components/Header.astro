@@ -7,7 +7,12 @@ import { Icon } from 'astro-icon/components';
   <div class="wrapper">
     <div class="header-flex">
       <div class="menu-icon-container">
-        <button class="menu-icon" aria-label="Open menu" aria-expanded="false" aria-controls="nav-drawer">
+        <button
+          class="menu-icon"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="nav-drawer"
+        >
           <Icon name="lucide:menu" aria-hidden="true" />
         </button>
       </div>
@@ -18,21 +23,44 @@ import { Icon } from 'astro-icon/components';
       </p>
       <nav class="main-nav" aria-label="Main">
         <ul>
-          <li><a href="/about/">About</a></li>
-          <li><a href="/projects/">Projects</a></li>
-          <li><a href="/tags/">Tags</a></li>
+          <li>
+            <a href="/about/">About</a>
+          </li>
+          <li>
+            <a href="/projects/">Projects</a>
+          </li>
+          <li>
+            <a href="/tags/">Tags</a>
+          </li>
           <li class="nav-subscribe-item">
-            <button class="nav-subscribe-btn" id="subscribe-trigger" aria-expanded="false" aria-controls="subscribe-modal">
+            <button
+              class="nav-subscribe-btn"
+              id="subscribe-trigger"
+              aria-expanded="false"
+              aria-controls="subscribe-modal"
+            >
               Subscribe
             </button>
           </li>
         </ul>
       </nav>
       <div class="search-icon-container">
-        <button class="search-icon" type="button" aria-label="Open search" aria-keyshortcuts="/ Control+K Meta+K" aria-expanded="false" aria-controls="search-dialog">
+        <button
+          class="search-icon"
+          type="button"
+          aria-label="Open search"
+          aria-keyshortcuts="/ Control+K Meta+K"
+          aria-expanded="false"
+          aria-controls="search-dialog"
+        >
           <Icon name="lucide:search" aria-hidden="true" />
         </button>
-        <button class="theme-toggle" type="button" aria-label="Toggle dark theme" aria-pressed="false">
+        <button
+          class="theme-toggle"
+          type="button"
+          aria-label="Toggle dark theme"
+          aria-pressed="false"
+        >
           <Icon name="lucide:sun" class="theme-toggle__sun" aria-hidden="true" />
           <Icon name="lucide:moon" class="theme-toggle__moon" aria-hidden="true" />
         </button>
@@ -51,7 +79,8 @@ import { Icon } from 'astro-icon/components';
 
   const systemQuery = window.matchMedia('(prefers-color-scheme: dark)');
   const systemTheme = (): Theme => (systemQuery.matches ? 'dark' : 'light');
-  const isTheme = (value: string | null | undefined): value is Theme => value === 'light' || value === 'dark';
+  const isTheme = (value: string | null | undefined): value is Theme =>
+    value === 'light' || value === 'dark';
 
   // The rendered theme: the reader's override if any, else the OS preference
   function currentTheme(): Theme {
@@ -60,7 +89,9 @@ import { Icon } from 'astro-icon/components';
   }
 
   function syncToggle(): void {
-    document.querySelector('.theme-toggle')?.setAttribute('aria-pressed', String(currentTheme() === 'dark'));
+    document
+      .querySelector('.theme-toggle')
+      ?.setAttribute('aria-pressed', String(currentTheme() === 'dark'));
   }
 
   function notifyThemeChange(): void {
@@ -73,7 +104,9 @@ import { Icon } from 'astro-icon/components';
     const root = document.documentElement;
     if (theme) root.dataset.theme = theme;
     else delete root.dataset.theme;
-    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme ?? 'light dark');
+    document
+      .querySelector('meta[name="color-scheme"]')
+      ?.setAttribute('content', theme ?? 'light dark');
     notifyThemeChange();
   }
 

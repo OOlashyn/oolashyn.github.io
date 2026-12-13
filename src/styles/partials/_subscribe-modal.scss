@@ -3,7 +3,7 @@
 // guide; [data-closing] drives the exit where display/overlay can't be transitioned (Firefox,
 // Safari), see closeSubscribeModal() in HeaderInteractions.astro.
 
-@use "breakpoints" as *;
+@use 'breakpoints' as *;
 
 .subscribe-modal {
   width: calc(100% - 2rem);

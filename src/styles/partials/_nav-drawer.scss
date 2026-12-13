@@ -63,7 +63,8 @@
   align-items: flex-start;
   // svh, not dvh: the height must not jump when the iOS address bar resizes mid-swipe
   height: 100svh;
-  padding: max(25px, env(safe-area-inset-top)) 30px max(25px, env(safe-area-inset-bottom)) max(30px, env(safe-area-inset-left));
+  padding: max(25px, env(safe-area-inset-top)) 30px max(25px, env(safe-area-inset-bottom))
+    max(30px, env(safe-area-inset-left));
   overflow-y: auto;
   scroll-snap-align: start;
   scrollbar-width: none;
@@ -161,7 +162,11 @@ html:has(.nav-drawer:popover-open) {
   }
 
   @keyframes nav-drawer-backdrop {
-    0% { --drawer-backdrop: 1; }
-    100% { --drawer-backdrop: 0; }
+    0% {
+      --drawer-backdrop: 1;
+    }
+    100% {
+      --drawer-backdrop: 0;
+    }
   }
 }

@@ -90,16 +90,10 @@ const rehypeAbsoluteUrls: Plugin<[UrlLike], HastRoot> = (baseUrl) => {
     const visit = (node: RootContent | HastRoot): void => {
       if (node.type === 'element') {
         if (node.tagName === 'a' && node.properties?.href) {
-          node.properties.href = toAbsoluteUrl(
-            node.properties.href as string,
-            baseUrl
-          );
+          node.properties.href = toAbsoluteUrl(node.properties.href as string, baseUrl);
         }
         if (node.tagName === 'img' && node.properties?.src) {
-          node.properties.src = toAbsoluteUrl(
-            node.properties.src as string,
-            baseUrl
-          );
+          node.properties.src = toAbsoluteUrl(node.properties.src as string, baseUrl);
         }
       }
       if ('children' in node) {
@@ -119,10 +113,7 @@ function toAbsoluteUrl(path: string, baseUrl: UrlLike): string {
   }
 }
 
-export async function mdxToHtml(
-  mdxContent: string,
-  site: UrlLike
-): Promise<string> {
+export async function mdxToHtml(mdxContent: string, site: UrlLike): Promise<string> {
   const result = await unified()
     .use(remarkParse)
     .use(remarkMdx)
@@ -133,9 +124,7 @@ export async function mdxToHtml(
     .use(rehypeStringify)
     .process(mdxContent);
 
-  return minifyHtml
-    .minify(Buffer.from(result.toString()), { keep_closing_tags: true })
-    .toString();
+  return minifyHtml.minify(Buffer.from(result.toString()), { keep_closing_tags: true }).toString();
 }
 
 export async function generateFeed(context: APIContext): Promise<Feed> {
@@ -194,20 +183,17 @@ export async function generateRssXml(context: APIContext): Promise<string> {
   // Switch to RSS 2.0 and add xmlns:media namespace for Mailchimp <media:content> support
   let xml = feed.rss2();
 
-  xml = xml.replace(
-    /(<rss\b)([^>]*>)/,
-    (_, tag, rest) =>
-      rest.includes('xmlns:media')
-        ? `${tag}${rest}`
-        : `${tag} xmlns:media="http://search.yahoo.com/mrss/"${rest}`
+  xml = xml.replace(/(<rss\b)([^>]*>)/, (_, tag, rest) =>
+    rest.includes('xmlns:media')
+      ? `${tag}${rest}`
+      : `${tag} xmlns:media="http://search.yahoo.com/mrss/"${rest}`,
   );
 
   // The feed package renders item images as <enclosure url="..." length="0" type="image/..."/>
   // Append <media:content> alongside each enclosure so Mailchimp picks it up via *|RSSITEM:IMAGE|*
   xml = xml.replace(
     /<enclosure url="([^"]+)" length="0" type="image\/[^"]+"\s*\/>/g,
-    (match, url) =>
-      `${match}\n        <media:content url="${url}" medium="image"/>`
+    (match, url) => `${match}\n        <media:content url="${url}" medium="image"/>`,
   );
 
   return xml;

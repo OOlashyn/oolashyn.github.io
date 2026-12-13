@@ -4,8 +4,8 @@
 // the current section, so the list is one tap away anywhere in a long post. Wider: a sticky
 // sidebar in the right gutter.
 
-@use "breakpoints" as *;
-@use "post-page";
+@use 'breakpoints' as *;
+@use 'post-page';
 
 $toc-sidebar-min: 80em; // 1280px at the default size; keep in sync with the matchMedia query in TableOfContents.astro
 // The side columns (this TOC and the rail in _post-meta.scss) grow with the screen: 11rem
@@ -23,7 +23,7 @@ $toc-sidebar-width: clamp(11rem, 50vw - 29rem, 13.75rem);
   // Fills the gap above the stuck bar with the page colour, so text scrolling under the bar
   // doesn't show as a sliced strip above it
   &::before {
-    content: "";
+    content: '';
     position: absolute;
     inset-inline: 0;
     bottom: 100%;
@@ -92,8 +92,8 @@ $toc-sidebar-width: clamp(11rem, 50vw - 29rem, 13.75rem);
   }
 
   &::before {
-    content: "·";
-    content: "·" / "";
+    content: '·';
+    content: '·' / '';
     margin-inline-end: var(--space-2);
     color: var(--meta-text-color);
   }

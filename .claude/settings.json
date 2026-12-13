@@ -1,8 +1,6 @@
 {
   "permissions": {
-    "allow": [
-      "Bash(npx -y modern-web-guidance@latest *)"
-    ]
+    "allow": ["Bash(npx -y modern-web-guidance@latest *)"]
   },
   "enabledPlugins": {
     "modern-web-guidance@anthropic-plugin-directory": true

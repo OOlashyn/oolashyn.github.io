@@ -26,7 +26,9 @@ const tags = post.data.tags ?? [];
         {formatPostDate(post.data.date)}
       </time>
       <h2 class="post-row__title">
-        <a class="post-card-title" href={getPostUrl(post.id)}>{post.data.title}</a>
+        <a class="post-card-title" href={getPostUrl(post.id)}>
+          {post.data.title}
+        </a>
       </h2>
     </header>
     <p class="post-row__description">{post.data.cardDescription || post.data.description}</p>
@@ -34,7 +36,11 @@ const tags = post.data.tags ?? [];
       <footer class="post-row__footer">
         <ul class="post-row__tags">
           {tags.map((tag) => (
-            <li><a href={getTagUrl(tag)} class="tag-link">#{tag}</a></li>
+            <li>
+              <a href={getTagUrl(tag)} class="tag-link">
+                #{tag}
+              </a>
+            </li>
           ))}
         </ul>
       </footer>

@@ -4,9 +4,7 @@ import { h } from 'hastscript';
 const headingTags = new Set(['h2', 'h3', 'h4']);
 
 const hasLink = (node) =>
-  node.children?.some(
-    (c) => c.type === 'element' && (c.tagName === 'a' || hasLink(c))
-  ) ?? false;
+  node.children?.some((c) => c.type === 'element' && (c.tagName === 'a' || hasLink(c))) ?? false;
 
 /**
  * Rehype plugin that makes each h2–h4 heading text a link to its own section, so readers can

@@ -1,52 +1,51 @@
-@use "breakpoints" as *;
+@use 'breakpoints' as *;
 
-.newsletter-box{
-    display: flex;
+.newsletter-box {
+  display: flex;
 
-    @media (max-width: $bp-phone){
-        flex-direction: column;
+  @media (max-width: $bp-phone) {
+    flex-direction: column;
 
-        &_submit{
-            width:100%;
-            margin-top: 10px;
-        }
+    &_submit {
+      width: 100%;
+      margin-top: 10px;
+    }
+  }
+
+  &_email {
+    width: 100%;
+    padding: 10px;
+    // Replace the browser's default inset border, which shows a light edge in dark mode
+    border: 1px solid var(--light-brd-color);
+    border-right: none;
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+
+    &:focus {
+      border-color: var(--accent);
     }
 
-    &_email{
-        width:100%;
-        padding: 10px;
-        // Replace the browser's default inset border, which shows a light edge in dark mode
-        border: 1px solid var(--light-brd-color);
-        border-right: none;
-        border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+    @media (max-width: $bp-phone) {
+      border-right: 1px solid var(--light-brd-color);
+      border-radius: var(--radius-sm);
+    }
+  }
 
-        &:focus {
-            border-color: var(--accent);
-        }
+  &_submit {
+    color: var(--white);
+    background-color: var(--accent-fill);
+    border: none;
+    padding: 15px 50px;
+    cursor: pointer;
+    font-weight: 700;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    transition: background-color 0.2s ease;
 
-        @media (max-width: $bp-phone) {
-            border-right: 1px solid var(--light-brd-color);
-            border-radius: var(--radius-sm);
-        }
+    @media (max-width: $bp-phone) {
+      border-radius: var(--radius-sm);
     }
 
-    &_submit{
-        color: var(--white);
-        background-color: var(--accent-fill);
-        border: none;
-        padding: 15px 50px;
-        cursor: pointer;
-        font-weight: 700;
-        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-        transition: background-color 0.2s ease;
-
-        @media (max-width: $bp-phone) {
-            border-radius: var(--radius-sm);
-        }
-
-        &:hover{
-            background-color: var(--accent-fill-hover);
-        }
+    &:hover {
+      background-color: var(--accent-fill-hover);
     }
+  }
 }
-

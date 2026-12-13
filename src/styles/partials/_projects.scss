@@ -1,4 +1,4 @@
-@use "card";
+@use 'card';
 
 // Projects page: intro, then one card grid per category
 
@@ -205,7 +205,9 @@
   }
 
   &[open] {
-    transition: opacity 0.25s ease-out, scale 0.25s ease-out;
+    transition:
+      opacity 0.25s ease-out,
+      scale 0.25s ease-out;
 
     @starting-style {
       opacity: 0;

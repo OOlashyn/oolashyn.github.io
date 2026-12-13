@@ -44,7 +44,6 @@ const stars = Array.from({ length: 80 }, () => {
       overflow: hidden;
     }
 
-
     .star {
       position: absolute;
       top: var(--top);
@@ -68,23 +67,50 @@ const stars = Array.from({ length: 80 }, () => {
     }
 
     @keyframes starFly {
-      from { translate: 0 0; }
-      to { translate: calc(-100vw - 4px) 0; }
+      from {
+        translate: 0 0;
+      }
+      to {
+        translate: calc(-100vw - 4px) 0;
+      }
     }
 
     @keyframes starTwinkle {
-      0%, 100% { opacity: 0.4; }
-      25%, 75% { opacity: 0.8; }
-      50% { opacity: 1; }
+      0%,
+      100% {
+        opacity: 0.4;
+      }
+      25%,
+      75% {
+        opacity: 0.8;
+      }
+      50% {
+        opacity: 1;
+      }
     }
 
     /* Drifts across the bottom of the sky, under the message, bobbing up and down a little */
     @keyframes astronautFly {
-      0% { translate: -100px 0; rotate: 0deg; }
-      25% { translate: 25vw -3.5vh; rotate: 30deg; }
-      50% { translate: 50vw 0; rotate: 45deg; }
-      75% { translate: 75vw 3.5vh; rotate: 30deg; }
-      100% { translate: 110vw 0; rotate: 45deg; }
+      0% {
+        translate: -100px 0;
+        rotate: 0deg;
+      }
+      25% {
+        translate: 25vw -3.5vh;
+        rotate: 30deg;
+      }
+      50% {
+        translate: 50vw 0;
+        rotate: 45deg;
+      }
+      75% {
+        translate: 75vw 3.5vh;
+        rotate: 30deg;
+      }
+      100% {
+        translate: 110vw 0;
+        rotate: 45deg;
+      }
     }
 
     /* Reduced motion: a still sky, stars spread out, astronaut parked in the bottom corner,
@@ -117,13 +143,7 @@ const stars = Array.from({ length: 80 }, () => {
       />
     ))}
     <div class="astronaut">
-      <img
-        src="/assets/img/astronaut.svg"
-        width="100"
-        height="100"
-        alt=""
-        class="src"
-      />
+      <img src="/assets/img/astronaut.svg" width="100" height="100" alt="" class="src" />
     </div>
     {/* Above the stars and the astronaut, which drift behind it */}
     <div class="not-found__message">
@@ -134,15 +154,23 @@ const stars = Array.from({ length: 80 }, () => {
         Did you mean <a href="/"></a>?
       </p>
       <div class="not-found__actions">
-        <a class="not-found__button not-found__button--primary" href="/">Go to the home page</a>
-        <button class="not-found__button" type="button" data-open-search>Search the blog</button>
-        <a class="not-found__button" href="/tags/">Browse by tag</a>
+        <a class="not-found__button not-found__button--primary" href="/">
+          Go to the home page
+        </a>
+        <button class="not-found__button" type="button" data-open-search>
+          Search the blog
+        </button>
+        <a class="not-found__button" href="/tags/">
+          Browse by tag
+        </a>
       </div>
     </div>
   </div>
 
   <section class="not-found wrapper" aria-labelledby="not-found-latest">
-    <h2 class="not-found__subtitle" id="not-found-latest">Latest posts</h2>
+    <h2 class="not-found__subtitle" id="not-found-latest">
+      Latest posts
+    </h2>
     <ul class="not-found__posts">
       {latestPosts.map((post) => (
         <li>
@@ -178,8 +206,12 @@ const stars = Array.from({ length: 80 }, () => {
     return row[b.length];
   };
 
-  const requested = decodeURIComponent(location.pathname).replace(/^\/|\/$/g, '').toLowerCase();
-  const entries = JSON.parse(document.getElementById('post-index')?.textContent ?? '[]') as PostEntry[];
+  const requested = decodeURIComponent(location.pathname)
+    .replace(/^\/|\/$/g, '')
+    .toLowerCase();
+  const entries = JSON.parse(
+    document.getElementById('post-index')?.textContent ?? '[]',
+  ) as PostEntry[];
   const best = entries
     .map((entry) => ({ entry, score: distance(requested, entry.slug) }))
     .sort((a, b) => a.score - b.score)[0];

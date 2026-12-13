@@ -21,8 +21,16 @@ const pages = [
 ];
 const profiles = [
   { href: `https://github.com/${siteConfig.github}`, label: 'GitHub', icon: 'simple-icons:github' },
-  { href: `https://www.linkedin.com/in/${siteConfig.linkedin}`, label: 'LinkedIn', icon: 'simple-icons:linkedin' },
-  { href: `https://x.com/${siteConfig.twitter.replace('@', '')}`, label: 'X', icon: 'simple-icons:x' },
+  {
+    href: `https://www.linkedin.com/in/${siteConfig.linkedin}`,
+    label: 'LinkedIn',
+    icon: 'simple-icons:linkedin',
+  },
+  {
+    href: `https://x.com/${siteConfig.twitter.replace('@', '')}`,
+    label: 'X',
+    icon: 'simple-icons:x',
+  },
 ];
 ---
 
@@ -36,7 +44,9 @@ const profiles = [
     <nav class="main-footer__nav" aria-label="Footer">
       <ul class="main-footer__pages">
         {pages.map((page) => (
-          <li><a href={page.href}>{page.label}</a></li>
+          <li>
+            <a href={page.href}>{page.label}</a>
+          </li>
         ))}
       </ul>
       <ul class="main-footer__profiles">
@@ -49,6 +59,8 @@ const profiles = [
         ))}
       </ul>
     </nav>
-    <p class="copyright">&copy; {year} {siteConfig.author}</p>
+    <p class="copyright">
+      &copy; {year} {siteConfig.author}
+    </p>
   </div>
 </footer>

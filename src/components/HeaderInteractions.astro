@@ -59,13 +59,16 @@
       // is Infinity while the viewport has no width (e.g. in a hidden pane), and
       // IntersectionObserver throws on a non-finite threshold.
       const visibleThreshold = 1 / 300;
-      const observer = new IntersectionObserver((entries) => {
-        // Only the latest entry describes the current position
-        const entry = entries.at(-1);
-        if (!entry) return;
-        if (entry.intersectionRatio < visibleThreshold) onDrawerClosed();
-        if (entry.intersectionRatio === 1) onDrawerOpened();
-      }, { root: drawer, threshold: [visibleThreshold, 1] });
+      const observer = new IntersectionObserver(
+        (entries) => {
+          // Only the latest entry describes the current position
+          const entry = entries.at(-1);
+          if (!entry) return;
+          if (entry.intersectionRatio < visibleThreshold) onDrawerClosed();
+          if (entry.intersectionRatio === 1) onDrawerOpened();
+        },
+        { root: drawer, threshold: [visibleThreshold, 1] },
+      );
       observer.observe(sheet);
 
       // Safety net for when a scroll settles somewhere unexpected while the drawer is open (e.g. a
@@ -76,15 +79,23 @@
         if (!isDrawerOpen()) return;
         const closedAt = scroller.scrollWidth - scroller.clientWidth;
         if (scroller.scrollLeft >= closedAt - 1) onDrawerClosed();
-        else if (scroller.scrollLeft > 1) scroller.scrollTo({ left: scroller.scrollLeft < closedAt / 2 ? 0 : closedAt, behavior: 'auto' });
+        else if (scroller.scrollLeft > 1)
+          scroller.scrollTo({
+            left: scroller.scrollLeft < closedAt / 2 ? 0 : closedAt,
+            behavior: 'auto',
+          });
       });
 
       // Without scroll-driven animations, fade the backdrop from a scroll listener instead
       if (!CSS.supports('animation-timeline: scroll()')) {
-        scroller.addEventListener('scroll', () => {
-          const ratio = 1 - scroller.scrollLeft / sheet.offsetWidth;
-          drawer.style.setProperty('--drawer-backdrop', String(Math.min(Math.max(ratio, 0), 1)));
-        }, { passive: true });
+        scroller.addEventListener(
+          'scroll',
+          () => {
+            const ratio = 1 - scroller.scrollLeft / sheet.offsetWidth;
+            drawer.style.setProperty('--drawer-backdrop', String(Math.min(Math.max(ratio, 0), 1)));
+          },
+          { passive: true },
+        );
       }
 
       menuButton?.addEventListener('click', (e) => {
@@ -92,7 +103,9 @@
         void openDrawer();
       });
 
-      drawer.querySelector<HTMLElement>('.nav-drawer__close')?.addEventListener('click', closeDrawer);
+      drawer
+        .querySelector<HTMLElement>('.nav-drawer__close')
+        ?.addEventListener('click', closeDrawer);
 
       // Light dismiss: a tap on the dimmed area, outside the sheet
       drawer.addEventListener('click', (e) => {
@@ -117,7 +130,11 @@
     // Exit animations need transitionable display + overlay (not in Firefox/Safari yet). Firefox
     // parses allow-discrete without honouring it for display, so probe the real behaviour.
     const supportsTopLayerExit = (): boolean => {
-      if (!CSS.supports('overlay', 'auto') || !CSS.supports('transition-behavior', 'allow-discrete')) return false;
+      if (
+        !CSS.supports('overlay', 'auto') ||
+        !CSS.supports('transition-behavior', 'allow-discrete')
+      )
+        return false;
       const probe = document.createElement('div');
       probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
       document.body.appendChild(probe);
@@ -151,7 +168,12 @@
     // Shared wiring: open from the trigger, animated close from the × button and from close
     // requests (Escape, Android back, light dismiss), aria-expanded kept in sync. Returns the
     // open function, for keyboard shortcuts.
-    function setUpDialog(dialog: HTMLDialogElement, trigger: HTMLElement | null, closeSelector: string, onOpen?: () => void): () => void {
+    function setUpDialog(
+      dialog: HTMLDialogElement,
+      trigger: HTMLElement | null,
+      closeSelector: string,
+      onOpen?: () => void,
+    ): () => void {
       const open = (): void => {
         if (dialog.open) return;
         dialog.removeAttribute('data-closing');
@@ -165,7 +187,8 @@
         open();
       });
 
-      dialog.querySelector<HTMLElement>(closeSelector)
+      dialog
+        .querySelector<HTMLElement>(closeSelector)
         ?.addEventListener('click', () => void closeDialog(dialog));
 
       dialog.addEventListener('cancel', (e) => {
@@ -189,12 +212,16 @@
 
       // The dialog owns Escape: one press closes search (which resets it). Without this the search
       // input's own Escape would only clear the field and need a second press.
-      searchDialog.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape') return;
-        e.preventDefault();
-        e.stopPropagation();
-        void closeDialog(searchDialog);
-      }, { capture: true });
+      searchDialog.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.key !== 'Escape') return;
+          e.preventDefault();
+          e.stopPropagation();
+          void closeDialog(searchDialog);
+        },
+        { capture: true },
+      );
     }
 
     if (subscribeModal) {
@@ -206,8 +233,11 @@
         subscribeModal.addEventListener('click', (e) => {
           if (e.target !== subscribeModal) return;
           const rect = subscribeModal.getBoundingClientRect();
-          const inside = rect.top <= e.clientY && e.clientY <= rect.bottom
-            && rect.left <= e.clientX && e.clientX <= rect.right;
+          const inside =
+            rect.top <= e.clientY &&
+            e.clientY <= rect.bottom &&
+            rect.left <= e.clientX &&
+            e.clientX <= rect.right;
           if (!inside) void closeDialog(subscribeModal);
         });
       }
@@ -230,8 +260,8 @@
     });
 
     const isTyping = (target: EventTarget | null): boolean =>
-      target instanceof HTMLElement
-      && (target.isContentEditable || target.matches('input, textarea, select'));
+      target instanceof HTMLElement &&
+      (target.isContentEditable || target.matches('input, textarea, select'));
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -243,7 +273,8 @@
 
       // Search shortcuts: "/" outside text fields, Ctrl+K or Cmd+K anywhere
       const isSlash = e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !isTyping(e.target);
-      const isCommandK = e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey;
+      const isCommandK =
+        e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey;
       if (!isSlash && !isCommandK) return;
       if (subscribeModal?.open || isDrawerOpen() || !openSearch) return;
       e.preventDefault();

@@ -8,7 +8,12 @@ import { Icon } from 'astro-icon/components';
   page inert, traps focus, closes on Escape and restores focus to the trigger. closedby="any" adds
   light dismiss (backdrop click, Android back), with a script fallback where unsupported.
 -->
-<dialog class="subscribe-modal" id="subscribe-modal" closedby="any" aria-labelledby="subscribe-modal-form-title">
+<dialog
+  class="subscribe-modal"
+  id="subscribe-modal"
+  closedby="any"
+  aria-labelledby="subscribe-modal-form-title"
+>
   <div class="subscribe-modal__card">
     <button class="subscribe-modal__close" type="button" aria-label="Close subscribe dialog">
       <Icon name="lucide:x" aria-hidden="true" />

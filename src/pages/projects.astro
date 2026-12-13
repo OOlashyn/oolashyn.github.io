@@ -23,11 +23,13 @@ const sections = await Promise.all(
           viewerSrc:
             project.media.kind === 'video'
               ? `/assets/videos/${project.media.src}`
-              : (await getImage({
-                  src: project.media.src,
-                  width: Math.min(1920, project.media.src.width),
-                  format: 'webp',
-                })).src,
+              : (
+                  await getImage({
+                    src: project.media.src,
+                    width: Math.min(1920, project.media.src.width),
+                    format: 'webp',
+                  })
+                ).src,
         })),
     ),
   })),
@@ -70,7 +72,8 @@ const pictureWidths = (width: number): number[] => [400, 800, 1280].filter((w) =
                     alt={project.media.alt}
                     formats={['avif', 'webp']}
                     widths={pictureWidths(
-                      (project.media.kind === 'video' ? project.media.poster : project.media.src).width,
+                      (project.media.kind === 'video' ? project.media.poster : project.media.src)
+                        .width,
                     )}
                     sizes={mediaSizes}
                     loading={isFirst ? 'eager' : 'lazy'}
@@ -79,30 +82,46 @@ const pictureWidths = (width: number): number[] => [400, 800, 1280].filter((w) =
                   <button
                     type="button"
                     class="project-card__open"
-                    aria-label={project.media.kind === 'video'
-                      ? `Play the ${project.title} demo`
-                      : `Enlarge the ${project.title} screenshot`}
+                    aria-label={
+                      project.media.kind === 'video'
+                        ? `Play the ${project.title} demo`
+                        : `Enlarge the ${project.title} screenshot`
+                    }
                     data-kind={project.media.kind}
                     data-src={project.viewerSrc}
-                    data-width={(project.media.kind === 'video' ? project.media.poster : project.media.src).width}
-                    data-height={(project.media.kind === 'video' ? project.media.poster : project.media.src).height}
+                    data-width={
+                      (project.media.kind === 'video' ? project.media.poster : project.media.src)
+                        .width
+                    }
+                    data-height={
+                      (project.media.kind === 'video' ? project.media.poster : project.media.src)
+                        .height
+                    }
                     data-alt={project.media.alt}
                     data-title={project.title}
                     hidden
                   >
-                    <Icon name={project.media.kind === 'video' ? 'lucide:play' : 'lucide:maximize-2'} aria-hidden="true" />
+                    <Icon
+                      name={project.media.kind === 'video' ? 'lucide:play' : 'lucide:maximize-2'}
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
                 <div class="project-card__body">
                   <h3>
                     <a href={project.url}>
                       {project.title}
-                      <Icon name={project.isExternal ? 'lucide:arrow-up-right' : 'lucide:arrow-right'} aria-hidden="true" />
+                      <Icon
+                        name={project.isExternal ? 'lucide:arrow-up-right' : 'lucide:arrow-right'}
+                        aria-hidden="true"
+                      />
                     </a>
                   </h3>
                   <p>{project.description}</p>
                   <ul class="project-card__tags" aria-label="Built with">
-                    {project.tags.map((tag) => <li>{tag}</li>)}
+                    {project.tags.map((tag) => (
+                      <li>{tag}</li>
+                    ))}
                   </ul>
                 </div>
               </li>
@@ -115,7 +134,12 @@ const pictureWidths = (width: number): number[] => [400, 800, 1280].filter((w) =
 
   <!-- One viewer for every card: a native modal dialog, so it traps focus, closes on Escape and
        light dismiss (closedby, with a fallback in the script) and returns focus to the button -->
-  <dialog class="project-viewer" id="project-viewer" closedby="any" aria-labelledby="project-viewer-title">
+  <dialog
+    class="project-viewer"
+    id="project-viewer"
+    closedby="any"
+    aria-labelledby="project-viewer-title"
+  >
     <figure class="project-viewer__figure">
       <figcaption class="project-viewer__header">
         <h2 id="project-viewer-title" class="project-viewer__title"></h2>
@@ -149,7 +173,15 @@ const pictureWidths = (width: number): number[] => [400, 800, 1280].filter((w) =
     if (kind === 'video') {
       const video = document.createElement('video');
       // The reader asked for this clip, so it plays straight away (reduced motion included)
-      Object.assign(video, { src, poster: still, muted: true, loop: true, playsInline: true, controls: true, autoplay: true });
+      Object.assign(video, {
+        src,
+        poster: still,
+        muted: true,
+        loop: true,
+        playsInline: true,
+        controls: true,
+        autoplay: true,
+      });
       video.setAttribute('aria-label', alt ?? '');
       viewerMedia.replaceChildren(video);
     } else {
@@ -181,8 +213,11 @@ const pictureWidths = (width: number): number[] => [400, 800, 1280].filter((w) =
     viewer.addEventListener('click', (e) => {
       if (e.target !== viewer) return;
       const rect = viewer.getBoundingClientRect();
-      const inside = rect.top <= e.clientY && e.clientY <= rect.bottom
-        && rect.left <= e.clientX && e.clientX <= rect.right;
+      const inside =
+        rect.top <= e.clientY &&
+        e.clientY <= rect.bottom &&
+        rect.left <= e.clientX &&
+        e.clientX <= rect.right;
       if (!inside) viewer.close();
     });
   }

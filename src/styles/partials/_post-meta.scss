@@ -4,9 +4,9 @@
 // with tags, share (plus the system share sheet) and copy link; the sticky TOC bar already says
 // where the reader is, so the progress and back to top are wide-screen only.
 
-@use "post-page";
-@use "toc";
-@use "code";
+@use 'post-page';
+@use 'toc';
+@use 'code';
 
 .post-meta {
   margin-top: var(--space-6);
@@ -114,7 +114,7 @@
   transition: color 0.2s ease;
 
   &::before {
-    content: "";
+    content: '';
     inline-size: 1em;
     block-size: 1em;
     background-color: currentColor;
@@ -122,7 +122,7 @@
   }
 
   &::after {
-    content: "Copy link";
+    content: 'Copy link';
   }
 
   // As tall as the share icons beside it on touch screens
@@ -140,7 +140,7 @@
     }
 
     &::after {
-      content: "Copied";
+      content: 'Copied';
     }
   }
 
@@ -150,7 +150,7 @@
     }
 
     &::after {
-      content: "Copy failed";
+      content: 'Copy failed';
     }
   }
 }
@@ -178,7 +178,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .post-meta__progress,
   .post-meta__top {
-    transition: opacity 0.2s ease, visibility 0.2s;
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s;
   }
 }
 
@@ -225,7 +227,9 @@
     line-height: 1.6;
     color: var(--main-h-color);
     text-decoration: none;
-    transition: border-color 0.2s ease, color 0.2s ease;
+    transition:
+      border-color 0.2s ease,
+      color 0.2s ease;
 
     &:hover {
       border-color: var(--accent);
@@ -233,7 +237,7 @@
     }
 
     &::after {
-      content: "";
+      content: '';
       position: absolute;
       inset-inline: -2px;
       inset-block-start: 50%;
@@ -272,7 +276,9 @@
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      transition: color 0.2s ease, scale 0.2s ease;
+      transition:
+        color 0.2s ease,
+        scale 0.2s ease;
 
       &:hover {
         scale: 1.15;

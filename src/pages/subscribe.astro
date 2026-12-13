@@ -5,7 +5,10 @@ import SubscribeForm from '@/components/SubscribeForm.astro';
 import { siteConfig } from '@/config';
 ---
 
-<BaseLayout title="Subscribe" description={`Subscribe to ${siteConfig.title} to receive updates on future posts about Power Pages, Power Platform, and more.`}>
+<BaseLayout
+  title="Subscribe"
+  description={`Subscribe to ${siteConfig.title} to receive updates on future posts about Power Pages, Power Platform, and more.`}
+>
   <div class="flex-container">
     <main id="content" tabindex="-1" class="subscribe-page">
       <div class="subscribe-modal__card">

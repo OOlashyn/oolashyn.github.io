@@ -40,12 +40,18 @@ const socialLinks = [
         />
       </div>
       <div class="about-intro">
-        <h1 id="about-name" class="about-name">{siteConfig.author}</h1>
+        <h1 id="about-name" class="about-name">
+          {siteConfig.author}
+        </h1>
         <p class="about-role">{siteConfig.authorJobTitle}</p>
         <ul class="about-highlights" aria-label="Highlights">
-          {siteConfig.aboutHighlights.map((highlight) => <li>{highlight}</li>)}
+          {siteConfig.aboutHighlights.map((highlight) => (
+            <li>{highlight}</li>
+          ))}
         </ul>
-        {siteConfig.aboutIntro.map((paragraph) => <p class="about-bio">{paragraph}</p>)}
+        {siteConfig.aboutIntro.map((paragraph) => (
+          <p class="about-bio">{paragraph}</p>
+        ))}
         <div class="about-actions">
           {siteConfig.email && (
             <a class="about-cta" href={`mailto:${siteConfig.email}`}>
@@ -56,7 +62,12 @@ const socialLinks = [
           <ul class="contact-list">
             {socialLinks.map((link) => (
               <li>
-                <a href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label}>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={link.label}
+                >
                   <Icon name={link.icon} aria-hidden="true" />
                 </a>
               </li>
@@ -69,12 +80,16 @@ const socialLinks = [
     <section class="about-section" aria-labelledby="about-projects">
       <div class="about-section-header">
         <h2 id="about-projects">Things I've built</h2>
-        <a href="/projects/">All projects <Icon name="lucide:arrow-right" aria-hidden="true" /></a>
+        <a href="/projects/">
+          All projects <Icon name="lucide:arrow-right" aria-hidden="true" />
+        </a>
       </div>
       <ul class="about-projects">
         {featuredProjects.map((project) => (
           <li class="about-project">
-            <h3><a href={project.url}>{project.title}</a></h3>
+            <h3>
+              <a href={project.url}>{project.title}</a>
+            </h3>
             <p>{project.description}</p>
           </li>
         ))}
@@ -84,7 +99,9 @@ const socialLinks = [
     <section class="about-section" aria-labelledby="about-posts">
       <div class="about-section-header">
         <h2 id="about-posts">Recently written</h2>
-        <a href="/">All posts <Icon name="lucide:arrow-right" aria-hidden="true" /></a>
+        <a href="/">
+          All posts <Icon name="lucide:arrow-right" aria-hidden="true" />
+        </a>
       </div>
       <ul class="about-posts">
         {recentPosts.map((post) => (
@@ -101,10 +118,17 @@ const socialLinks = [
         <h2 id="about-subscribe">Never miss a post</h2>
         <p>New posts by email. Zero spam, unsubscribe any time.</p>
       </div>
-      <form action={siteConfig.mailchimp} method="post" class="about-subscribe-form" target="_blank">
+      <form
+        action={siteConfig.mailchimp}
+        method="post"
+        class="about-subscribe-form"
+        target="_blank"
+      >
         <input type="hidden" name="u" value={siteConfig.mailchimpU} />
         <input type="hidden" name="id" value={siteConfig.mailchimpId} />
-        <label class="about-subscribe__label" for="about-email">Email address</label>
+        <label class="about-subscribe__label" for="about-email">
+          Email address
+        </label>
         <div class="subscribe-modal__form-row">
           <input
             type="email"

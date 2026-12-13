@@ -13,7 +13,9 @@ if (!enabled && import.meta.env.DEV) {
 
 {enabled && (
   <section class="comments" aria-labelledby="comments-title" data-pagefind-ignore>
-    <h2 class="comments__heading" id="comments-title">Comments</h2>
+    <h2 class="comments__heading" id="comments-title">
+      Comments
+    </h2>
     {/* Quiet by default, so the newsletter ends the page: the embed loads only when asked for,
         and the same button hides it again. The link works without JavaScript; the button is
         shown by the script. */}
@@ -29,7 +31,9 @@ if (!enabled && import.meta.env.DEV) {
         >
           Show comments
         </button>
-        <a href={`https://github.com/${repo}/discussions?discussions_q=${encodeURIComponent(`in:title ${term}`)}`}>
+        <a
+          href={`https://github.com/${repo}/discussions?discussions_q=${encodeURIComponent(`in:title ${term}`)}`}
+        >
           Open on GitHub
         </a>
       </span>
@@ -54,7 +58,9 @@ if (!enabled && import.meta.env.DEV) {
   // without one the site follows the OS preference
   function getGiscusTheme(): string {
     const override = document.documentElement.dataset.theme;
-    const dark = override ? override === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const dark = override
+      ? override === 'dark'
+      : window.matchMedia('(prefers-color-scheme: dark)').matches;
     return dark ? 'dark' : 'light';
   }
 
@@ -130,7 +136,9 @@ if (!enabled && import.meta.env.DEV) {
 
   if (toggle) {
     toggle.hidden = false;
-    toggle.addEventListener('click', () => setExpanded(toggle.getAttribute('aria-expanded') !== 'true'));
+    toggle.addEventListener('click', () =>
+      setExpanded(toggle.getAttribute('aria-expanded') !== 'true'),
+    );
   }
 
   document.addEventListener('themechange', sendThemeToIframe);

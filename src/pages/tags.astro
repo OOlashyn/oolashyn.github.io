@@ -41,9 +41,7 @@ const sortedTags = [...tagMap.keys()].sort();
               <a href={getPostUrl(post.id)}>{post.data.title}</a>
             </span>
             <small>
-              <span>
-                | {formatPostDate(post.data.date)}
-              </span>
+              <span>| {formatPostDate(post.data.date)}</span>
             </small>
           </div>
         ))}

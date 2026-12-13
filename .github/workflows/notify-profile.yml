@@ -9,7 +9,7 @@ name: Notify GitHub profile
 #   secrets.PROFILE_APP_KEY - the App's private key (.pem contents)
 on:
   workflow_run:
-    workflows: ["Deploy Astro to GitHub Pages"]
+    workflows: ['Deploy Astro to GitHub Pages']
     types: [completed]
     branches: [master]
 

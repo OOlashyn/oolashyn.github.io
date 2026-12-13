@@ -122,8 +122,7 @@ export const projects: Project[] = [
   {
     title: 'Range Slider',
     url: 'https://github.com/OOlashyn/PCF-RangeSliderControl',
-    description:
-      'A slider for picking a range between two numeric fields.',
+    description: 'A slider for picking a range between two numeric fields.',
     category: 'PCF components',
     tags: ['PCF'],
     media: {
@@ -136,8 +135,7 @@ export const projects: Project[] = [
   {
     title: 'Stock Market Card',
     url: 'https://github.com/OOlashyn/PCF-StockMarketCard',
-    description:
-      'A stock price card rendered with Adaptive Cards.',
+    description: 'A stock price card rendered with Adaptive Cards.',
     category: 'PCF components',
     tags: ['PCF', 'Adaptive Cards'],
     media: {

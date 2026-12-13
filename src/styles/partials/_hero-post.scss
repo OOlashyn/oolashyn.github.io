@@ -1,4 +1,4 @@
-@use "breakpoints" as *;
+@use 'breakpoints' as *;
 
 // The home page's headline (its h1) and the line under it, above the hero. Same face and weight
 // as post titles, a step smaller.
@@ -111,7 +111,7 @@
     color: var(--main-h-color);
 
     &::after {
-      content: "";
+      content: '';
       position: absolute;
       inset: 0;
     }

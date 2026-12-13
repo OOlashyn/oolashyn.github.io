@@ -55,11 +55,7 @@ export default defineConfig({
       fallbacks: ['ui-monospace', 'Menlo', 'Consolas', 'monospace'],
     },
   ],
-  integrations: [
-    mdx(),
-    sitemap(),
-    icon(),
-  ],
+  integrations: [mdx(), sitemap(), icon()],
   markdown: {
     // Keep the unified (remark/rehype) pipeline instead of Astro 7's default Sätteri
     // processor, so the rehype plugins below keep working unchanged.
