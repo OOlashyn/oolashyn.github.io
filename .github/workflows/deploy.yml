@@ -41,8 +41,15 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Check formatting
+        run: bun run format:check
+
       - name: Type check
         run: bun run check
+
+      # After the type check, which generates Astro's types that typed lint rules read
+      - name: Lint
+        run: bun run lint
 
       # Reuse optimized cover images between runs (cold build ~70s, cached ~20s)
       - name: Cache optimized images

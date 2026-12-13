@@ -8,7 +8,7 @@ const allPosts = await getSortedPosts();
 // Build tag map: tag -> posts
 const tagMap = new Map<string, typeof allPosts>();
 for (const post of allPosts) {
-  for (const tag of post.data.tags || []) {
+  for (const tag of post.data.tags) {
     if (!tagMap.has(tag)) {
       tagMap.set(tag, []);
     }

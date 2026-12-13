@@ -12,7 +12,7 @@ const beacon = cloudflareToken && JSON.stringify({ token: cloudflareToken });
   <script is:inline define:vars={{ beacon }}>
     (function () {
       function load() {
-        var script = document.createElement('script');
+        const script = document.createElement('script');
         script.defer = true;
         script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
         script.setAttribute('data-cf-beacon', beacon);

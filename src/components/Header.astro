@@ -107,7 +107,7 @@ import { Icon } from 'astro-icon/components';
   // A page restored from the back/forward cache missed storage events while it was hidden
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
-    let stored: string | null = null;
+    let stored: string | null;
     try {
       stored = localStorage.getItem(STORAGE_KEY);
     } catch {

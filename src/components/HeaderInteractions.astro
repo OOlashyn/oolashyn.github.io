@@ -121,6 +121,8 @@
       const probe = document.createElement('div');
       probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
       document.body.appendChild(probe);
+      // Read a style to commit display: block before switching to none
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       getComputedStyle(probe).display;
       probe.style.display = 'none';
       const supported = getComputedStyle(probe).display === 'block';
