@@ -9,8 +9,11 @@ live here; for how a feature behaves, read its component.
 
 A personal blog built with **Astro 7** (static output), **TypeScript** (strict), **SCSS** and
 **MDX**. No React/Vue/Svelte: all UI is `.astro` files. Deployed to GitHub Pages by GitHub
-Actions. Package manager: **Bun**. Default branch: `master` (not `main`). `PRODUCT.md` describes
-the readers and the site's purpose.
+Actions. Package manager: **Bun**. Default branch: `master` (not `main`).
+
+Read `PRODUCT.md` (readers, purpose, brand commitments) before changing UI or copy. Its
+commitments are rules: one violet accent, the Ukraine appeal on every page, no Microsoft product
+logos as decoration, and share/feed URLs that never change.
 
 ---
 
@@ -19,7 +22,7 @@ the readers and the site's purpose.
 ```bash
 bun install          # install dependencies
 bun run dev          # local dev server
-bun run check        # type-check (astro check) — run after any TypeScript change
+bun run check        # type-check (astro check)
 bun run lint         # ESLint (eslint.config.mjs)
 bun run format       # Oxfmt, writes files (.oxfmtrc.json); format:check only reports
 bun run build        # production build + Pagefind search index
@@ -59,8 +62,9 @@ public/               # Static assets served as-is (stable URLs)
 
 ### Code style
 
-Oxfmt owns formatting (`.ts`, `.mjs`, `.astro`, `.scss`, JSON, YAML; not Markdown). ESLint enforces, in `.ts` files,
-`.astro` frontmatter and `<script>` blocks: the `@/` alias instead of `../` imports,
+Oxfmt owns formatting (`.ts`, `.mjs`, `.astro`, `.scss`, JSON, YAML; not Markdown). ESLint
+enforces, in `.ts` files, `.astro` frontmatter and `<script>` blocks: the `@/` alias instead of
+`../` imports,
 `import type`, no `any`, explicit return types (not in `<script>` blocks), `?.` and `??`
 (`||` stays allowed for strings, where an empty string falls back on purpose), and
 `console.warn` as the only console call. Don't disable a rule without a comment saying why.
@@ -106,22 +110,17 @@ prescribes. Test gestures with real touch input (Playwright CDP `Input.dispatchT
 
 ### Styles
 
+Read `DESIGN.md` before any visual change: it is the design system (palette, type ramp, layout,
+depth, components, do's and don'ts). The SCSS is the source of truth for values; when you
+change a token, update `DESIGN.md` in the same change.
+
 - Everything lives in `src/styles/`: `main.scss` `@use`s one partial per component
   (`partials/_component-name.scss`). Use `@use`, never `@import`.
-- **Colors:** every themed color is one `light-dark()` custom property on `:root` in
-  `partials/_theme.scss` (raw colors like `--violet-600`, then semantic tokens like `--accent`,
-  `--accent-fill`, `--main-text-color`). Add or change colors there, never with a media query.
-  `--accent`/`--accent-hover` are for links, focus rings and active states;
-  `--accent-fill`/`--accent-fill-hover` for button backgrounds under white text. Use
-  `@include when-light`/`when-dark` only for non-color rules.
-- **Tokens:** use `--radius-*`, `--shadow-*` and `--space-1`…`--space-8` from
-  `partials/_tokens.scss` instead of literal values. Shadows are transparent in dark mode, where
-  surfaces get a border instead; a surface never has both.
-- **Sizes:** font sizes in `rem`, media queries with the `em` breakpoints from
-  `partials/_breakpoints.scss` (`@use "breakpoints" as *;`). Never set a font size on `html` or
-  `:root`.
-- **Fonts** are self-hosted through Astro's font API: `--font-body` (Inter), `--font-heading`
-  (Geist), `--font-mono` (Geist Mono).
+- Colours: `partials/_theme.scss`, one `light-dark()` token each, never a media query. Use
+  `@include when-light`/`when-dark` only for non-colour rules.
+- Radii, shadows and spacing: `partials/_tokens.scss`. Breakpoints:
+  `partials/_breakpoints.scss` (`@use "breakpoints" as *;`). Fonts: `fonts` in
+  `astro.config.mjs` (`--font-body`, `--font-heading`, `--font-mono`).
 
 ### Theme
 
@@ -133,8 +132,9 @@ back to the OS theme clears it). Read the current theme as `data-theme` falling 
 
 ### Content
 
-- Posts are `.md`/`.mdx` in `src/content/posts/`. The Zod schema in `src/content.config.ts`
-  validates and documents the frontmatter.
+- Posts are `src/content/posts/YYYY-MM-DD-slug.mdx`; the URL is `/slug/`, without the date.
+  The Zod schema in `src/content.config.ts` validates and documents the frontmatter; README's
+  "Writing a post" has a template.
 - Use the helpers in `src/utils.ts`: `getSortedPosts()`, `formatPostDate()`,
   `getPostSlug()`/`getPostUrl()`, `getTagUrl()`/`getTagAnchor()`.
 - Custom MDX components live in `src/components/mdx/`.
@@ -157,10 +157,21 @@ back to the OS theme clears it). Read the current theme as `data-theme` falling 
   works after `bun run build`, not in `astro dev`.
 - **Post page** (`PostLayout.astro`): blocks after the article (appeal, read next, newsletter,
   comments) go in `.post-end`, outside `.page-content`, so the sticky TOC and the reading-tools
-  rail stop at the end of the post. The three-column breakpoint `$toc-sidebar-min` is defined in
-  `_toc.scss` *and* in the `matchMedia` call in `TableOfContents.astro`; change both.
+  rail stop at the end of the post. From `$toc-sidebar-min` (80em) the page has three columns.
 - **Comments** (Giscus): keep the embed. Its category is Announcements, where readers can't start
   discussions, so giscus creates one on the first comment.
+
+---
+
+## Verifying UI changes
+
+Check every visual or interaction change in a browser, not just with `check` and `lint`:
+
+- Both themes, each from the OS setting and from the toggle.
+- A phone width (below `$bp-tablet`, 48em) and, for post pages, 80em and wider (three columns).
+- Keyboard only: focus is visible and Escape closes overlays.
+- `prefers-reduced-motion: reduce`: motion and view transitions stop.
+- Search needs `bun run preview`: `astro dev` has no Pagefind index.
 
 ---
 
@@ -175,11 +186,20 @@ back to the OS theme clears it). Read the current theme as `data-theme` falling 
   in `feedCallouts` become labelled blockquotes, anything else is dropped. Add every new callout
   component to `feedCallouts`.
 - **Raw `<img>` in MDX** isn't processed by `rehypeImageSize`: set `width`/`height` by hand.
+- **Never change `date` on a published post** (or its slug): the RSS publish date drives the
+  Mailchimp newsletter, so a new date can send the post to subscribers again.
+- **Values repeated outside Sass** must change together: `$toc-sidebar-min` (80em, `_toc.scss`)
+  is also in the `matchMedia` call in `TableOfContents.astro`; `$bp-card` (37.5em) and
+  `$bp-tablet` (48em) are also in the image `sizes` attributes in `PostCard.astro` and
+  `HeroPost.astro`.
 - **Frontmatter pairs that look redundant aren't:** `description` (SEO, RSS, Mailchimp) vs
   `cardDescription` (post cards); `img` (site cover) vs `image` (hand-made RSS image at a stable
   URL, used by older posts). Don't merge them.
 - **Pagefind** excerpts skip elements with `data-pagefind-ignore` (date line, code bar labels);
   add it to new chrome inside posts.
+- **Oxfmt runs with `--threads=1`** (in the `format` scripts). With several threads it
+  segfaults about one run in four while formatting `.astro` files (oxfmt 0.82), after reporting
+  success, which fails CI at random. Use the scripts rather than calling `oxfmt` directly.
 - **`EBUSY: resource busy or locked`** on Windows: run `bun run clean-vite` (an editor or a
   running server is holding the Vite cache).
 
