@@ -1,0 +1,411 @@
+---
+title: "Server Logic in Practice: Calling Cloud Flows"
+date: "2026-12-13 22:45:20 -0500"
+description: Server Logic can't send an email on its own, but a cloud flow can, and TriggerAsync calls one from your server code. Moving the call to the server doesn't hide the flow from the browser, though. In the third part of Server Logic in Practice, I call a flow with TriggerAsync, make it check a reference instead of trusting its payload, and test what Server Logic adds and what it doesn't change, from run costs and page renders to outbound controls, timeouts and run history. Check it out to find out more.
+cardDescription: Server Logic can't send an email on its own, but a cloud flow can, and calling it from the server doesn't hide it from the browser. In this post, I call a flow with TriggerAsync, make it check a reference instead of trusting its payload, and test what Server Logic changes and what it doesn't.
+img: ../../assets/covers/2026-12-13-cover.jpg
+tags: ['PowerPages']
+---
+import ImportantBlock from "@/components/mdx/ImportantBlock.astro";
+
+In [the second part](/server-logic-custom-apis/) of **Server Logic in Practice**, I used a Custom API to give Server Logic data the signed-in user isn't allowed to see. This part covers the other thing Server Logic can't do on its own: work that needs a connector, like sending an email. For that, cloud flows are the tool, at least until Server Logic gets the connector support Microsoft has announced. I'll call one from Server Logic, make the flow check what it's given, and then test what calling a flow from the server changes compared with the browser, and what it doesn't.
+
+## The example so far
+
+We'll use the same training-course checkout as in [Part 2](/server-logic-custom-apis/): a signed-in customer has a cart and applies a promo code. One Server Logic endpoint, `checkout`, reads the cart as the user and prices it in `post()`, and an unbound Custom API checks the promo code. In this part, we add a quote the customer can request by email: a `dwcrm_quote` table and a flow that creates the quote.
+
+The full file is in the listings at the end of the post. It reuses `dataverse()` from Part 2, a small helper that parses the connector's response and throws on a Dataverse error.
+
+## Calling a flow from Server Logic
+
+Currently, Server Logic reuses the existing setup for Power Pages cloud flows, i.e. only flows that use the **When Power Pages calls a flow** trigger and are added to the site with a web role. The signed-in user has to hold one of those roles. To learn how to set this up, see [configure Power Automate cloud flows in Power Pages](https://learn.microsoft.com/en-us/power-pages/configure/cloud-flow-integration).
+
+To call the flow we will use the `Server.Connector.CloudFlow.TriggerAsync` method, which takes the flow ID and a JSON string of the input parameters.
+
+```js
+// The flow ID from Set up > Cloud flows in design studio.
+// /_api/cloudflow/v1.0/trigger/<flow id>
+const QUOTE_FLOW_ID = '<flow id>';
+
+async function requestQuote(total) {
+  const response = JSON.parse(
+    await Server.Connector.CloudFlow.TriggerAsync(
+      QUOTE_FLOW_ID,
+      JSON.stringify({ Total: total })
+    )
+  );
+
+  if (!response.IsSuccessStatusCode) {
+    throw new Error(
+      'Flow ' + response.StatusCode + ': ' + response.ReasonPhrase);
+  }
+  // The flow's return values, e.g. { quotename: '…' }
+  return JSON.parse(response.Body);
+}
+```
+
+In our example, the flow takes the `Total`, creates the quote row from it and returns the quote name.
+
+### Differences from calling from the browser
+
+If you ever called flows from the browser, you'll notice two differences when calling from Server Logic:
+* you don't need the full flow URL - unlike calling from the browser, you only need the flow ID
+* payload shape is different - when calling from the browser you send `{ eventData: '<JSON string>' }`, but from Server Logic you send the inputs themselves, serialized with `JSON.stringify`, with no wrapper
+
+*"Fun fact"* (as of the date of publishing): even Microsoft in their [Learn examples](https://learn.microsoft.com/en-us/power-pages/configure/client-api/ajax#trigger-a-cloud-flow) sometimes forgets that payload for browser calls needs to be wrapped in `{ eventData: '<JSON string>' }`: the `$pages.ajax` example sends a plain object, which fails with 400 `IncorrectPayload`, "Expected Object but got String".
+
+The outputs come back with their JSON types when invoked from both Server Logic and the browser: a number is a number and a Yes/No is a boolean. Keys keep the casing the flow definition gives them. In 2023 I [found them all in lower case](/calling-cloud-flows-in-power-pages/#full-code), but a key with capitals now comes back unchanged.
+
+However, not all things have been fixed.
+
+### File upload limitations
+
+Sent as JSON, file inputs stop at about 2 MB from both the browser and Server Logic.
+
+From the browser, a request body over 2 MB gets a 500 and an HTML error page, which is about 1.5 MB of file once it's Base64-encoded. I [hit this in 2023](/calling-cloud-flows-in-power-pages/#errors-and-issues): it's the JSON serializer's `maxJsonLength`, and the workaround from back then still works. Sent form-encoded instead of as JSON, a 20 MB file went through without any issues.
+
+`TriggerAsync` has no such way out. Up to a 2.2 MB payload, it returned in under a second. From 2.5 MB, the invoked flow ran and finished in a fraction of a second, but `TriggerAsync` itself never returned, and the Server Logic execution was killed at the timeout two minutes later (more on timeouts [below](#timeouts)).
+
+Unfortunately, I wasn't able to find any suitable workaround for sending large files through `TriggerAsync`. So for now, if you really need to upload big files for processing, either upload them to a Dataverse file column through the Web API and process them with a flow later, or, for really large files, consider alternative storage options like Azure Blob Storage and use native [Web API Azure Blob Storage capability](https://learn.microsoft.com/en-us/power-pages/configure/webapi-azure-blob).
+
+## Securing the flow
+
+### Using TriggerAsync doesn't make the flow secure by default
+
+Don't trust a Power Pages flow's inputs: users can call it with any payload. Plenty of makers still do, and Server Logic makes it easier to forget, because the call now lives in server code and the values come from your own logic.
+
+But you cannot hide the flow from the browser. A flow you call with `TriggerAsync` is set up exactly like any other Power Pages flow, so the web role your customer needs for the checkout also lets them call it directly from the console, with any payload.
+
+The usual advice doesn't close this gap. Microsoft's [security best practices](https://learn.microsoft.com/en-us/power-pages/security/security-best-practices) say to limit a flow's web roles to the users who need to invoke it, but the web role decides *who* can trigger the flow, not *from where*. Keeping the flow ID out of the page doesn't help either: it's in the solution files, source control and run history, and the day someone adds a client call to the same flow, it's in the page too.
+
+<ImportantBlock>
+Treat every input to a Power Pages flow as user input, even when Server Logic sends it. Don't let the flow trust a value the user shouldn't control.
+</ImportantBlock>
+
+### Sending a reference instead of values
+
+We have two ways out: make the flow check what it's given, or take away its URL. Both start with Server Logic writing the quote itself. We'll start with the first, which keeps `TriggerAsync` and changes what travels in the payload:
+
+1. Server Logic writes the quote row itself, with every number taken from its own reads in the same request.
+2. It calls the flow with the quote's ID and nothing else.
+3. The flow reads the quote back from Dataverse and checks it before acting on it.
+
+```js
+// Every number comes from this request's own reads;
+// nothing from the browser except the promo code.
+function createQuote(priced) {
+  const response = JSON.parse(Server.Connector.Dataverse.CreateRecord(
+    'dwcrm_quotes', JSON.stringify({
+    'dwcrm_ContactId@odata.bind': '/contacts(' + Server.User.contactid + ')',
+    dwcrm_total: priced.totalAfterDiscount,
+    dwcrm_quotestatus: QUOTE_PENDING
+    // ...plus the name, subtotal, discount and currency
+  })));
+  // ...after the same status check as requestQuote()
+  return response.Headers.entityId;
+}
+
+// Sends a reference, not values: the flow re-reads the quote,
+// so a tampered call can't change a number.
+async function emailQuote(quoteId) {
+  const response = JSON.parse(await Server.Connector.CloudFlow.TriggerAsync(
+    QUOTE_FLOW_ID, JSON.stringify({ QuoteId: quoteId })));
+  // { status: 'emailed' | 'rejected', quotename }
+  return JSON.parse(response.Body);
+}
+```
+
+Now the browser sends only the promo code and `quote: true`, and `post()` calls `createQuote` and then `emailQuote` with the new ID.
+
+The flow has one text input, `QuoteId`. It runs **Get a row by ID** on Quotes, then a condition: the quote is still Pending, **and** its contact is the `userId` from the trigger. If both hold, it gets the contact, sends the email (**Send an email (V2)**), sets the status to Emailed and returns `emailed`. Otherwise it returns `rejected` and touches nothing.
+
+![The Quote - email on request flow: Power Pages trigger, Get quote, a condition that the quote status is Pending and its contact is the trigger's userId, then Get contact, Email, Mark emailed and Return emailed](/assets/img/2026-12-13-quote-flow-designer.jpg)
+
+(My dev environment has no email connection, so the **Email** step is a Compose action standing in for **Send an email (V2)**.)
+
+The ownership check only works if the customer can't fake `userId`, so I tested that first. Power Pages adds `userId` (the signed-in contact), `siteId` and `siteUrl` to every payload. When I sent my own `userId` from the browser, the flow's trigger body still showed the real contact, and the extra key was gone. So the value comes from the platform, and the caller can't change it.
+
+Then I tried tampering with the new flow from the browser console, as the customer:
+
+| The browser sends | Result |
+|---|---|
+| Its own quote again, already emailed | 200 `rejected` |
+| Another customer's Pending quote | 200 `rejected` |
+| That quote plus `userId` set to the other customer | 200 `rejected` |
+| A made-up quote ID, or something that isn't an ID | 400 `IncorrectPayload` |
+
+The worst a tampered call can do now is what the customer could already do: ask for their own Pending quote to be emailed. The other customer's quote stayed Pending.
+
+The last row is worth knowing for your own error handling. When the flow fails before it reaches a **Return value(s) to Power Pages** action (here, **Get a row by ID** on an ID that doesn't exist), the caller gets a 400 `IncorrectPayload`, "The server did not receive a response from an upstream server". The "request tracking id" in that message is the flow's run ID, so you can find the failed run in its history. I saw this from the browser; I didn't trigger a failing run through `TriggerAsync`.
+
+That failure is actually a good thing. Skip the read, and a missing ID does something worse: Dataverse's **Update a row** action upserts. I gave a test flow that went straight to **Update a row** an ID that didn't exist, and it created a quote with that ID: no name, no customer, created by the flow's connection owner. If your flow updates by an ID from its payload without reading the row first, anyone with its web role can create rows.
+
+All of this relies on one thing: the browser can't write a quote itself. If the Web API were enabled on `dwcrm_quote`, the customer could create their own Pending quote with any total and ask the flow to email it, and, as far as the flow can tell, every check above would pass. With it off, Server Logic is the only way to create one.
+
+### Handing off through Dataverse
+
+The other way out is the one most of us used before Power Pages could call flows directly: Server Logic writes the row, and a flow on **When a row is added** sends the email. What matters here is that the flow isn't added to the site, so the browser has no URL to call. The downside is that you lose the answer: the page can only say "requested", and a failed run shows up in the flow's history, not in your endpoint.
+
+### When sending values is fine
+
+Plain values are fine when the flow only needs what the user typed in themselves, like a contact or feedback form. There's no server-computed value to protect, so calling the flow straight from the client is simpler, and Server Logic adds nothing.
+
+Those forms are often open to anonymous visitors, and then the ownership check above can't work. Signed out, a call to a flow with the Anonymous Users role arrives with `userId` set to `00000000-0000-0000-0000-000000000000`, from the browser and through `TriggerAsync` alike, and a `userId` in the payload is overwritten with it. Every anonymous caller looks the same to the flow, so a flow open to Anonymous Users should only do what anyone may do. (A flow without that role answers a signed-out visitor with 403 `MissingPermissions`.)
+
+## What Server Logic adds
+
+So far, Server Logic's job has been to write the row the flow reads. It adds two things around a flow: a place to turn a call down before it costs a run, and a new way to trigger one by accident.
+
+### Refusing calls before they reach the flow
+
+Every call to a Power Pages flow is a flow run, whether the flow does the work or turns the call down. Even a rejected call to the quote flow runs three actions: it reads the quote, checks the condition and returns `rejected`. Power Automate counts the trigger and every action, failed ones included, against the [Power Platform request limits](https://learn.microsoft.com/en-us/power-automate/limits-and-config#throughput-limits).
+
+From the browser, nothing slows that down. I sent 100 calls at once to the quote flow, each with another customer's quote. All 100 were accepted and none was throttled, and the flow ran 100 times to reject them.
+
+Server Logic can turn a request down before it reaches the flow, and it can use the customer's own table permissions to do it. Let's say our customer can ask for an existing quote to be emailed again, and the browser sends its ID. With the contact-scoped Read permission on quotes, a query for another customer's quote simply comes back empty:
+
+```js
+const GUID = /^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+async function resendQuote(quoteId) {
+  if (!GUID.test(quoteId)) {
+    return { status: 'rejected' };
+  }
+  // Read as the customer: the contact-scoped table permission
+  // hides other customers' quotes, so they come back empty.
+  const quotes = dataverse(
+    Server.Connector.Dataverse.RetrieveMultipleRecords(
+      'dwcrm_quotes',
+      '$select=dwcrm_quoteid&$filter=dwcrm_quoteid eq ' + quoteId +
+        ' and dwcrm_quotestatus eq ' + QUOTE_PENDING,
+      true
+    )
+  ).value;
+  if (quotes.length !== 1) {
+    return { status: 'rejected' }; // the flow never runs
+  }
+  return emailQuote(quoteId);
+}
+```
+
+Another customer's quote was turned away in about 0.4 seconds once the endpoint was warm, and the flow never ran. The customer's own Pending quote went through to the flow as before.
+
+Refusing in Server Logic doesn't replace the flow's own check. The customer still holds the flow's web role, so the browser can still call the flow directly. What it saves are the runs your own endpoint would spend on requests it can refuse. If you want no direct path at all, the [Dataverse hand-off](#handing-off-through-dataverse) is the only option here without a URL.
+
+### Keeping flows out of page renders
+
+A Server Logic function can also run while the page renders, through Liquid's `{% serverlogic %}` tag, and that includes one that calls a flow. Every render then becomes a flow run: I put a call to a small flow on a test page, loaded it six times and got six runs, with each render waiting for the flow. And a render isn't always a visit: while I was typing a test page's address, the browser's prefetch rendered it too. Make sure anything you call from Liquid only reads, and keep flows behind a button and an HTTP call.
+
+## What Server Logic doesn't change
+
+Calling the flow from your server doesn't change what the flow is: it's still a Power Automate run, with its own connections, limits and history.
+
+### The outbound controls don't cover flows
+
+Server Logic has two controls for outbound calls: the `ServerLogic/AllowedDomains` allow-list, and the **Disable external service calls from Server Logic** switch in the Power Platform admin center, which Learn describes as a way to prevent data exfiltration. Neither one covers flows. I triggered a flow whose HTTP action called a host that wasn't on the allow-list, and the call went through. With the switch on, it still went through, while Server Logic's own HTTP calls were blocked. For flows, the control to reach for is the environment's [data policies](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention) on the flow's connectors.
+
+### Timeouts
+
+The flow runs inside your request, so the customer waits for it. Server Logic stops a script that runs past `ServerLogic/TimeoutInSeconds` (120 seconds by default), but stopping the script doesn't stop the flow. With the timeout at 10 seconds and a flow that waited 20 seconds before marking the quote as emailed, the customer got `400 Script execution timed out after 10 seconds`, and the quote was marked as emailed anyway.
+
+You can't wait longer than two minutes either. [Learn](https://learn.microsoft.com/en-us/power-pages/configure/server-logic-overview) says the script timeout can go up to 240 seconds, but on my site 240 behaved as 120. And Power Automate gives the caller [120 seconds](https://learn.microsoft.com/en-us/power-automate/limits-and-config#request-limits) for the response: a flow that waited 130 seconds still did its work, then failed on **Return value(s) to Power Pages**, so its run shows as Failed.
+
+So plan for two minutes at most, and make the flow's work safe to repeat, because the customer will retry what looked like a failure. The quote flow already is: a second call for a quote that's already emailed is rejected. If the work is genuinely slow, don't make the customer wait for it. A flow without a **Return value(s) to Power Pages** action makes `TriggerAsync` return 202 straight away, but a run that fails later returns the same 202, so you only find out from the run history.
+
+### Run history
+
+A flow's run history keeps the trigger body of every run, payload and `userId` included, for [30 days](https://learn.microsoft.com/en-us/power-automate/limits-and-config#duration-limits), and anyone who can open the flow's runs can read it.
+
+Learn says passing parameters to a flow with secure inputs "isn't available". On my site it worked: with **Secure inputs** and **Secure outputs** turned on for the trigger, calls from the browser and through `TriggerAsync` both went through, and the run history showed neither the payload nor the response. However, I wouldn't recommend using secure inputs for now: since Learn says they aren't available, they could stop working at any moment. That's one more reason to send an ID: a quote ID in run history says much less than a total, an email address or a note the customer typed.
+
+### Who the flow runs as
+
+The flow writes to Dataverse as the owner of its connections, which in my case is me, not the customer or the site. None of the customer's web roles or table permissions apply to what the flow does: it can read and change whatever its connection owner can. So the checks inside the flow are the only authorization it has.
+
+## When to use which
+
+Here's the table from [Part 2](/server-logic-custom-apis/), with the flow rows now filled in:
+
+| You need to… | Use |
+|---|---|
+| Read or write the user's own data, validate input, call an API with a key | Server Logic, as the user |
+| Read data or do work the user has no permission for, and get the answer right away | Server Logic → unbound Custom API → plugin that elevates to a dedicated service user for one narrow question |
+| Send an email, post to Teams, update SharePoint with values the server computed | Server Logic writes a row and calls the flow with `TriggerAsync` and only the row's ID; the flow re-reads and checks it (or a Dataverse-triggered flow, if you don't need the answer) |
+| Run a flow on input the user typed themselves | A Power Pages flow, called from the client or with `TriggerAsync` |
+| Use a NuGet package, heavy compute, or a VNet | A Companion App |
+
+And you still don't have to pick one. The checkout uses three of them: Server Logic for the cart, a Custom API for the promo code, and a flow for the email.
+
+## Conclusion
+
+Server Logic has no connectors of its own for now, so cloud flows are how it sends an email, posts to Teams or updates SharePoint. Calling them from the server lets you write the data the flow reads and refuse a request before it costs a run, but the flow is still the same Power Pages flow. The rules I follow after building this:
+
+* A flow you call with `TriggerAsync` is still a Power Pages flow: anyone with its web role can call it from the browser, with any payload.
+* Write server-computed values to Dataverse, send the flow only the row's ID, and have the flow read the row and check it against the `userId` the platform adds. For anonymous visitors that `userId` is all zeros.
+* Refuse what you can in Server Logic before calling the flow, and never call a flow from a Liquid render.
+* Plan for two minutes at most, and make the flow's work safe to repeat: the customer may see an error after the work is done.
+* The outbound controls stop Server Logic, not its flows. Govern the flow's connectors instead.
+* Keep files out of the payload: anything over about 2 MB fails or hangs. Store them in Dataverse or Blob Storage and process them from there.
+
+## Full listings
+
+<details>
+<summary>checkout.js (the complete Server Logic endpoint)</summary>
+
+```js
+// checkout: the promo-code checkout endpoint.
+// Runs as the signed-in user: the contact-scoped table permission on dwcrm_cartitem
+// decides which rows come back, so there is no contact filter here.
+
+const REASONS = {
+  not_found: 'That code is not valid.',
+  expired: 'That code has expired.',
+  used_up: 'That code has been fully used.',
+  too_many_attempts: 'Too many attempts. Try again in 15 minutes.'
+};
+
+const QUOTE_PENDING = 860150000;
+// The flow ID from Set up > Cloud flows in design studio.
+const QUOTE_FLOW_ID = '<flow id>';
+
+function dataverse(result) {
+  const response = JSON.parse(result);
+  if (!response.IsSuccessStatusCode) {
+    throw new Error('Dataverse ' + response.StatusCode + ': ' + response.ReasonPhrase);
+  }
+  return response.Body ? JSON.parse(response.Body) : null;
+}
+
+const ok = (data) => JSON.stringify({ ok: true, data: data });
+const fail = (code, message) => JSON.stringify({ ok: false, error: { code: code, message: message } });
+const round2 = (n) => Math.round(n * 100) / 100;
+
+// Expected failures are returned with fail(); anything else is logged and rethrown (HTTP 400 to the browser).
+function guarded(name, handler) {
+  try {
+    return handler();
+  } catch (e) {
+    Server.Logger.Error('checkout.' + name + ' failed: ' + e.message);
+    throw e;
+  }
+}
+
+async function guardedAsync(name, handler) {
+  try {
+    return await handler();
+  } catch (e) {
+    Server.Logger.Error('checkout.' + name + ' failed: ' + e.message);
+    throw e;
+  }
+}
+
+function toLine(item) {
+  const course = item.dwcrm_CourseId || {};
+  const price = course.dwcrm_price || 0;
+  return {
+    course: course.dwcrm_name,
+    price: price,
+    quantity: item.dwcrm_quantity,
+    lineTotal: round2(price * item.dwcrm_quantity)
+  };
+}
+
+function readCart() {
+  const items = dataverse(Server.Connector.Dataverse.RetrieveMultipleRecords(
+    'dwcrm_cartitems',
+    '$select=dwcrm_quantity&$expand=dwcrm_CourseId($select=dwcrm_name,dwcrm_price)'
+  )).value;
+  const lines = items.map(toLine);
+  return { lines: lines, itemCount: lines.length, total: round2(lines.reduce((sum, line) => sum + line.lineTotal, 0)) };
+}
+
+// The shared read. Liquid can call it directly at render time; get() wraps it for the browser.
+function getCartSummary() {
+  return guarded('getCartSummary', () => ok(readCart()));
+}
+
+function get() {
+  return getCartSummary();
+}
+
+// The promo table is unreadable for every web role; the Custom API reads it as a dedicated service user
+// and returns only the verdict. The plugin takes the contact from the platform (PortalsContactId).
+function validatePromo(code) {
+  return dataverse(Server.Connector.Dataverse.InvokeCustomApi('post', 'dwcrm_ValidatePromoCode',
+    JSON.stringify({ PromoCode: code })));
+}
+
+// Every number comes from this request's own reads; nothing from the browser except the promo code.
+// The browser can't create a quote itself: there's no Web API on dwcrm_quote.
+function createQuote(priced) {
+  const name = 'Q-' + Date.now();
+  const response = JSON.parse(Server.Connector.Dataverse.CreateRecord('dwcrm_quotes', JSON.stringify({
+    dwcrm_name: name,
+    'dwcrm_ContactId@odata.bind': '/contacts(' + Server.User.contactid + ')',
+    dwcrm_subtotal: priced.total,
+    dwcrm_discount: priced.promo ? priced.promo.discount : 0,
+    dwcrm_total: priced.totalAfterDiscount,
+    dwcrm_currency: 'EUR',
+    dwcrm_quotestatus: QUOTE_PENDING
+  })));
+  if (!response.IsSuccessStatusCode) {
+    throw new Error('Quote create ' + response.StatusCode + ': ' + response.ReasonPhrase);
+  }
+  return { id: response.Headers ? response.Headers.entityId : null, name: name };
+}
+
+// Sends a reference, not values: the flow re-reads the quote and emails it only if it's still Pending
+// and belongs to the caller (the userId Power Pages adds to the payload).
+async function emailQuote(quoteId) {
+  const response = JSON.parse(await Server.Connector.CloudFlow.TriggerAsync(
+    QUOTE_FLOW_ID, JSON.stringify({ QuoteId: quoteId })));
+  if (!response.IsSuccessStatusCode) {
+    throw new Error('Quote flow ' + response.StatusCode + ': ' + response.ReasonPhrase);
+  }
+  return JSON.parse(response.Body); // { status: 'emailed' | 'rejected', quotename }
+}
+
+// Body: { "code": "WELCOME10", "quote": true }. The code is optional; quote: true also writes and emails the quote.
+async function priceCart() {
+  const input = JSON.parse(Server.Context.Body || '{}');
+  const code = typeof input.code === 'string' ? input.code.trim().toUpperCase() : '';
+  if (code.length > 50) {
+    return fail('invalid_input', 'That code is too long.');
+  }
+  const cart = readCart();
+  if (cart.itemCount === 0) {
+    return fail('empty_cart', 'Your cart is empty.');
+  }
+  let promo = null;
+  if (code.length > 0) {
+    const verdict = validatePromo(code);
+    if (!verdict.IsValid) {
+      return fail(verdict.Reason, REASONS[verdict.Reason] || 'That code is not valid.');
+    }
+    promo = { code: code, percent: verdict.DiscountPercent, discount: round2(cart.total * verdict.DiscountPercent / 100) };
+  }
+  const priced = {
+    lines: cart.lines,
+    itemCount: cart.itemCount,
+    total: cart.total,
+    promo: promo,
+    totalAfterDiscount: round2(cart.total - (promo ? promo.discount : 0)),
+    quote: null
+  };
+  if (input.quote === true) {
+    priced.quote = createQuote(priced);
+    priced.quote.email = (await emailQuote(priced.quote.id)).status;
+  }
+  return ok(priced);
+}
+
+async function post() {
+  return guardedAsync('post', priceCart);
+}
+```
+
+</details>
+
+## Credits
+
+Cover image by [Rodrigo Gonzalez](https://pixabay.com/users/rock77-2000182/?utm_source=link-attribution&utm_medium=referral&utm_campaign=image&utm_content=1177698) from [Pixabay](https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=image&utm_content=1177698)
