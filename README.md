@@ -45,8 +45,9 @@ tags: ['PowerPages']
   (`/rss/<slug>.jpg`, 600×400) are generated from the cover when the site is built.
 - `image` is optional: a hand-made RSS / newsletter image in `public/assets/img/` that replaces
   the generated one. Older posts keep theirs so their feed items don't change.
-- Don't change `date` on a published post: the RSS feed's publish date drives the Mailchimp
-  newsletter, and a new date can send the post to subscribers again.
+- To send the newsletter email at a set time, add `newsletter: { sendAt: "2026-10-21 09:00 -0400" }`;
+  without it the email goes out at the next 09:00 Toronto time after the deploy.
+  `newsletter: { skip: true }` never emails the post. Each post is emailed once.
 - The frontmatter is validated by the schema in `src/content.config.ts`; the build fails with a
   clear message if a field is missing or wrong.
 
@@ -59,7 +60,7 @@ src/
   assets/covers/   Post covers (optimized by Astro)
   components/      UI components (mdx/ holds components used inside posts)
   content/posts/   Blog posts
-  data/feeds.ts    RSS feed (also used by the Mailchimp newsletter)
+  data/feeds.ts    RSS feed
   data/socialImages.ts  Share images generated from covers
   layouts/         Page layouts
   pages/           Routes
@@ -67,6 +68,7 @@ src/
   config.ts        Site-wide settings
   utils.ts         Shared helpers
 public/            Files served as-is (RSS images, videos, icons)
+scripts/newsletter/  Kit newsletter: email template and the broadcast scheduler (see its README)
 ```
 
 See [AGENTS.md](AGENTS.md) for code conventions and more detail.

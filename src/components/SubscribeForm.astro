@@ -1,4 +1,6 @@
 ---
+// Newsletter signup used by the subscribe dialog and /subscribe/: a plain POST to the Kit form
+// (the same as Kit's HTML embed), which opens Kit's "check your email" page in a new tab.
 import { siteConfig } from '@/config';
 
 interface Props {
@@ -18,33 +20,28 @@ const { formId = 'subscribe-form', emailId = 'subscribe-email', autofocus = fals
   Subscribe to my blog to receive updates on my future posts, including but not limited to Power Pages and dev news, deep dives, and more. Zero spam, pure value.
 </p>
 <form
-  action={siteConfig.mailchimp}
+  action={siteConfig.newsletter.kitFormAction}
   method="post"
   id={formId}
   name={formId}
-  class="validate"
   target="_blank"
+  aria-labelledby={`${formId}-title`}
 >
-  <input type="hidden" name="u" value={siteConfig.mailchimpU} />
-  <input type="hidden" name="id" value={siteConfig.mailchimpId} />
   <div class="subscribe-modal__form-row">
     <input
       type="email"
       aria-label="Email address"
-      name="MERGE0"
+      name="email_address"
       id={emailId}
       placeholder="you@example.com"
       autocomplete="email"
+      autocapitalize="none"
+      spellcheck="false"
       class="subscribe-modal__email"
       autofocus={autofocus}
       required
     />
-    <input
-      type="submit"
-      value="Subscribe"
-      name="subscribe"
-      class="subscribe-modal__submit"
-    />
+    <button type="submit" class="subscribe-modal__submit">Subscribe</button>
   </div>
 </form>
-<p class="subscribe-modal__disclaimer">Unsubscribe any time</p>
+<p class="subscribe-modal__disclaimer">Kit opens in a new tab to finish signing up, then emails you a link to confirm. Unsubscribe any time.</p>

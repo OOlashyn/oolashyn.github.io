@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--
+  Kit custom HTML email template for the olashyn.dev newsletter. Paste this file into Kit:
+  Email Templates → New Email Template → Create HTML Template. Its id goes into the
+  KIT_EMAIL_TEMPLATE_ID repository variable (see scripts/newsletter/README.md).
+
+  Kit fills in its Liquid tags below: message_content (the post teaser built by emailBody.ts),
+  unsubscribe_url, subscriber_preferences_url and address; Kit requires the unsubscribe link and
+  the address. Don't write the tags with braces in this comment: Kit would fill them in here too.
+  Colours are the site's light theme (src/styles/partials/_theme.scss).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>olashyn.dev</title>
+    <style>
+      body { margin: 0; padding: 0; background-color: #f5f6f8; }
+      a { color: #5d47c6; }
+      img { border: 0; }
+      @media (max-width: 620px) {
+        .email-card { padding: 28px 20px !important; }
+        .email-title { font-size: 24px !important; }
+      }
+    </style>
+  </head>
+  <body style="margin: 0; padding: 0; background-color: #f5f6f8;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f5f6f8;">
+      <tr>
+        <td align="center" style="padding: 24px 12px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 640px;">
+            <tr>
+              <td align="center" style="padding: 8px 0 20px;">
+                <a href="https://olashyn.dev/" style="text-decoration: none;">
+                  <img src="https://olashyn.dev/assets/img/email/logo.png" width="184" height="50" alt="olashyn.dev" style="display: block; width: 184px; height: 50px;" />
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <td class="email-card" style="padding: 36px 40px; background-color: #ffffff; border: 1px solid #d9dce1; border-radius: 12px; font-family: Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; color: #3e3e40;">
+                {{ message_content }}
+                <p style="margin: 32px 0 0; font-family: Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; color: #3e3e40;">
+                  Best Regards,<br />
+                  Oleksandr Olashyn
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding: 24px 16px 8px; font-family: Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #6b6b70;">
+                You’re getting this because you subscribed to new posts on
+                <a href="https://olashyn.dev/" style="color: #6b6b70;">olashyn.dev</a>.<br />
+                <a href="{{ unsubscribe_url }}" style="color: #6b6b70;">Unsubscribe</a>
+                &nbsp;·&nbsp;
+                <a href="{{ subscriber_preferences_url }}" style="color: #6b6b70;">Update your preferences</a><br />
+                {{ address }}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

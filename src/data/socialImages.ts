@@ -9,7 +9,7 @@ import { getPostSlug } from '@/utils';
 export const socialImageSizes = {
   // Link previews (Open Graph / X / LinkedIn): the 1.91:1 size their large cards expect
   og: { width: 1200, height: 630 },
-  // RSS and the Mailchimp newsletter: the 600×400 size the hand-made images always had, so the
+  // RSS and the newsletter email: the 600×400 size the hand-made images always had, so the
   // email layout doesn't change
   rss: { width: 600, height: 400 },
 } as const;

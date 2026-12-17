@@ -1,0 +1,67 @@
+---
+// Where the confirmation link in Kit's double opt-in email lands (the Kit form's "After
+// confirming redirect to" setting). Not in the sitemap or search results. Set on the page like a
+// post rather than in a card, and the header hides its Subscribe button: the reader just did that.
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Footer from '@/components/Footer.astro';
+import { siteConfig } from '@/config';
+import { formatPostDate, getPostUrl, getSortedPosts } from '@/utils';
+
+const latestPosts = (await getSortedPosts()).slice(0, 3);
+
+// "9:00 Toronto time", from the schedule the newsletter workflow uses. Kit sends as the author,
+// from siteConfig.email.
+const { sendHour, sendTimeZone } = siteConfig.newsletter;
+const sendCity = (sendTimeZone.split('/').at(-1) ?? sendTimeZone).replaceAll('_', ' ');
+const sendTime = `${sendHour}:00 ${sendCity} time`;
+---
+
+<BaseLayout
+  title="You're subscribed"
+  description={`You're subscribed to ${siteConfig.title}.`}
+  noindex
+  subscribeButton={false}
+>
+  <div class="flex-container">
+    <main id="content" tabindex="-1" class="subscribed">
+      <header class="subscribed__header">
+        <span class="subscribed__mark">
+          <Icon name="lucide:mail-check" aria-hidden="true" />
+        </span>
+        <h1 class="subscribed__title">You’re subscribed</h1>
+        <p class="subscribed__lede">
+          Thanks for confirming your email. When a new post goes up, it reaches your inbox at the
+          next {sendTime}: a short teaser and a link to read it here.
+        </p>
+        <p class="subscribed__note">
+          Emails come from {siteConfig.author} (<span class="subscribed__address">{siteConfig.email}</span>):
+          add the address to your contacts so they don’t end up in spam. Every email has an
+          unsubscribe link at the bottom.
+        </p>
+      </header>
+
+      <section class="subscribed__latest" aria-labelledby="subscribed-latest">
+        <h2 class="subscribed__subtitle" id="subscribed-latest">Catch up on the latest</h2>
+        <ul class="subscribed__posts">
+          {latestPosts.map((post) => (
+            <li>
+              <a href={getPostUrl(post.id)}>{post.data.title}</a>
+              <time datetime={post.data.date.toISOString()}>{formatPostDate(post.data.date)}</time>
+            </li>
+          ))}
+        </ul>
+        <ul class="subscribed__more" aria-label="More ways to read">
+          <li><a href="/">All posts <Icon name="lucide:arrow-right" aria-hidden="true" /></a></li>
+          <li><a href="/tags/">Browse by tag</a></li>
+          <li><a href="/feed.xml">RSS feed</a></li>
+        </ul>
+      </section>
+
+      <p class="subscribed__aside">
+        Got here without clicking a confirmation link? <a href="/subscribe/">Subscribe here</a>.
+      </p>
+    </main>
+    <Footer />
+  </div>
+</BaseLayout>
