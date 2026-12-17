@@ -68,6 +68,7 @@ src/
   config.ts        Site-wide settings
   utils.ts         Shared helpers
 public/            Files served as-is (RSS images, videos, icons)
+scripts/newsletter/  Kit newsletter: email template and the broadcast scheduler (see its README)
 ```
 
 See [AGENTS.md](AGENTS.md) for code conventions and more detail.

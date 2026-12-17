@@ -1,0 +1,78 @@
+name: Schedule newsletter
+
+# After each successful deploy, schedule a Kit broadcast for every new post
+# (scripts/newsletter/kitBroadcast.ts). Kit holds it until the send time, by default the next
+# 09:00 Toronto time, so there's time to check it in Kit first.
+#
+# Setup (see scripts/newsletter/README.md):
+#   secrets.KIT_API_KEY            - Kit API key (v4)
+#   vars.KIT_EMAIL_TEMPLATE_ID     - id of the kitTemplate.html template in Kit
+#   vars.KIT_SEGMENT_ID            - optional: send to this segment only (e.g. just you, for testing)
+#   vars.NEWSLETTER_ENABLED        - "true" to schedule for real; anything else is a dry run that
+#                                    only reports what it would do
+on:
+  workflow_run:
+    workflows: ["Deploy Astro to GitHub Pages"]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: Only this post (its URL slug)
+        required: false
+      send_at:
+        description: Send time, ISO 8601 (e.g. 2026-12-18T09:00:00-05:00); default is the next 09:00 Toronto time
+        required: false
+      dry_run:
+        description: Only report what would happen
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# Never two runs at once, so a post can't get two broadcasts
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
+
+jobs:
+  schedule:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Cache Bun packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
+      # The script needs only tsconfig's @/ alias, which extends astro's tsconfig
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Schedule Kit broadcasts
+        env:
+          KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
+          KIT_EMAIL_TEMPLATE_ID: ${{ vars.KIT_EMAIL_TEMPLATE_ID }}
+          KIT_SEGMENT_ID: ${{ vars.KIT_SEGMENT_ID }}
+          DRY_RUN: ${{ vars.NEWSLETTER_ENABLED != 'true' || (github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+          SLUG: ${{ inputs.slug }}
+          SEND_AT: ${{ inputs.send_at }}
+          EXPECT_BUILD: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          args=()
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          if [ -n "$SLUG" ]; then args+=(--slug "$SLUG"); fi
+          if [ -n "$SEND_AT" ]; then args+=(--send-at "$SEND_AT"); fi
+          if [ -n "$EXPECT_BUILD" ]; then args+=(--expect-build "$EXPECT_BUILD"); fi
+          bun scripts/newsletter/kitBroadcast.ts "${args[@]}"

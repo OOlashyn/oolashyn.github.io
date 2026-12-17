@@ -192,6 +192,9 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   the sitemap). `/newsletter.json` (`src/pages/newsletter.json.ts`, types in
   `src/data/newsletter.ts`) lists the posts to email, each with its teaser, image, send time and
   "Recent Articles"; it is what the newsletter workflow reads to schedule Kit broadcasts.
+  The scheduling side is `scripts/newsletter/` (email template, email body, send time, the Kit
+  API script; its README has the setup) run by `.github/workflows/newsletter.yml` after each
+  deploy. It is a dry run until the `NEWSLETTER_ENABLED` repository variable is `true`.
 
 ### SCSS / Styles
 
@@ -321,3 +324,5 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
 - A type error or a `bun.lock` that is out of sync with `package.json` fails the deploy — run
   `bun run check` and commit `bun.lock` together with `package.json` changes.
 - There are no lint or test steps in CI.
+- After a successful deploy, `newsletter.yml` schedules Kit broadcasts for new posts and
+  `notify-profile.yml` refreshes the GitHub profile README.
