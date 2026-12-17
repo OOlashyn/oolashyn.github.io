@@ -48,7 +48,7 @@ export const siteConfig = {
   // Kit broadcasts built from /newsletter.json (src/pages/newsletter.json.ts).
   newsletter: {
     kitFormAction: 'https://app.kit.com/forms/10345658/subscriptions',
-    // Posts dated before this were sent by Mailchimp and are never emailed again
+    // Posts dated before this were sent by Mailchimp: the workflow only emails them when named by hand
     since: '2026-12-17',
     // A post goes out at the next 09:00 in this time zone after it is deployed, unless its
     // frontmatter sets newsletter.sendAt
