@@ -22,6 +22,8 @@ export interface NewsletterPost {
   displayDate: string;
   /** Send time from the post's frontmatter, ISO 8601; null means the default send time */
   sendAt: string | null;
+  /** Inbox preview text from the post's frontmatter; null means the shortened description */
+  previewText: string | null;
   /** Never email this post */
   skip: boolean;
   /** The posts published just before this one, for "Recent Articles" */

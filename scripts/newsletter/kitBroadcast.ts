@@ -146,7 +146,7 @@ async function listBroadcasts(): Promise<Map<string, KitBroadcast>> {
 function broadcastFields(post: NewsletterPost, data: NewsletterData): Record<string, unknown> {
   return {
     subject: post.title,
-    preview_text: previewText(post.description),
+    preview_text: post.previewText ?? previewText(post.description),
     description: markerFor(post.slug),
     content: renderEmailBody(post, data),
     thumbnail_url: post.image,

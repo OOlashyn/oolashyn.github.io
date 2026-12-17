@@ -290,7 +290,8 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   also documents what each field is for. Some only look redundant: `description` (SEO, RSS and
   the newsletter teaser) and `cardDescription` (post cards); `img` (site cover) and the
   optional `image` (a hand-made RSS/newsletter image at a stable URL, kept by older posts) are
-  separate on purpose. Don't merge them.
+  separate on purpose, as is the optional `newsletter.previewText` (the 150-character inbox line).
+  Don't merge them.
 - Custom MDX components (code blocks, callouts, videos, etc.) are in `src/components/mdx/`.
   The RSS feed (`src/data/feeds.ts`) renders MDX itself: plain HTML tags pass through, callouts
   listed in `feedCallouts` become labelled blockquotes, and any other component is dropped. Add a

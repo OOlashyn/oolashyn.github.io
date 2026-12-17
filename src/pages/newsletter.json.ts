@@ -35,6 +35,7 @@ export async function GET(context: APIContext): Promise<Response> {
       date: post.data.date.toISOString(),
       displayDate: formatEmailDate(post.data.date),
       sendAt: post.data.newsletter?.sendAt?.toISOString() ?? null,
+      previewText: post.data.newsletter?.previewText ?? null,
       skip: post.data.newsletter?.skip ?? false,
       recent: allPosts.slice(index + 1, index + 1 + recentCount).map((older) => ({
         title: older.data.title,

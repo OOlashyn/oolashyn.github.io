@@ -36,9 +36,14 @@ const posts = defineCollection({
     // The newsletter email for this post, a scheduled Kit broadcast (src/pages/newsletter.json.ts).
     // sendAt: when to send it, e.g. "2026-12-18 09:00 -0500"; without it the email goes out at the
     // next siteConfig.newsletter.sendHour after the deploy. skip: never email this post.
+    // previewText: the line inboxes show after the subject (Kit allows 150 characters); without it,
+    // the description cut at a word before the limit.
     newsletter: z.object({
       sendAt: z.coerce.date().optional(),
       skip: z.boolean().default(false),
+      previewText: z.string().trim().min(1).max(150, {
+        message: 'newsletter.previewText must be at most 150 characters (Kit’s limit)',
+      }).optional(),
     }).optional(),
   }),
 });
