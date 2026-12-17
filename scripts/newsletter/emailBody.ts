@@ -20,6 +20,21 @@ const escapeHtml = (text: string): string =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 
+// Kit's preview text (shown after the subject in the inbox) is at most 150 characters
+const previewTextLimit = 150;
+
+/**
+ * The inbox preview text: the post's description, cut at a word before Kit's limit when longer.
+ */
+export function previewText(description: string): string {
+  const text = description.replace(/\s+/g, ' ').trim();
+  if (text.length <= previewTextLimit) return text;
+  const cut = text.slice(0, previewTextLimit - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  // Drop the half word and any punctuation left at the end, then mark the cut
+  return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,.;:–—-]+$/, '')}…`;
+}
+
 export function renderEmailBody(post: NewsletterPost, data: NewsletterData): string {
   const url = escapeHtml(post.url);
   const title = escapeHtml(post.title);

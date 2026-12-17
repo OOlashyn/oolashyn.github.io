@@ -48,6 +48,8 @@ tags: ['PowerPages']
 - To send the newsletter email at a set time, add `newsletter: { sendAt: "2026-10-21 09:00 -0400" }`;
   without it the email goes out at the next 09:00 Toronto time after the deploy.
   `newsletter: { skip: true }` never emails the post. Each post is emailed once.
+- `newsletter: { previewText: "…" }` (optional, at most 150 characters) is the line inboxes show
+  after the subject; without it, the description is shortened to fit.
 - The frontmatter is validated by the schema in `src/content.config.ts`; the build fails with a
   clear message if a field is missing or wrong.
 

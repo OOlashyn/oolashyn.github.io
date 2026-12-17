@@ -21,7 +21,7 @@ import { parseArgs } from 'node:util';
 import type { NewsletterData, NewsletterPost } from '@/data/newsletter';
 
 import { siteConfig } from '@/config';
-import { renderEmailBody } from './emailBody';
+import { previewText, renderEmailBody } from './emailBody';
 import { nextSendTime } from './sendTime';
 
 const kitApi = 'https://api.kit.com/v4';
@@ -146,7 +146,7 @@ async function listBroadcasts(): Promise<Map<string, KitBroadcast>> {
 function broadcastFields(post: NewsletterPost, data: NewsletterData): Record<string, unknown> {
   return {
     subject: post.title,
-    preview_text: post.description,
+    preview_text: post.previewText ?? previewText(post.description),
     description: markerFor(post.slug),
     content: renderEmailBody(post, data),
     thumbnail_url: post.image,

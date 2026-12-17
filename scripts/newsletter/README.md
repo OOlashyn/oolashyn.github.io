@@ -18,6 +18,8 @@ time to check it in Kit (Send → Broadcasts) and edit or cancel it.
   (`siteConfig.newsletter`).
 - Another time: `newsletter: { sendAt: "2026-12-18 09:00 -0500" }` in the frontmatter.
 - No email: `newsletter: { skip: true }`.
+- Inbox preview text (the line after the subject, at most 150 characters):
+  `newsletter: { previewText: "…" }`. Without it, the description is cut at a word before 150.
 - Each post is emailed once. A pushed fix before the send time updates the scheduled email.
 - Only posts dated on or after `siteConfig.newsletter.since` (the Mailchimp cutover) and at most
   7 days old are picked up automatically. Any of the 10 latest posts can be sent by running the
