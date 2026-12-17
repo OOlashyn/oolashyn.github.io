@@ -13,14 +13,15 @@ interface Props {
   description?: string;
   image?: string;
   article?: ArticleMeta;
+  noindex?: boolean;
 }
 
-const { title, description, image, article } = Astro.props;
+const { title, description, image, article, noindex } = Astro.props;
 ---
 
 <!DOCTYPE html>
 <html lang="en">
-  <Head title={title} description={description} image={image} article={article} />
+  <Head title={title} description={description} image={image} article={article} noindex={noindex} />
   <body>
     <a href="#content" class="skip-link visually-hidden">Skip to content</a>
     <div class="page-wrapper">

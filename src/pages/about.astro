@@ -101,23 +101,29 @@ const socialLinks = [
         <h2 id="about-subscribe">Never miss a post</h2>
         <p>New posts by email. Zero spam, unsubscribe any time.</p>
       </div>
-      <form action={siteConfig.mailchimp} method="post" class="about-subscribe-form" target="_blank">
-        <input type="hidden" name="u" value={siteConfig.mailchimpU} />
-        <input type="hidden" name="id" value={siteConfig.mailchimpId} />
+      <form
+        action={siteConfig.newsletter.kitFormAction}
+        method="post"
+        class="about-subscribe-form"
+        target="_blank"
+        aria-labelledby="about-subscribe"
+      >
         <label class="about-subscribe__label" for="about-email">Email address</label>
         <div class="subscribe-modal__form-row">
           <input
             type="email"
-            name="MERGE0"
+            name="email_address"
             id="about-email"
             placeholder="you@example.com"
             autocomplete="email"
+            autocapitalize="none"
+            spellcheck="false"
             class="subscribe-modal__email"
             required
           />
-          <input type="submit" value="Subscribe" name="subscribe" class="subscribe-modal__submit" />
+          <button type="submit" class="subscribe-modal__submit">Subscribe</button>
         </div>
-        <p class="about-subscribe__note">Mailchimp opens in a new tab to finish signing up.</p>
+        <p class="about-subscribe__note">Kit opens in a new tab to finish signing up, then emails you a link to confirm.</p>
       </form>
     </section>
   </div>

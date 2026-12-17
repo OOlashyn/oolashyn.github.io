@@ -44,7 +44,7 @@ const feedCallouts: Record<string, string> = {
   UpdateBlock: 'Update',
 };
 
-// Custom remark plugin: turn MDX JSX into plain HTML for feed readers and Mailchimp.
+// Custom remark plugin: turn MDX JSX into plain HTML for feed readers.
 // - Plain HTML tags written in MDX (<a href>, <strong>, <i>, ...) become real elements
 // - Callouts (<ImportantBlock>, <UpdateBlock>) become a blockquote with a label
 // - Other components (<Video>, <YouTubePlayer>, ...) can't render in email and are dropped
@@ -191,7 +191,7 @@ export async function generateFeed(context: APIContext): Promise<Feed> {
 export async function generateRssXml(context: APIContext): Promise<string> {
   const feed = await generateFeed(context);
 
-  // Switch to RSS 2.0 and add xmlns:media namespace for Mailchimp <media:content> support
+  // Switch to RSS 2.0 and add the xmlns:media namespace for <media:content>
   let xml = feed.rss2();
 
   xml = xml.replace(
@@ -203,7 +203,7 @@ export async function generateRssXml(context: APIContext): Promise<string> {
   );
 
   // The feed package renders item images as <enclosure url="..." length="0" type="image/..."/>
-  // Append <media:content> alongside each enclosure so Mailchimp picks it up via *|RSSITEM:IMAGE|*
+  // Append <media:content> alongside each enclosure: many feed readers take the item image from it
   xml = xml.replace(
     /<enclosure url="([^"]+)" length="0" type="image\/[^"]+"\s*\/>/g,
     (match, url) =>

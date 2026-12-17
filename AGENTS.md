@@ -183,6 +183,15 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   `HeaderInteractions.astro`. The mobile nav is `NavDrawer.astro`: a `popover="manual"` rendered
   outside `.page-wrapper` (so the page can be made `inert` while it is open) whose swipe is native
   CSS scroll snap, not pointer-event code. The desktop links stay in `Header.astro`.
+- The newsletter is Kit (`siteConfig.newsletter`). The signup forms (`SubscribeForm.astro` in the
+  dialog and on `/subscribe/`, `Newsletter.astro` after posts, the About page) are plain POSTs to
+  the Kit form, exactly what Kit's HTML embed does, and open Kit's "check your email" page in a
+  new tab. Keep it that way: sending them with `fetch` and reading Kit's JSON reply relies on
+  undocumented behaviour of Kit's own form script, and the official API needs a secret key.
+  The form is double opt-in: Kit's confirmation link lands on `/subscribed/` (`noindex`, not in
+  the sitemap). `/newsletter.json` (`src/pages/newsletter.json.ts`, types in
+  `src/data/newsletter.ts`) lists the posts to email, each with its teaser, image, send time and
+  "Recent Articles"; it is what the newsletter workflow reads to schedule Kit broadcasts.
 
 ### SCSS / Styles
 
@@ -276,13 +285,13 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   to the tags page instead.
 - Required frontmatter fields are validated by the Zod schema in `src/content.config.ts`, which
   also documents what each field is for. Some only look redundant: `description` (SEO, RSS and
-  the Mailchimp newsletter) and `cardDescription` (post cards); `img` (site cover) and the
-  optional `image` (a hand-made RSS/Mailchimp image at a stable URL, kept by older posts) are
+  the newsletter teaser) and `cardDescription` (post cards); `img` (site cover) and the
+  optional `image` (a hand-made RSS/newsletter image at a stable URL, kept by older posts) are
   separate on purpose. Don't merge them.
 - Custom MDX components (code blocks, callouts, videos, etc.) are in `src/components/mdx/`.
   The RSS feed (`src/data/feeds.ts`) renders MDX itself: plain HTML tags pass through, callouts
   listed in `feedCallouts` become labelled blockquotes, and any other component is dropped. Add a
-  new callout component to `feedCallouts` so its text reaches feed readers and Mailchimp.
+  new callout component to `feedCallouts` so its text reaches feed readers.
 - Images inside posts (`![alt](/assets/img/...)`) are served from `public/` as-is, so their URLs
   stay stable for the RSS feed and sent newsletters. `src/plugins/rehypeImageSize.mjs` adds
   their `width`/`height` (read with sharp at build time) and `loading="lazy"`, and wraps images
@@ -293,7 +302,7 @@ const isOpen = pageWrapper?.classList.toggle('active') ?? false;
   `CoverImage.astro`. Share images are generated from the cover at build time by
   `src/pages/[kind]/[slug].jpg.ts` (sizes in `src/data/socialImages.ts`): `/og/<slug>.jpg`
   (1200×630) for link previews and `/rss/<slug>.jpg` (600×400, the size the newsletter layout
-  expects) for RSS and Mailchimp. A post's own `image:` (in `public/assets/img/`) replaces the
+  expects) for RSS and the newsletter. A post's own `image:` (in `public/assets/img/`) replaces the
   RSS one; new posts don't need it.
 
 ### Site Configuration

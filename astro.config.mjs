@@ -57,7 +57,8 @@ export default defineConfig({
   ],
   integrations: [
     mdx(),
-    sitemap(),
+    // /subscribed/ is where Kit's confirmation link lands; nobody should find it by searching
+    sitemap({ filter: (page) => !page.endsWith('/subscribed/') }),
     icon(),
   ],
   markdown: {
