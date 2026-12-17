@@ -63,6 +63,11 @@
   color: var(--meta-text-color);
 }
 
+// Keep the address on one line
+.subscribed__address {
+  white-space: nowrap;
+}
+
 .subscribed__latest {
   margin-top: var(--space-7);
 }

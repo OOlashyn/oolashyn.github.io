@@ -42,9 +42,10 @@ export const siteConfig = {
     ],
   },
 
-  // Newsletter (Kit). Every signup form posts to this Kit form, as Kit's HTML embed does. It is double
-  // opt-in: Kit emails a confirmation link, which lands on /subscribed/. New posts are emailed as
-  // scheduled Kit broadcasts built from /newsletter.json (src/pages/newsletter.json.ts).
+  // Newsletter (Kit), sent as `author` from `email` above (/subscribed/ tells new readers so).
+  // Every signup form posts to this Kit form, as Kit's HTML embed does. It is double opt-in: Kit
+  // emails a confirmation link, which lands on /subscribed/. New posts are emailed as scheduled
+  // Kit broadcasts built from /newsletter.json (src/pages/newsletter.json.ts).
   newsletter: {
     kitFormAction: 'https://app.kit.com/forms/10345658/subscriptions',
     // Posts dated before this were sent by Mailchimp and are never emailed again

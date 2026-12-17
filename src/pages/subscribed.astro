@@ -10,7 +10,8 @@ import { formatPostDate, getPostUrl, getSortedPosts } from '@/utils';
 
 const latestPosts = (await getSortedPosts()).slice(0, 3);
 
-// "9:00 Toronto time", from the schedule the newsletter workflow uses
+// "9:00 Toronto time", from the schedule the newsletter workflow uses. Kit sends as the author,
+// from siteConfig.email.
 const { sendHour, sendTimeZone } = siteConfig.newsletter;
 const sendCity = (sendTimeZone.split('/').at(-1) ?? sendTimeZone).replaceAll('_', ' ');
 const sendTime = `${sendHour}:00 ${sendCity} time`;
@@ -33,7 +34,11 @@ const sendTime = `${sendHour}:00 ${sendCity} time`;
           Thanks for confirming your email. When a new post goes up, it reaches your inbox at the
           next {sendTime}: a short teaser and a link to read it here.
         </p>
-        <p class="subscribed__note">Every email has an unsubscribe link at the bottom.</p>
+        <p class="subscribed__note">
+          Emails come from {siteConfig.author} (<span class="subscribed__address">{siteConfig.email}</span>):
+          add the address to your contacts so they don’t end up in spam. Every email has an
+          unsubscribe link at the bottom.
+        </p>
       </header>
 
       <section class="subscribed__latest" aria-labelledby="subscribed-latest">
