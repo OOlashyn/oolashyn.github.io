@@ -1,6 +1,12 @@
 ---
 import Logo from '@/components/Logo.astro';
 import { Icon } from 'astro-icon/components';
+
+interface Props {
+  subscribeButton?: boolean;
+}
+
+const { subscribeButton = true } = Astro.props;
 ---
 
 <header class="main-header">
@@ -21,11 +27,13 @@ import { Icon } from 'astro-icon/components';
           <li><a href="/about/">About</a></li>
           <li><a href="/projects/">Projects</a></li>
           <li><a href="/tags/">Tags</a></li>
-          <li class="nav-subscribe-item">
-            <button class="nav-subscribe-btn" id="subscribe-trigger" aria-expanded="false" aria-controls="subscribe-modal">
-              Subscribe
-            </button>
-          </li>
+          {subscribeButton && (
+            <li class="nav-subscribe-item">
+              <button class="nav-subscribe-btn" id="subscribe-trigger" aria-expanded="false" aria-controls="subscribe-modal">
+                Subscribe
+              </button>
+            </li>
+          )}
         </ul>
       </nav>
       <div class="search-icon-container">

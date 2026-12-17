@@ -14,9 +14,11 @@ interface Props {
   image?: string;
   article?: ArticleMeta;
   noindex?: boolean;
+  /** The header's Subscribe button; off on /subscribed/, where the reader just subscribed */
+  subscribeButton?: boolean;
 }
 
-const { title, description, image, article, noindex } = Astro.props;
+const { title, description, image, article, noindex, subscribeButton = true } = Astro.props;
 ---
 
 <!DOCTYPE html>
@@ -26,7 +28,7 @@ const { title, description, image, article, noindex } = Astro.props;
     <a href="#content" class="skip-link visually-hidden">Skip to content</a>
     <div class="page-wrapper">
       <UkraineStrip />
-      <Header />
+      <Header subscribeButton={subscribeButton} />
       <slot />
     </div>
     <NavDrawer />
