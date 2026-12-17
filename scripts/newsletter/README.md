@@ -20,7 +20,8 @@ time to check it in Kit (Send → Broadcasts) and edit or cancel it.
 - No email: `newsletter: { skip: true }`.
 - Each post is emailed once. A pushed fix before the send time updates the scheduled email.
 - Only posts dated on or after `siteConfig.newsletter.since` (the Mailchimp cutover) and at most
-  7 days old are picked up automatically; run the workflow by hand with a slug for anything else.
+  7 days old are picked up automatically. Any of the 10 latest posts can be sent by running the
+  workflow by hand with its slug.
 
 ## One-time setup
 

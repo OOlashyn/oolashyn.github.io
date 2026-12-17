@@ -8,8 +8,8 @@ const posts = defineCollection({
     // A spaced hyphen ("Ep1 - Show only…") becomes a spaced en dash for display, the feed and
     // the page <title>; write titles with a plain hyphen.
     title: z.string().min(1).transform((title) => title.replaceAll(' - ', ' – ')),
-    // Publish date, also the RSS <pubDate>. The newsletter only emails posts dated on or after
-    // siteConfig.newsletter.since, and never the same post twice, so changing it is safe.
+    // Publish date, also the RSS <pubDate>. After a deploy the newsletter emails only posts dated
+    // on or after siteConfig.newsletter.since, and never the same post twice, so changing it is safe.
     date: z.coerce.date(),
 
     // Summary used for the page's meta/OG description, the RSS item description and the

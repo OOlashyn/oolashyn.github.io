@@ -5,8 +5,11 @@ import { siteConfig } from '@/config';
 import { getSocialImageUrl } from '@/data/socialImages';
 import { getPostSlug, getPostUrl, getSortedPosts } from '@/utils';
 
-// Everything the newsletter workflow needs to email new posts as Kit broadcasts, read from the
-// live site after each deploy: posts dated on or after siteConfig.newsletter.since, newest first.
+// Everything the newsletter workflow needs to email posts as Kit broadcasts, read from the live
+// site after each deploy: the latest posts, newest first. The workflow emails only those dated on
+// or after siteConfig.newsletter.since by itself; older ones stay listed so a post can be sent by
+// hand (e.g. a test send).
+const listedPostCount = 10;
 
 // "7 Dec": day and short month in UTC, the way the site and the old Mailchimp emails show dates
 function formatEmailDate(date: Date): string {
@@ -17,10 +20,11 @@ function formatEmailDate(date: Date): string {
 export async function GET(context: APIContext): Promise<Response> {
   const site = context.site ?? new URL(siteConfig.url);
   const { since, sendHour, sendTimeZone, recentCount } = siteConfig.newsletter;
-  const sinceTime = new Date(`${since}T00:00:00Z`).getTime();
   const allPosts = await getSortedPosts();
 
+  // Slicing from the start keeps each index the same as in allPosts, which "recent" relies on
   const posts = allPosts
+    .slice(0, listedPostCount)
     .map((post, index): NewsletterPost => ({
       slug: getPostSlug(post.id),
       title: post.data.title,
@@ -36,8 +40,7 @@ export async function GET(context: APIContext): Promise<Response> {
         title: older.data.title,
         url: new URL(getPostUrl(older.id), site).href,
       })),
-    }))
-    .filter((post) => new Date(post.date).getTime() >= sinceTime);
+    }));
 
   const data: NewsletterData = {
     build: process.env.GITHUB_SHA ?? null,

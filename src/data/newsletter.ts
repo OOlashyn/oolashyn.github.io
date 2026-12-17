@@ -32,7 +32,7 @@ export interface NewsletterData {
   /** Commit the site was built from (GITHUB_SHA in CI), so the workflow can wait for its deploy */
   build: string | null;
   author: string;
-  /** Posts dated before this day are never emailed (YYYY-MM-DD) */
+  /** Posts dated before this day are only emailed when named by hand (YYYY-MM-DD) */
   since: string;
   /** Default send time: the next sendHour:00 in sendTimeZone after the deploy */
   sendHour: number;

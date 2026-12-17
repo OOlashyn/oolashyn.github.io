@@ -208,12 +208,18 @@ async function main(): Promise<void> {
 
   let posts = data.posts;
   if (args.slug) {
+    // Named by hand: any listed post, whatever its date (e.g. a test send of an older post)
     posts = posts.filter((post) => post.slug === args.slug);
-    if (posts.length === 0) throw new Error(`No post "${args.slug}" in /newsletter.json (dated before ${data.since}?)`);
+    if (posts.length === 0) throw new Error(`No post "${args.slug}" among the latest posts in /newsletter.json`);
   } else {
+    // After a deploy: only new posts, from the cutover day on and at most maxPostAgeDays old
+    const sinceTime = new Date(`${data.since}T00:00:00Z`).getTime();
+    const maxAgeMs = maxPostAgeDays * 24 * 60 * 60 * 1000;
     posts = posts.filter((post) => {
+      const time = new Date(post.date).getTime();
+      if (time < sinceTime || now - time > maxAgeMs) return false;
       if (post.skip) report(`"${post.title}": skipped (newsletter.skip)`);
-      return !post.skip && now - new Date(post.date).getTime() <= maxPostAgeDays * 24 * 60 * 60 * 1000;
+      return !post.skip;
     });
   }
 
