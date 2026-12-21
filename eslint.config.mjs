@@ -6,7 +6,9 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist/', '.astro/', 'node_modules/', 'public/', 'src/content/'],
+    // ESLint doesn't read .gitignore. .claude/ holds agent worktrees (full copies of the repo),
+    // which the main checkout would otherwise lint against its own tsconfig.
+    ignores: ['dist/', '.astro/', 'node_modules/', 'public/', 'src/content/', '.claude/'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
