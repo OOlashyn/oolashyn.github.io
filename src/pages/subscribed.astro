@@ -34,10 +34,11 @@ const sendTime = `${sendHour}:00 ${sendCity} time`;
           Thanks for confirming your email. When a new post goes up, it reaches your inbox at the
           next {sendTime}: a short teaser and a link to read it here.
         </p>
+        {/* prettier-ignore */}
         <p class="subscribed__note">
-          Emails come from {siteConfig.author} (
-          <span class="subscribed__address">{siteConfig.email}</span>): add the address to your
-          contacts so they don’t end up in spam. Every email has an unsubscribe link at the bottom.
+          Emails come from {siteConfig.author} (<span class="subscribed__address">{siteConfig.email}</span>):
+          add the address to your contacts so they don’t end up in spam. Every email has an
+          unsubscribe link at the bottom.
         </p>
       </header>
 

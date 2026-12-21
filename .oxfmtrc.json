@@ -8,5 +8,5 @@
   "trailingComma": "all",
   "endOfLine": "lf",
   "astro": true,
-  "ignorePatterns": ["src/content/**", "public/**", "bun.lock", "*.md"]
+  "ignorePatterns": ["src/content/**", "public/**", "bun.lock", "*.md", "scripts/newsletter/*.html"]
 }

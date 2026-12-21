@@ -1,7 +1,8 @@
 name: Deploy Astro to GitHub Pages
 
-# Pushes to master build and deploy. Pull requests into master run the same checks and build,
-# but skip the upload and deploy.
+# Only master deploys: pushes to it, or a manual run with master selected. Pull requests into
+# master, and manual runs on any other branch, run the same checks and build but skip the upload
+# and deploy.
 on:
   push:
     branches: [master]
@@ -12,11 +13,11 @@ on:
 permissions:
   contents: read
 
-# Deploys queue one at a time and are never cancelled; a new push to a pull request cancels
-# that PR's previous run
+# Deploys queue one at a time and are never cancelled; any other run (a pull request, whose ref
+# is refs/pull/N/merge, or another branch) cancels its own previous run
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'pages' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.ref == 'refs/heads/master' && 'pages' || format('ci-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
   build:
@@ -67,13 +68,13 @@ jobs:
         run: bun run build
 
       - name: Upload artifact
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/master'
     needs: build
     runs-on: ubuntu-latest
     permissions:

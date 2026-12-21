@@ -12,8 +12,10 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,
   {
+    // Everything runs on Node at build time (config, scripts, endpoints, .astro frontmatter and
+    // templates) except the <script> blocks below
     languageOptions: {
-      globals: { ...globals.browser, ...globals.node },
+      globals: globals.node,
     },
     rules: {
       'no-console': ['error', { allow: ['warn'] }],
@@ -67,11 +69,23 @@ export default tseslint.config(
   {
     // <script> blocks in .astro files are linted as virtual "File.astro/N_N.ts" files that
     // TypeScript's project doesn't know, and is:inline ones are plain JavaScript.
+    // They run in the browser: browser globals only, and Node's are refused by name, because
+    // no-undef is off for TypeScript and astro check's types include Node's.
     files: ['**/*.astro/*.ts'],
     ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      ...tseslint.configs.disableTypeChecked.languageOptions,
+      globals: globals.browser,
+    },
     rules: {
       ...tseslint.configs.disableTypeChecked.rules,
       '@typescript-eslint/explicit-function-return-type': 'off',
+      'no-restricted-globals': [
+        'error',
+        ...['process', 'Buffer', 'require', 'module', '__dirname', '__filename', 'global'].map(
+          (name) => ({ name, message: `${name} is Node-only: this script runs in the browser.` }),
+        ),
+      ],
     },
   },
 );

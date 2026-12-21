@@ -214,6 +214,14 @@ Check every visual or interaction change in a browser, not just with `check` and
 - **Oxfmt runs with `--threads=1`** (in the `format` scripts). With several threads it
   segfaults about one run in four while formatting `.astro` files (oxfmt 0.82), after reporting
   success, which fails CI at random. Use the scripts rather than calling `oxfmt` directly.
+- **`@astrojs/compiler-rs` is pinned to the version Astro uses** (devDependency, needed by Oxfmt
+  for `.astro` files). When it differs from Astro's, bun installs a second WebAssembly runtime
+  and `astro check` crashes. Bump it together with `astro`, to the version in
+  `node_modules/astro/package.json`, and run `bun run check` and `bun run format:check` after.
+- **Oxfmt can add visible spaces in `.astro` text**: it may break a line between text and an
+  inline tag, e.g. `(` and `<span>`. Read the diff of reformatted templates; where the break
+  matters, put `{/* prettier-ignore */}` before the element, as in `subscribed.astro` (an HTML
+  `<!-- prettier-ignore -->` comment works too, but ships in the page).
 - **`EBUSY: resource busy or locked`** on Windows: run `bun run clean-vite` (an editor or a
   running server is holding the Vite cache).
 
@@ -223,8 +231,9 @@ Check every visual or interaction change in a browser, not just with `check` and
 
 - `.github/workflows/deploy.yml`: `bun install --frozen-lockfile` → `format:check` → `check` →
   `lint` → `build`. Lint runs after `check`, which generates the Astro types the typed rules
-  read. On push to `master` (or manually) it then deploys `dist/` to Pages; on pull requests
-  into `master` it stops after the build, so a PR shows the same failures a deploy would.
+  read. Only runs on `master` (a push, or a manual run with `master` selected) then deploy
+  `dist/` to Pages; pull requests into `master` and manual runs on other branches stop after the
+  build, so a PR shows the same failures a deploy would.
 - An unformatted file, a type or lint error, or a `bun.lock` out of sync with `package.json`
   fails the run. Commit `bun.lock` with any `package.json` change.
 - After a successful deploy (never after a PR run), `newsletter.yml` schedules Kit broadcasts
