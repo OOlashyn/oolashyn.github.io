@@ -42,6 +42,23 @@ export async function getSortedPosts(): Promise<CollectionEntry<'posts'>[]> {
 }
 
 /**
+ * Get the parts of a series, oldest first: the order they're numbered and read in.
+ */
+export async function getSeriesPosts(series: string): Promise<CollectionEntry<'posts'>[]> {
+  const posts = await getCollection('posts', (post) => post.data.series === series);
+  return posts.sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+}
+
+/**
+ * A part's title without the series name in front ("Server Logic in Practice: Custom APIs"
+ * becomes "Custom APIs"), for places that already name the series. Other titles are unchanged.
+ */
+export function getSeriesPartTitle(title: string, series: string): string {
+  const prefix = `${series}:`;
+  return title.startsWith(prefix) ? title.slice(prefix.length).trim() : title;
+}
+
+/**
  * Estimate a post's reading time in whole minutes (at least 1) from its Markdown/MDX source.
  * Prose (link text included) counts by words; fenced code blocks count by lines, capped per
  * block (src/data/readingTime.ts). MDX imports and JSX tags aren't read, so they don't count.

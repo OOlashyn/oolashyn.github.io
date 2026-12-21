@@ -28,6 +28,7 @@ const { Content, headings } = await render(post);
   img={post.data.img}
   image={getSocialImageUrl('og', post.id)}
   tags={post.data.tags}
+  series={post.data.series}
   readingTime={getReadingTime(post.body ?? '')}
   headings={headings}
   url={Astro.url.pathname}

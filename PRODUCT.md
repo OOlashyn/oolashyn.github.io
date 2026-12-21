@@ -29,13 +29,15 @@ documentation.
 - Readers land on a single post from search or a shared link, often mid-task, and copy code.
 - Posts reach readers through link previews (LinkedIn, X, Mastodon), RSS and a Kit
   newsletter (a teaser per post, scheduled for the next morning), so each post needs share images that stand on their own.
-- Some posts form series (for example "Server Logic in Practice").
+- Some posts form series (for example "Server Logic in Practice"), set by the `series`
+  frontmatter field; the post page numbers the parts and lists them after the post.
 
 ## Capabilities and Constraints
 
 - Astro static site on GitHub Pages; posts are Markdown/MDX in `src/content/posts/`.
 - About 64 posts since 2019, most tagged PowerPages or PCF; others PowerPlatform, PowerAutomate,
-  Azure, AI, Astro, WebDevelopment, TypeScript, PowerWheel.
+  Azure, AI, Astro, WebDevelopment, TypeScript, PowerWheel. Narrower tags group posts within
+  those: ServerLogic, ALM, Tooling (the author's own tools), ReleaseWave.
 - Share images are generated at build time: `/og/<slug>.jpg` (1200×630) and `/rss/<slug>.jpg`
   (600×400, the size the newsletter layout expects). Their URLs must stay stable.
 - Every post has a cover photo (`img:`) that shows what the post is about; generated abstract

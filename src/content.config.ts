@@ -45,6 +45,11 @@ const posts = defineCollection({
 
       tags: z.array(z.string()).default([]),
 
+      // Series name, the same in every part, e.g. "Server Logic in Practice". Parts are numbered
+      // by date, so a new part only needs the name. The post page shows "Part n of m" over the
+      // title and lists the parts after the post (SeriesNav.astro).
+      series: z.string().trim().min(1).optional(),
+
       // The newsletter email for this post, a scheduled Kit broadcast (src/pages/newsletter.json.ts).
       // sendAt: when to send it, e.g. "2026-12-18 09:00 -0500"; without it the email goes out at the
       // next siteConfig.newsletter.sendHour after the deploy. skip: never email this post.

@@ -46,6 +46,32 @@
   text-wrap: pretty;
 }
 
+// Meta, a step under the lede: the name links to About. Neutral at rest (One Ink Rule), so the
+// underline, in the text colour at half strength, is what marks it as a link.
+.home-intro__byline {
+  margin: var(--space-2) 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--meta-text-color);
+  text-wrap: pretty;
+
+  a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 50%, transparent);
+    text-underline-offset: 0.2em;
+    transition:
+      color 0.2s ease,
+      text-decoration-color 0.2s ease;
+
+    &:hover {
+      color: var(--accent);
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
 // The newest post: image beside the text on wide screens, above it on narrow ones
 .hero-post {
   position: relative;

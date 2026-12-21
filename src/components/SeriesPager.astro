@@ -1,0 +1,43 @@
+---
+// The previous and next parts of a series, right after the post's text (PostLayout.astro), so
+// a reader who finishes Part 2 sees Part 3 before the blocks after the post. The full list of
+// parts stays in SeriesNav.astro after the appeal. The first part has only "next", the last
+// only "previous".
+import type { CollectionEntry } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+import { getPostUrl, getSeriesPartTitle } from '@/utils';
+
+interface Props {
+  series: string;
+  parts: CollectionEntry<'posts'>[];
+  // This post's number in the series, from 1
+  part: number;
+}
+
+const { series, parts, part } = Astro.props;
+const previous = parts[part - 2];
+const next = parts[part];
+---
+
+<nav class="series-pager" aria-label={`${series}: other parts`} data-pagefind-ignore>
+  {previous && (
+    <a
+      class="series-pager__link series-pager__link--previous"
+      href={getPostUrl(previous.id)}
+      rel="prev"
+    >
+      <span class="series-pager__label">
+        <Icon name="lucide:arrow-left" aria-hidden="true" /> Part {part - 1}
+      </span>
+      <span class="series-pager__title">{getSeriesPartTitle(previous.data.title, series)}</span>
+    </a>
+  )}
+  {next && (
+    <a class="series-pager__link series-pager__link--next" href={getPostUrl(next.id)} rel="next">
+      <span class="series-pager__label">
+        Part {part + 1} <Icon name="lucide:arrow-right" aria-hidden="true" />
+      </span>
+      <span class="series-pager__title">{getSeriesPartTitle(next.data.title, series)}</span>
+    </a>
+  )}
+</nav>

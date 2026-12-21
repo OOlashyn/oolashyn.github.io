@@ -199,7 +199,8 @@ difference: Geist headings at 600 over Inter at 400. Small interface labels go t
 - **Body** (400, 1.125rem, 1.7, max 40rem): post text. Interface text is 1rem / 1.5.
 - **Label** (700, 0.875rem, 1.4): rail labels ("Tags", "Share"), buttons (0.9375rem), small
   headings in chrome.
-- **Meta** (400, 0.875–0.9375rem, Pencil Grey): dates, reading time.
+- **Meta** (400, 0.875–0.9375rem, Pencil Grey): dates, reading time, the home page byline (the name only, linked to About) and
+  the series line over a post title (600).
 - **Code** (Geist Mono, 0.9375rem): one step under body, with room for long lines.
 
 Headings use `text-wrap: balance`; paragraphs and list items use `text-wrap: pretty`.
@@ -307,6 +308,16 @@ rather than moving things.
   transitions.
 - **Mobile:** a drawer from the side with an overlay shadow; swiped closed with native scroll
   snap.
+
+### Series
+
+A series post shows its part in meta text over the title, linked to the list: "Part n of m", or
+"Series name · Part n of m" when the title doesn't already start with the name. Right after the
+text, under a hairline, come the previous and next parts (a meta "Part n" label with an arrow
+over the part's title; one column on phones). After the Ukraine appeal comes a numbered list of
+every part, text only, under the series name as its heading, in the same hairline-ruled box as
+"Read next". The part being read is graphite with "(reading now)", not a link. No label sits
+above the heading.
 
 ### Code blocks
 

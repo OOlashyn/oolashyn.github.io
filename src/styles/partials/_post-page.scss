@@ -12,8 +12,10 @@
   overflow: hidden;
 
   // Only the bottom of the cover fades into the page, so the title can sit over it with no
-  // card behind: the image itself fades (a mask) onto the box's page colour, about 85% page
-  // colour where the title starts, for contrast on busy covers. A gradient laid over the image
+  // card behind: the image itself fades (a mask) onto the box's page colour. The series line
+  // ("Part 2 of 3") sits over the last 15% of the cover (87-98% of its height on a phone,
+  // 92-98% on a laptop) in small meta text, so by 85% the image is under 10%: legible on busy,
+  // dark covers, and the fade still starts at 55%. A gradient laid over the image
   // left a hairline: the image's bottom edge sits on a fractional pixel and one row of it
   // showed below the overlay's end (light-theme stops in _theme.scss).
   .cover-image {
@@ -21,7 +23,13 @@
     height: 100%;
     width: 100%;
     object-fit: cover;
-    mask-image: linear-gradient(to bottom, #000 55%, rgb(0 0 0 / 0.45) 80%, transparent);
+    mask-image: linear-gradient(
+      to bottom,
+      #000 55%,
+      rgb(0 0 0 / 0.4) 74%,
+      rgb(0 0 0 / 0.08) 85%,
+      transparent 95%
+    );
   }
 
   // On a phone, so the title and the first paragraph show on the first screen (45svh left about
@@ -145,6 +153,33 @@ $measure: 40rem;
     margin: 0 0 var(--space-3);
     // "Back to top" in the rail lands here, with some room above
     scroll-margin-top: var(--space-6);
+  }
+
+  // Series part over the title (PostLayout.astro): meta, like the date. "Part n of m", after the
+  // series name when the title doesn't start with it; the link jumps to the list of parts.
+  .page-series {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-heading);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--meta-text-color);
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+      // The text colour at half strength: visible at rest, still neutral (One Ink Rule)
+      text-decoration-color: color-mix(in oklab, currentColor 50%, transparent);
+      text-underline-offset: 0.2em;
+      transition:
+        color 0.2s ease,
+        text-decoration-color 0.2s ease;
+
+      &:hover {
+        color: var(--accent);
+        text-decoration-color: currentColor;
+      }
+    }
   }
 
   // Date and reading time, each with a decorative icon
