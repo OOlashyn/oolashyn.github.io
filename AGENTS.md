@@ -65,10 +65,10 @@ scripts/newsletter/   # Kit broadcast scheduler, run by .github/workflows/newsle
 
 Oxfmt owns formatting (`.ts`, `.mjs`, `.astro`, `.scss`, JSON, YAML; not Markdown). ESLint
 enforces, in `.ts` files, `.astro` frontmatter and `<script>` blocks: the `@/` alias instead of
-`../` imports,
-`import type`, no `any`, explicit return types (not in `<script>` blocks), `?.` and `??`
-(`||` stays allowed for strings, where an empty string falls back on purpose), and
-`console.warn` as the only console call (outside `scripts/`, which print to the terminal). Don't disable a rule without a comment saying why.
+`../` imports, `import type`, no `any`, explicit return types (not in `<script>` blocks), `?.`
+and `??` (`||` stays allowed for strings, where an empty string falls back on purpose), and
+`console.warn` as the only console call (outside `scripts/`, which print to the terminal).
+Don't disable a rule without a comment saying why.
 
 What the tools don't check:
 
