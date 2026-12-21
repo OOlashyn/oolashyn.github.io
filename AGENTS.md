@@ -231,8 +231,8 @@ Check every visual or interaction change in a browser, not just with `check` and
 
 - `.github/workflows/deploy.yml`: `bun install --frozen-lockfile` → `format:check` → `check` →
   `lint` → `build`. Lint runs after `check`, which generates the Astro types the typed rules
-  read. Only runs on `master` (a push, or a manual run with `master` selected) then deploy
-  `dist/` to Pages; pull requests into `master` and manual runs on other branches stop after the
+  read. Then, on `master` only (a push, or a manual run with `master` selected), it deploys
+  `dist/` to Pages. Pull requests into `master` and manual runs on other branches stop after the
   build, so a PR shows the same failures a deploy would.
 - An unformatted file, a type or lint error, or a `bun.lock` out of sync with `package.json`
   fails the run. Commit `bun.lock` with any `package.json` change.
