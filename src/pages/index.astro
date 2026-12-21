@@ -22,6 +22,11 @@ const lastPage = Math.ceil(rest.length / siteConfig.postsPerPage);
   <header class="home-intro">
     <h1 class="home-intro__title">{siteConfig.tagline}</h1>
     <p class="home-intro__lede">{siteConfig.intro}</p>
+    {/* Who writes it, for readers arriving from a shared link who don't know the name yet.
+       Just the name: the credentials are on About, where it links. */}
+    <p class="home-intro__byline">
+      By <a href="/about/">{siteConfig.author}</a>
+    </p>
   </header>
   <HeroPost post={heroPost} />
   <ol class="post-list">

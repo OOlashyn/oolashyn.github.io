@@ -1,0 +1,44 @@
+---
+// Every part of a series after the post (PostLayout.astro), oldest first, so a reader who
+// landed on Part 2 from search can start at Part 1 or go on to the next one. The post being
+// read is marked, not linked. Titles drop the series name when they start with it
+// ("Server Logic in Practice: Custom APIs" reads "Custom APIs" under that heading).
+import type { CollectionEntry } from 'astro:content';
+import { formatPostDate, getPostUrl, getSeriesPartTitle } from '@/utils';
+
+interface Props {
+  series: string;
+  parts: CollectionEntry<'posts'>[];
+}
+
+const { series, parts } = Astro.props;
+---
+
+<nav class="series-nav" id="series" aria-labelledby="series-nav-title" data-pagefind-ignore>
+  <h2 class="series-nav__heading" id="series-nav-title">
+    {series}
+  </h2>
+  <ol class="series-nav__list">
+    {parts.map((post, index) => {
+      const current = getPostUrl(post.id) === Astro.url.pathname;
+      return (
+        <li class="series-nav__item">
+          <span class="series-nav__part">Part {index + 1}</span>
+          {current ? (
+            <span class="series-nav__title" aria-current="page">
+              {getSeriesPartTitle(post.data.title, series)}{' '}
+              <span class="series-nav__current">(reading now)</span>
+            </span>
+          ) : (
+            <a class="series-nav__title" href={getPostUrl(post.id)}>
+              {getSeriesPartTitle(post.data.title, series)}
+            </a>
+          )}
+          <time class="series-nav__date" datetime={post.data.date.toISOString()}>
+            {formatPostDate(post.data.date)}
+          </time>
+        </li>
+      );
+    })}
+  </ol>
+</nav>

@@ -4,6 +4,8 @@ import Footer from '@/components/Footer.astro';
 import UkraineAppeal from '@/components/UkraineAppeal.astro';
 import Newsletter from '@/components/Newsletter.astro';
 import ReadNext from '@/components/ReadNext.astro';
+import SeriesNav from '@/components/SeriesNav.astro';
+import SeriesPager from '@/components/SeriesPager.astro';
 import Giscus from '@/components/Giscus.astro';
 import CopyCode from '@/components/CopyCode.astro';
 import PostTools from '@/components/PostTools.astro';
@@ -11,7 +13,7 @@ import ImageZoom from '@/components/ImageZoom.astro';
 import CoverImage from '@/components/CoverImage.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 import { Icon } from 'astro-icon/components';
-import { formatPostDate, getTagUrl } from '@/utils';
+import { formatPostDate, getPostUrl, getSeriesPosts, getTagUrl } from '@/utils';
 import type { ImageMetadata, MarkdownHeading } from 'astro';
 
 interface Props {
@@ -21,6 +23,7 @@ interface Props {
   img?: ImageMetadata;
   image?: string;
   tags?: string[];
+  series?: string;
   readingTime: number;
   headings?: MarkdownHeading[];
   url: string;
@@ -33,12 +36,20 @@ const {
   img,
   image,
   tags = [],
+  series,
   readingTime,
   headings = [],
   url,
 } = Astro.props;
 const fullUrl = new URL(url, Astro.site).href;
 const dateStr = formatPostDate(date);
+// Parts of the series this post belongs to, oldest first, and this post's number in it
+const seriesParts = series ? await getSeriesPosts(series) : [];
+const seriesPart = seriesParts.findIndex((post) => getPostUrl(post.id) === url) + 1;
+const inSeries = series !== undefined && seriesPart > 0 && seriesParts.length > 1;
+// The title usually starts with the series name ("Server Logic in Practice: Custom APIs"); then
+// the line over it gives only the part, so the name isn't read twice
+const titleNamesSeries = series !== undefined && title.startsWith(`${series}:`);
 ---
 
 <BaseLayout
@@ -66,6 +77,19 @@ const dateStr = formatPostDate(date);
               class="header-page"
               data-pagefind-meta={`datetime:${date.toISOString().slice(0, 10)}`}
             >
+              {inSeries && (
+                <p class="page-series" data-pagefind-ignore>
+                  {titleNamesSeries ? (
+                    <a href="#series">
+                      Part {seriesPart} of {seriesParts.length}
+                    </a>
+                  ) : (
+                    <>
+                      <a href="#series">{series}</a> · Part {seriesPart} of {seriesParts.length}
+                    </>
+                  )}
+                </p>
+              )}
               <h1 class="page-title" id="post-title" tabindex="-1">
                 {title}
               </h1>
@@ -82,6 +106,9 @@ const dateStr = formatPostDate(date);
             </div>
             <TableOfContents headings={headings} />
             <slot />
+            {series && inSeries && (
+              <SeriesPager series={series} parts={seriesParts} part={seriesPart} />
+            )}
             {/* Reading tools and tags. Wide screens: a sticky rail left of the post (mirroring the
                TOC on the right) with share, copy link, tags, time left and back to top.
                Narrower: a row after the post with tags, share and copy link; the sticky TOC bar
@@ -187,7 +214,8 @@ const dateStr = formatPostDate(date);
              The appeal comes first (it must stay urgent), then the next thing to read. */}
           <div class="post-end">
             <UkraineAppeal />
-            <ReadNext tags={tags} />
+            {series && inSeries && <SeriesNav series={series} parts={seriesParts} />}
+            <ReadNext tags={tags} exclude={seriesParts.map((post) => getPostUrl(post.id))} />
             <Newsletter />
             <Giscus />
           </div>

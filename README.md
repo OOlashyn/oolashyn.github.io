@@ -52,6 +52,14 @@ tags: ['PowerPages']
   `newsletter: { skip: true }` never emails the post. Each post is emailed once.
 - `newsletter: { previewText: "…" }` (optional, at most 150 characters) is the line inboxes show
   after the subject; without it, the description is shortened to fit.
+- `series: Server Logic in Practice` (optional) makes the post part of a series: give every
+  part the same name. Parts are numbered by date; the post page shows "Part n of m" over the
+  title, links the previous and next parts right after the text, and lists every part after the
+  Ukraine appeal. Start the title with the series name and a colon ("Server Logic in Practice:
+  Custom APIs"): those places then show the part's title without it.
+- Tags: one broad tag (`PowerPages`, `PCF`, `PowerPlatform`, ...) plus, where one fits, a narrower
+  one (`ServerLogic`, `ALM`, `Tooling`, `ReleaseWave`, `WebDevelopment`, ...). "Read next" ranks
+  posts by shared tags, so the narrower tag is what makes it pick related posts.
 - The frontmatter is validated by the schema in `src/content.config.ts`; the build fails with a
   clear message if a field is missing or wrong.
 

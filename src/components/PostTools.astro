@@ -32,9 +32,12 @@
   const within = (el: Element, selector: string): Element[] =>
     el.matches(selector) ? [el] : [...el.querySelectorAll(selector)];
   const blocks = [...(article?.children ?? [])]
-    // Rendered blocks of the post only: not scripts or hidden elements, nor the title, TOC or rail
+    // Rendered blocks of the post only: not scripts or hidden elements, nor the title, TOC, rail
+    // or the links to other parts of a series
     .filter(
-      (el) => el.getClientRects().length > 0 && !el.matches('.header-page, .post-toc, .post-meta'),
+      (el) =>
+        el.getClientRects().length > 0 &&
+        !el.matches('.header-page, .post-toc, .post-meta, .series-pager'),
     )
     .map((el) => {
       const unread = within(

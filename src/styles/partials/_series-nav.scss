@@ -1,0 +1,136 @@
+@use 'breakpoints' as *;
+
+// The parts of a series after the post (SeriesNav.astro): a numbered list in the same box as
+// "Read next" (a hairline under it), text only. The post being read is graphite, not a link.
+
+.series-nav {
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--post-page-footer);
+  // The series line over the title jumps here; leave room above, as the title has
+  scroll-margin-top: var(--space-6);
+}
+
+// Same size as "Read next" just below it
+.series-nav .series-nav__heading {
+  margin: 0 0 var(--space-4);
+  font-size: 1.375rem;
+}
+
+.series-nav__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Part number, then the title with the date under it. The number column is as wide as its
+// longest label, so phones keep the width for the titles.
+.series-nav__item {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--space-4);
+  align-items: baseline;
+  line-height: 1.4;
+}
+
+.series-nav__part {
+  grid-row: span 2;
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--meta-text-color);
+}
+
+.series-nav__title {
+  font-weight: 600;
+  text-wrap: pretty;
+}
+
+a.series-nav__title {
+  color: var(--card-title-color);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--accent-hover);
+  }
+}
+
+// Kept on one line with the end of the title rather than split across two
+.series-nav__current {
+  font-weight: 400;
+  color: var(--meta-text-color);
+  white-space: nowrap;
+}
+
+.series-nav__date {
+  font-size: 0.875rem;
+  color: var(--meta-text-color);
+}
+
+// Previous and next part, right after the post's text (SeriesPager.astro): two links on one
+// row, previous on the left and next on the right, each a meta label over the part's title.
+// A hairline above sets them apart from the last paragraph. One column on phones.
+.series-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-5);
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--post-page-footer);
+
+  @media (max-width: $bp-phone) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.series-pager__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  color: var(--card-title-color);
+  line-height: 1.35;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--accent-hover);
+  }
+}
+
+// Next stays on the right when it is the only link (the first part)
+.series-pager__link--next {
+  grid-column: -2;
+  align-items: flex-end;
+  text-align: end;
+
+  @media (max-width: $bp-phone) {
+    grid-column: auto;
+    align-items: flex-start;
+    text-align: start;
+  }
+}
+
+.series-pager__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--meta-text-color);
+
+  svg {
+    flex: none;
+    width: 1em;
+    height: 1em;
+  }
+}
+
+.series-pager__title {
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-wrap: pretty;
+}

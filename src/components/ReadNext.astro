@@ -2,16 +2,18 @@
 // "Read next" after a post (PostLayout.astro): the two posts that share the most tags with it,
 // newest first among equals, so a post with no shared tags falls back to the latest ones. Each
 // is a row with a thumbnail, date and title; the title link covers the row (see
-// _read-next.scss).
+// _read-next.scss). Posts in `exclude` (the other parts of a series, listed just above by
+// SeriesNav.astro) are left out so the same post isn't offered twice.
 import type { CollectionEntry } from 'astro:content';
 import { formatPostDate, getPostUrl, getSortedPosts } from '@/utils';
 import CoverImage from '@/components/CoverImage.astro';
 
 interface Props {
   tags: string[];
+  exclude?: string[];
 }
 
-const { tags } = Astro.props;
+const { tags, exclude = [] } = Astro.props;
 
 const countSharedTags = (post: CollectionEntry<'posts'>): number =>
   (post.data.tags ?? []).filter((tag) => tags.includes(tag)).length;
@@ -19,7 +21,10 @@ const countSharedTags = (post: CollectionEntry<'posts'>): number =>
 // getSortedPosts() is newest first; the index keeps that order among posts with as many shared
 // tags. Skip the post being read so it never links to itself.
 const readNext = (await getSortedPosts())
-  .filter((post) => getPostUrl(post.id) !== Astro.url.pathname)
+  .filter((post) => {
+    const postUrl = getPostUrl(post.id);
+    return postUrl !== Astro.url.pathname && !exclude.includes(postUrl);
+  })
   .map((post, index) => ({ post, index, shared: countSharedTags(post) }))
   .sort((a, b) => b.shared - a.shared || a.index - b.index)
   .slice(0, 2)
