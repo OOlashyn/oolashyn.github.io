@@ -170,8 +170,10 @@ A monochrome notebook with a single violet ink, tuned separately for light and d
 ### Named Rules
 
 **The One Ink Rule.** Violet means "you can act on this" (or "this is the brand mark"). Dates,
-tags at rest, labels and decoration stay neutral; tags and secondary links turn violet only on
-hover.
+labels and decoration stay neutral, and so do tag links in post lists, which turn violet only on
+hover, like secondary links. Tag chips (About, projects, the reading-tools rail) are the one
+tinted exception: a faint violet fill (8%) and border (35%) at rest, with neutral text that turns
+violet on hover where the chip is a link.
 
 **The No New Hue Rule.** Callouts and states are tints of violet or neutrals, never a new
 colour: "Important" is violet at 7% over the page with a 35% border, "Update" is card paper.
@@ -231,8 +233,9 @@ on `html` or `:root`: the reader's text size moves the whole layout.
 
 ## Elevation & Depth
 
-Content is flat. Only chrome lifts: the header, the table of contents bar, and overlays (the nav
-drawer, dialogs, image zoom). In the light theme, shadows are soft, layered and tinted with the
+Content is flat. Only chrome lifts: the header, the table of contents bar, and two overlays
+(the nav drawer and image zoom). Dialogs (the subscribe modal, search) sit on a dimmed backdrop
+with a hairline border and no shadow. In the light theme, shadows are soft, layered and tinted with the
 brand hue; in the dark theme their colour is transparent and surfaces get a hairline border
 instead.
 
@@ -241,8 +244,8 @@ instead.
 - **Small** (`--shadow-sm`): the header and the TOC bar.
 - **Medium** (`--shadow-md`) and **Large** (`--shadow-lg`): defined for lifted panels but
   currently unused.
-- **Overlay** (`--shadow-overlay`, `0 0 40px` black at 30%): the drawer, dialogs and image
-  zoom, in both themes.
+- **Overlay** (`--shadow-overlay`, `0 0 40px` black at 30%): the drawer and image zoom, in
+  both themes.
 
 ### Named Rules
 
@@ -253,14 +256,16 @@ floats over content.
 
 ## Shapes
 
-Gently rounded, never pill-shaped except where a shape is genuinely round:
+Gently rounded. Pills are kept for a few named cases (see Full below):
 
 - **Small** (0.25rem): buttons, inputs, the skip link.
 - **Medium** (0.5rem): blocks inside content (code, callouts, TOC, thumbnails, search results).
 - **Large** (1rem): cards and dialogs.
 - **Extra large** (1.5rem): large decorative shapes (the about-page portrait and the violet
   frame offset behind it).
-- **Full** (999px): circular controls only (the image-zoom close button).
+- **Full** (999px): the image-zoom close button, tag chips (About, projects, the reading-tools
+  rail), the reading progress line, and one button: the About page's "Get in touch" call to
+  action. Don't add new pills beyond these.
 
 Borders are 1px hairlines. Joined controls (email field plus submit button) share one radius
 across the pair.
@@ -272,7 +277,7 @@ rather than moving things.
 
 ### Buttons
 
-- **Shape:** small radius (0.25rem).
+- **Shape:** small radius (0.25rem); the About page's call to action is the one pill exception.
 - **Primary:** Deep Ink fill, white Geist label at 700; 0.4rem × 1.1rem in the header, larger
   in forms.
 - **Hover / Focus:** fill deepens over 0.2s ease; focus shows the site-wide 2px accent ring,
@@ -327,7 +332,7 @@ purpose and keeps its colours in both themes.
 
 ### Don't:
 
-- **Don't** introduce a second accent hue, or colour dates, labels or tags at rest.
+- **Don't** introduce a second accent hue, or colour dates, labels or tag text at rest.
 - **Don't** give a surface both a shadow and a border.
 - **Don't** put post content in a card.
 - **Don't** use Microsoft product logos as decoration.

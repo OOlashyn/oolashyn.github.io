@@ -12,8 +12,10 @@ const posts = defineCollection({
         .string()
         .min(1)
         .transform((title) => title.replaceAll(' - ', ' – ')),
-      // Publish date, also the RSS <pubDate>. After a deploy the newsletter emails only posts dated
-      // on or after siteConfig.newsletter.since, and never the same post twice, so changing it is safe.
+      // Publish date, also the RSS <pubDate>. Don't change it once published: after a deploy the
+      // newsletter emails posts dated within the last 7 days (and on or after
+      // siteConfig.newsletter.since) that it hasn't emailed yet, so an older post re-dated into
+      // that window gets emailed. A post already emailed isn't sent again.
       date: z.coerce.date(),
 
       // Summary used for the page's meta/OG description, the RSS item description and the

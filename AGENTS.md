@@ -65,9 +65,11 @@ scripts/newsletter/   # Kit broadcast scheduler, run by .github/workflows/newsle
 
 Oxfmt owns formatting (`.ts`, `.mjs`, `.astro`, `.scss`, JSON, YAML; not Markdown). ESLint
 enforces, in `.ts` files, `.astro` frontmatter and `<script>` blocks: the `@/` alias instead of
-`../` imports, `import type`, no `any`, explicit return types (not in `<script>` blocks), `?.`
-and `??` (`||` stays allowed for strings, where an empty string falls back on purpose), and
-`console.warn` as the only console call (outside `scripts/`, which print to the terminal).
+`../` imports, `import type`, no `any`, `console.warn` as the only console call (outside
+`scripts/`, which print to the terminal) and, in `<script>` blocks, no Node-only globals. In
+`.ts` files and frontmatter only (the typed rules can't see `<script>` blocks) it also wants
+explicit return types and `?.` and `??` (`||` stays allowed for strings, where an empty string
+falls back on purpose); write `<script>` blocks the same way by hand.
 Don't disable a rule without a comment saying why.
 
 What the tools don't check:
@@ -197,14 +199,16 @@ Check every visual or interaction change in a browser, not just with `check` and
   component to `feedCallouts`.
 - **Raw `<img>` in MDX** isn't processed by `rehypeImageSize`: set `width`/`height` by hand.
 - **Never change the slug or `date` of a published post.** After a deploy, the newsletter
-  workflow emails every post from the last 7 days that has no Kit broadcast marked with its slug,
-  so a new slug emails the post again, and an older post dated into that window gets emailed.
+  workflow emails every post dated within the last 7 days, and on or after
+  `siteConfig.newsletter.since`, that has no Kit broadcast marked with its slug. So a new slug
+  emails the post again, and an older post re-dated into that window gets emailed.
   Share and feed URLs also depend on the slug. Use `newsletter: { skip: true }` to never email a
   post.
 - **Values repeated outside Sass** must change together: `$toc-sidebar-min` (80em, `_toc.scss`)
   is also in the `matchMedia` call in `TableOfContents.astro`; `$bp-card` (37.5em) and
   `$bp-tablet` (48em) are also in the image `sizes` attributes in `PostCard.astro` and
-  `HeroPost.astro`.
+  `HeroPost.astro`, and `$bp-tablet` is in the `matchMedia('(max-width: 768px)')` call in
+  `HeaderInteractions.astro` (as px).
 - **Frontmatter fields that look redundant aren't:** `description` (SEO, RSS, the newsletter
   teaser) vs `cardDescription` (post cards) vs `newsletter.previewText` (the 150-character inbox
   line); `img` (site cover) vs `image` (hand-made RSS/newsletter image at a stable URL, used by
