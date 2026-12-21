@@ -40,8 +40,10 @@ export function renderEmailBody(post: NewsletterPost, data: NewsletterData): str
   const title = escapeHtml(post.title);
 
   const recent = post.recent
-    .map((link) =>
-      `<a href="${escapeHtml(link.url)}" style="color: ${colors.link}; text-decoration: underline;">${escapeHtml(link.title)}</a>`)
+    .map(
+      (link) =>
+        `<a href="${escapeHtml(link.url)}" style="color: ${colors.link}; text-decoration: underline;">${escapeHtml(link.title)}</a>`,
+    )
     .join('<br />');
 
   return [
@@ -59,9 +61,9 @@ export function renderEmailBody(post: NewsletterPost, data: NewsletterData): str
     '</td></tr></table>',
     ...(recent
       ? [
-        `<p style="margin: 36px 0 6px; font-family: ${font}; font-size: 14px; font-weight: 700; color: ${colors.heading};">Recent Articles:</p>`,
-        `<p style="margin: 0; font-family: ${font}; font-size: 15px; line-height: 1.8; color: ${colors.text};">${recent}</p>`,
-      ]
+          `<p style="margin: 36px 0 6px; font-family: ${font}; font-size: 14px; font-weight: 700; color: ${colors.heading};">Recent Articles:</p>`,
+          `<p style="margin: 0; font-family: ${font}; font-size: 15px; line-height: 1.8; color: ${colors.text};">${recent}</p>`,
+        ]
       : []),
   ].join('\n');
 }

@@ -12,9 +12,8 @@ const { text } = Astro.props;
 
 <div class="callout callout--update">
   <p class="callout__label">
-    <Icon name="lucide:history" aria-hidden="true" />Update
+    <Icon name="lucide:history" aria-hidden="true" />
+    Update
   </p>
-  <div class="callout__body">
-    {text ? <Fragment set:html={text} /> : <slot />}
-  </div>
+  <div class="callout__body">{text ? <Fragment set:html={text} /> : <slot />}</div>
 </div>

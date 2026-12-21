@@ -42,7 +42,9 @@ const entries = headings
             {children.length > 0 && (
               <ol>
                 {children.map((child) => (
-                  <li><a href={`#${child.slug}`}>{child.text}</a></li>
+                  <li>
+                    <a href={`#${child.slug}`}>{child.text}</a>
+                  </li>
                 ))}
               </ol>
             )}
@@ -103,9 +105,13 @@ const entries = headings
   details?.addEventListener('toggle', () => {
     if (details.open) openedAt = scrollY;
   });
-  addEventListener('scroll', () => {
-    if (isOpenBar() && Math.abs(scrollY - openedAt) > innerHeight) closeBar();
-  }, { passive: true });
+  addEventListener(
+    'scroll',
+    () => {
+      if (isOpenBar() && Math.abs(scrollY - openedAt) > innerHeight) closeBar();
+    },
+    { passive: true },
+  );
 
   const links = [...(toc?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
   const currentLabel = toc?.querySelector<HTMLElement>('.post-toc__current');
@@ -114,11 +120,13 @@ const entries = headings
     // the first link from the top of the page). The highlight in _toc.scss waits for this class.
     // Later sections are taken as the scrollspy marks them: it moves on while the next heading is
     // still low on the screen, and testing those headings too would blank the label mid-section.
-    const heading = candidate instanceof HTMLAnchorElement
-      ? document.getElementById(decodeURIComponent(candidate.hash.slice(1)))
-      : null;
-    const reached = heading !== null
-      && (candidate !== links[0] || heading.getBoundingClientRect().top < innerHeight / 2);
+    const heading =
+      candidate instanceof HTMLAnchorElement
+        ? document.getElementById(decodeURIComponent(candidate.hash.slice(1)))
+        : null;
+    const reached =
+      heading !== null &&
+      (candidate !== links[0] || heading.getBoundingClientRect().top < innerHeight / 2);
     const current = reached ? candidate : null;
     toc?.classList.toggle('post-toc--reached', reached);
 
@@ -139,10 +147,14 @@ const entries = headings
     // Some scrolls end without a scrollend (scrollIntoView, a restored position on reload): also
     // sync shortly after scrolling stops
     let scrollTimer: ReturnType<typeof setTimeout> | undefined;
-    addEventListener('scroll', () => {
-      clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(syncAriaCurrent, 150);
-    }, { passive: true });
+    addEventListener(
+      'scroll',
+      () => {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(syncAriaCurrent, 150);
+      },
+      { passive: true },
+    );
     // A resize or a switch between the bar and the sidebar moves the headings without a scroll
     const syncSoon = (): void => {
       requestAnimationFrame(() => requestAnimationFrame(syncAriaCurrent));
@@ -151,7 +163,9 @@ const entries = headings
     addEventListener('resize', syncSoon);
     // A jump to a section (a TOC link) scrolls instantly with no scrollend; sync once the
     // browser has updated :target-current for the new position
-    addEventListener('hashchange', () => requestAnimationFrame(() => requestAnimationFrame(syncAriaCurrent)));
+    addEventListener('hashchange', () =>
+      requestAnimationFrame(() => requestAnimationFrame(syncAriaCurrent)),
+    );
   } else if (links.length > 0) {
     // Fallback: the current section is the last heading that has scrolled into the top third
     const headings = links

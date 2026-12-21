@@ -50,6 +50,8 @@ const oldest = page.data.at(-1)?.data.date;
     </p>
   </header>
   <ol class="post-list">
-    {page.data.map((post) => <PostCard post={post} />)}
+    {page.data.map((post) => (
+      <PostCard post={post} />
+    ))}
   </ol>
 </HomeLayout>

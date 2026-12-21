@@ -40,51 +40,67 @@ const personId = `${homeUrl}#person`;
 // author (https://schema.org/Person)
 const jsonLd = article
   ? {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: title,
-    description: pageDescription,
-    url: canonicalUrl.href,
-    mainEntityOfPage: canonicalUrl.href,
-    datePublished: article.publishedTime.toISOString(),
-    image: imageUrl,
-    ...(article.tags.length > 0 && { keywords: article.tags.join(', ') }),
-    author: {
-      '@type': 'Person',
-      '@id': personId,
-      name: siteConfig.author,
-      url: aboutUrl,
-    },
-  }
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: title,
+      description: pageDescription,
+      url: canonicalUrl.href,
+      mainEntityOfPage: canonicalUrl.href,
+      datePublished: article.publishedTime.toISOString(),
+      image: imageUrl,
+      ...(article.tags.length > 0 && { keywords: article.tags.join(', ') }),
+      author: {
+        '@type': 'Person',
+        '@id': personId,
+        name: siteConfig.author,
+        url: aboutUrl,
+      },
+    }
   : canonicalUrl.href === homeUrl
     ? {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'WebSite',
-          '@id': `${homeUrl}#website`,
-          url: homeUrl,
-          name: siteConfig.name,
-          description: siteConfig.description,
-          inLanguage: 'en',
-          author: { '@id': personId },
-        },
-        {
-          '@type': 'Person',
-          '@id': personId,
-          name: siteConfig.author,
-          url: aboutUrl,
-          image: new URL(`/assets/img/${siteConfig.authorPicFull}`, siteConfig.url).href,
-          jobTitle: siteConfig.authorJobTitle,
-          description: siteConfig.aboutAuthor,
-          sameAs: [
-            ...siteConfig.social.links,
-            `https://x.com/${siteConfig.twitter.replace(/^@/, '')}`,
-          ],
-        },
-      ],
-    }
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebSite',
+            '@id': `${homeUrl}#website`,
+            url: homeUrl,
+            name: siteConfig.name,
+            description: siteConfig.description,
+            inLanguage: 'en',
+            author: { '@id': personId },
+          },
+          {
+            '@type': 'Person',
+            '@id': personId,
+            name: siteConfig.author,
+            url: aboutUrl,
+            image: new URL(`/assets/img/${siteConfig.authorPicFull}`, siteConfig.url).href,
+            jobTitle: siteConfig.authorJobTitle,
+            description: siteConfig.aboutAuthor,
+            sameAs: [
+              ...siteConfig.social.links,
+              `https://x.com/${siteConfig.twitter.replace(/^@/, '')}`,
+            ],
+          },
+        ],
+      }
     : undefined;
+// Speculation rules (rendered in <head> below)
+const speculationRules = {
+  prerender: [
+    {
+      where: {
+        and: [
+          { href_matches: '/*' },
+          { not: { href_matches: '/feed.xml' } },
+          { not: { href_matches: '/pagefind/*' } },
+          { not: { selector_matches: '[rel~=nofollow], [download]' } },
+        ],
+      },
+      eagerness: 'moderate',
+    },
+  ],
+};
 // Escape "<" so content can never close the <script> tag early
 const jsonLdHtml = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 ---
@@ -101,9 +117,13 @@ const jsonLdHtml = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c');
   <meta name="color-scheme" content="light dark" />
   <script is:inline>
     (function () {
-      var root = document.documentElement;
-      var stored = null;
-      try { stored = localStorage.getItem('dark-mode-toggle'); } catch (e) {}
+      const root = document.documentElement;
+      let stored = null;
+      try {
+        stored = localStorage.getItem('dark-mode-toggle');
+      } catch {
+        // Storage unavailable (e.g. private mode): follow the OS theme
+      }
       if (stored === 'dark' || stored === 'light') {
         root.dataset.theme = stored;
         document.querySelector('meta[name="color-scheme"]').content = stored;
@@ -123,9 +143,13 @@ const jsonLdHtml = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c');
   <meta property="og:image" content={imageUrl} />
   <meta property="og:image:width" content={String(imageSize.width)} />
   <meta property="og:image:height" content={String(imageSize.height)} />
-  {article && <meta property="article:published_time" content={article.publishedTime.toISOString()} />}
+  {article && (
+    <meta property="article:published_time" content={article.publishedTime.toISOString()} />
+  )}
   {article && <meta property="article:author" content={siteConfig.author} />}
-  {article?.tags.map((tag) => <meta property="article:tag" content={tag} />)}
+  {article?.tags.map((tag) => (
+    <meta property="article:tag" content={tag} />
+  ))}
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
@@ -164,21 +188,6 @@ const jsonLdHtml = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 
   <!-- Prerender same-origin pages on hover/touch so navigation is near-instant (Chromium;
        ignored elsewhere). The feed and Pagefind's files aren't pages. -->
-  <script is:inline type="speculationrules">
-    {
-      "prerender": [{
-        "where": {
-          "and": [
-            { "href_matches": "/*" },
-            { "not": { "href_matches": "/feed.xml" } },
-            { "not": { "href_matches": "/pagefind/*" } },
-            { "not": { "selector_matches": "[rel~=nofollow], [download]" } }
-          ]
-        },
-        "eagerness": "moderate"
-      }]
-    }
-  </script>
-
+  <script is:inline type="speculationrules" set:html={JSON.stringify(speculationRules)} />
   <Analytics />
 </head>

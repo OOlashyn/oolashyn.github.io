@@ -20,6 +20,8 @@ bun run dev        # local dev server at http://localhost:4321
 |---|---|
 | `bun run dev` | Start the dev server (search isn't available in dev) |
 | `bun run check` | Type-check Astro and TypeScript files |
+| `bun run lint` | Lint with ESLint |
+| `bun run format` | Format with Oxfmt (`format:check` only reports) |
 | `bun run build` | Production build to `dist/`, including the search index |
 | `bun run preview` | Build, then serve `dist/` locally |
 | `bun run clean-vite` | Clear Vite's cache, if a build fails with `EBUSY` on Windows |

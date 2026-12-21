@@ -94,27 +94,35 @@
   color-scheme: light dark;
 }
 
-:root[data-theme="light"] {
+:root[data-theme='light'] {
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   color-scheme: dark;
 }
 
 // Scope non-colour rules to one theme: `.foo { @include when-dark { ... } }`. For colours, use
 // a light-dark() token instead.
 @mixin when-light {
-  :root[data-theme="light"] & { @content; }
+  :root[data-theme='light'] & {
+    @content;
+  }
   @media (prefers-color-scheme: light) {
-    :root:not([data-theme]) & { @content; }
+    :root:not([data-theme]) & {
+      @content;
+    }
   }
 }
 
 @mixin when-dark {
-  :root[data-theme="dark"] & { @content; }
+  :root[data-theme='dark'] & {
+    @content;
+  }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) & { @content; }
+    :root:not([data-theme]) & {
+      @content;
+    }
   }
 }
 
@@ -179,10 +187,14 @@
   }
 
   .theme-toggle__sun {
-    @include when-light { display: none; }
+    @include when-light {
+      display: none;
+    }
   }
 
   .theme-toggle__moon {
-    @include when-dark { display: none; }
+    @include when-dark {
+      display: none;
+    }
   }
 }

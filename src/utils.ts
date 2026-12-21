@@ -52,10 +52,13 @@ export function getReadingTime(source: string): number {
   let codeWords = 0;
   const prose = source
     .replace(/<details[\s>][\s\S]*?<\/details>/g, ' ')
-    .replace(/^ *(`{3,}|~{3,})[^\n]*\n([\s\S]*?)^ *\1 *$/gm, (_match: string, _fence: string, code: string): string => {
-      codeWords += codeBlockWords(code);
-      return ' ';
-    })
+    .replace(
+      /^ *(`{3,}|~{3,})[^\n]*\n([\s\S]*?)^ *\1 *$/gm,
+      (_match: string, _fence: string, code: string): string => {
+        codeWords += codeBlockWords(code);
+        return ' ';
+      },
+    )
     .replace(/^(import|export)\s.*$/gm, '')
     .replace(/<\/?[A-Za-z][^>]*>/g, ' ');
   const proseWords = prose.split(/\s+/).filter((word) => /\w/.test(word)).length;

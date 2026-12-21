@@ -8,21 +8,19 @@ const { cloudflareToken } = siteConfig.analytics;
 const beacon = cloudflareToken && JSON.stringify({ token: cloudflareToken });
 ---
 
-{beacon && (
-  <script is:inline define:vars={{ beacon }}>
-    (function () {
-      function load() {
-        var script = document.createElement('script');
-        script.defer = true;
-        script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
-        script.setAttribute('data-cf-beacon', beacon);
-        document.head.appendChild(script);
-      }
-      if (document.prerendering) {
-        document.addEventListener('prerenderingchange', load, { once: true });
-      } else {
-        load();
-      }
-    })();
-  </script>
-)}
+{beacon && <script is:inline define:vars={{ beacon }}>
+  (function () {
+    function load() {
+      const script = document.createElement('script');
+      script.defer = true;
+      script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      script.setAttribute('data-cf-beacon', beacon);
+      document.head.appendChild(script);
+    }
+    if (document.prerendering) {
+      document.addEventListener('prerenderingchange', load, { once: true });
+    } else {
+      load();
+    }
+  })();
+</script>}

@@ -38,11 +38,18 @@ function zonedParts(date: Date, timeZone: string): ZonedParts {
 function zonedTime(year: number, month: number, day: number, hour: number, timeZone: string): Date {
   const guess = Date.UTC(year, month - 1, day, hour);
   const local = zonedParts(new Date(guess), timeZone);
-  const offset = Date.UTC(local.year, local.month - 1, local.day, local.hour, local.minute, local.second) - guess;
+  const offset =
+    Date.UTC(local.year, local.month - 1, local.day, local.hour, local.minute, local.second) -
+    guess;
   return new Date(guess - offset);
 }
 
-export function nextSendTime(now: Date, hour: number, timeZone: string, minLeadMs: number = 60 * 60 * 1000): Date {
+export function nextSendTime(
+  now: Date,
+  hour: number,
+  timeZone: string,
+  minLeadMs: number = 60 * 60 * 1000,
+): Date {
   const today = zonedParts(now, timeZone);
   for (let days = 0; days < 3; days++) {
     const candidate = zonedTime(today.year, today.month, today.day + days, hour, timeZone);

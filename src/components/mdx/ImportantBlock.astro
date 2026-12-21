@@ -12,7 +12,8 @@ const { importantText } = Astro.props;
 
 <div class="callout callout--important">
   <p class="callout__label">
-    <Icon name="lucide:info" aria-hidden="true" />Important
+    <Icon name="lucide:info" aria-hidden="true" />
+    Important
   </p>
   <div class="callout__body">
     {importantText ? <Fragment set:html={importantText} /> : <slot />}

@@ -49,11 +49,11 @@ $icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
   }
 
   &::before {
-    content: "Copy";
+    content: 'Copy';
   }
 
   &::after {
-    content: "";
+    content: '';
     inline-size: 1em;
     block-size: 1em;
     background-color: currentColor;
@@ -63,7 +63,7 @@ $icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
   // Toggled by CopyCode.astro
   &.copied {
     &::before {
-      content: "Copied";
+      content: 'Copied';
     }
 
     &::after {
@@ -73,7 +73,7 @@ $icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
 
   &.copy-failed {
     &::before {
-      content: "Copy failed";
+      content: 'Copy failed';
     }
 
     &::after {

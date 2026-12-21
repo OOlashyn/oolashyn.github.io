@@ -36,13 +36,13 @@ export default function rehypeCodeBar() {
     visit(tree, 'element', (node, index, parent) => {
       if (node.tagName !== 'pre' || !parent || index == null) return;
 
-      const codeEl = node.children?.find(
-        (c) => c.type === 'element' && c.tagName === 'code'
-      );
-      const lang = node.properties?.dataLanguage ?? 
+      const codeEl = node.children?.find((c) => c.type === 'element' && c.tagName === 'code');
+      const lang =
+        node.properties?.dataLanguage ??
         codeEl?.properties?.className
           ?.find((c) => typeof c === 'string' && c.startsWith('language-'))
-          ?.replace('language-', '') ?? '';
+          ?.replace('language-', '') ??
+        '';
 
       // Kept out of the search index, so excerpts don't start with "JavaScript."
       const bar = h('div', { class: 'code-bar', 'data-pagefind-ignore': '' }, [

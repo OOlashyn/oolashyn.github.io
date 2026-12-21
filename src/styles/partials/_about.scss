@@ -1,4 +1,4 @@
-@use "card";
+@use 'card';
 
 // About page: split hero (photo beside name, role, intro and links), credential chips below.
 // Stacks when its own column gets narrow, so it's a container query rather than a media query.
@@ -30,7 +30,7 @@
 
   // Offset accent frame behind the photo
   &::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 16px -16px -16px 16px;
     border-radius: var(--radius-xl);
@@ -151,7 +151,10 @@
     border-radius: 50%;
     color: var(--icon-color);
     font-size: 1.25rem;
-    transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease,
+      transform 0.2s ease;
 
     &:hover {
       color: var(--accent-hover);

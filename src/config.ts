@@ -1,8 +1,7 @@
 export const siteConfig = {
   name: 'olashyn.dev',
   title: 'olashyn.dev',
-  description:
-    "Oleksandr Olashyn's blog about web dev, Power Platform and beyond",
+  description: "Oleksandr Olashyn's blog about web dev, Power Platform and beyond",
   // The home page's headline (its h1) and the line under it
   tagline: 'Web dev, Power Platform and beyond',
   intro: 'Field notes, tools and lessons from real projects.',
@@ -36,10 +35,7 @@ export const siteConfig = {
   // Profiles listed as the author's sameAs in the home page's structured data (see Head.astro)
   social: {
     name: 'Oleksandr Olashyn',
-    links: [
-      'https://www.linkedin.com/in/dancingwithcrm',
-      'https://github.com/oolashyn',
-    ],
+    links: ['https://www.linkedin.com/in/dancingwithcrm', 'https://github.com/oolashyn'],
   },
 
   // Newsletter (Kit), sent as `author` from `email` above (/subscribed/ tells new readers so).

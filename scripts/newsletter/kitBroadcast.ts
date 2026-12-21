@@ -77,7 +77,8 @@ function explicitSendTime(post: NewsletterPost, now: Date): Date | null {
   const value = args['send-at'] ?? post.sendAt;
   if (!value) return null;
   const time = new Date(value);
-  if (Number.isNaN(time.getTime())) throw new Error(`Invalid send time "${value}" for ${post.slug}`);
+  if (Number.isNaN(time.getTime()))
+    throw new Error(`Invalid send time "${value}" for ${post.slug}`);
   if (time.getTime() <= now.getTime() + 5 * 60 * 1000) {
     console.warn(`Send time ${time.toISOString()} for ${post.slug} has passed; using the default`);
     return null;
@@ -122,7 +123,9 @@ async function kit<T>(path: string, init: RequestInit = {}): Promise<T> {
       continue;
     }
     if (!response.ok) {
-      throw new Error(`Kit ${init.method ?? 'GET'} ${path} failed: ${response.status} ${await response.text()}`);
+      throw new Error(
+        `Kit ${init.method ?? 'GET'} ${path} failed: ${response.status} ${await response.text()}`,
+      );
     }
     return (await response.json()) as T;
   }
@@ -155,13 +158,19 @@ function broadcastFields(post: NewsletterPost, data: NewsletterData): Record<str
     // Email only, not Kit's web archive
     public: false,
     ...(templateId && { email_template_id: Number(templateId) }),
-    ...(segmentId && { subscriber_filter: [{ all: [{ type: 'segment', ids: [Number(segmentId)] }] }] }),
+    ...(segmentId && {
+      subscriber_filter: [{ all: [{ type: 'segment', ids: [Number(segmentId)] }] }],
+    }),
   };
 }
 
 // --- Main ----------------------------------------------------------------------------------
 
-async function schedulePost(post: NewsletterPost, data: NewsletterData, existing: KitBroadcast | undefined): Promise<void> {
+async function schedulePost(
+  post: NewsletterPost,
+  data: NewsletterData,
+  existing: KitBroadcast | undefined,
+): Promise<void> {
   const now = new Date();
   const explicit = explicitSendTime(post, now);
   const label = `"${post.title}"`;
@@ -174,8 +183,13 @@ async function schedulePost(post: NewsletterPost, data: NewsletterData, existing
   if (existing) {
     // Keep the time it was scheduled for unless one is set explicitly: a fix deployed at 08:30
     // must not push a 09:00 send to the next day
-    const sendAt = explicit ?? (existing.send_at ? null : nextSendTime(now, data.sendHour, data.sendTimeZone, minLeadMs));
-    const fields = { ...broadcastFields(post, data), ...(sendAt && { send_at: sendAt.toISOString() }) };
+    const sendAt =
+      explicit ??
+      (existing.send_at ? null : nextSendTime(now, data.sendHour, data.sendTimeZone, minLeadMs));
+    const fields = {
+      ...broadcastFields(post, data),
+      ...(sendAt && { send_at: sendAt.toISOString() }),
+    };
     const when = sendAt?.toISOString() ?? existing.send_at;
     if (dryRun) {
       report(`${label}: would update ${existing.status} broadcast ${existing.id}, sending ${when}`);
@@ -210,7 +224,8 @@ async function main(): Promise<void> {
   if (args.slug) {
     // Named by hand: any listed post, whatever its date (e.g. a test send of an older post)
     posts = posts.filter((post) => post.slug === args.slug);
-    if (posts.length === 0) throw new Error(`No post "${args.slug}" among the latest posts in /newsletter.json`);
+    if (posts.length === 0)
+      throw new Error(`No post "${args.slug}" among the latest posts in /newsletter.json`);
   } else {
     // After a deploy: only new posts, from the cutover day on and at most maxPostAgeDays old
     const sinceTime = new Date(`${data.since}T00:00:00Z`).getTime();
@@ -247,7 +262,10 @@ async function main(): Promise<void> {
 
   const summaryFile = process.env.GITHUB_STEP_SUMMARY;
   if (summaryFile) {
-    appendFileSync(summaryFile, `## Newsletter${dryRun ? ' (dry run)' : ''}\n\n${summary.join('\n')}\n`);
+    appendFileSync(
+      summaryFile,
+      `## Newsletter${dryRun ? ' (dry run)' : ''}\n\n${summary.join('\n')}\n`,
+    );
   }
 }
 

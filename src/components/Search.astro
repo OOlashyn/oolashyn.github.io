@@ -12,7 +12,9 @@ import { Icon } from 'astro-icon/components';
   <div class="search-panel">
     <form class="search-bar" role="search" action="/">
       <Icon name="lucide:search" class="search-bar__icon" aria-hidden="true" />
-      <label for="search-input" class="visually-hidden">Search posts</label>
+      <label for="search-input" class="visually-hidden">
+        Search posts
+      </label>
       <input
         id="search-input"
         class="search-bar__input"
@@ -30,7 +32,9 @@ import { Icon } from 'astro-icon/components';
     </form>
     <p class="search-status" role="status" aria-live="polite"></p>
     <ol class="search-results" id="search-results"></ol>
-    <button class="search-more" type="button" hidden>Load more results</button>
+    <button class="search-more" type="button" hidden>
+      Load more results
+    </button>
   </div>
 </dialog>
 
@@ -55,7 +59,11 @@ import { Icon } from 'astro-icon/components';
   interface PagefindApi {
     options: (options: Record<string, unknown>) => Promise<void>;
     init: () => Promise<void>;
-    debouncedSearch: (term: string, options?: Record<string, unknown>, ms?: number) => Promise<{ results: PagefindResult[] } | null>;
+    debouncedSearch: (
+      term: string,
+      options?: Record<string, unknown>,
+      ms?: number,
+    ) => Promise<{ results: PagefindResult[] } | null>;
   }
 
   const pageSize = 8;
@@ -80,7 +88,7 @@ import { Icon } from 'astro-icon/components';
     pagefind ??= (async () => {
       // A runtime path, so Vite leaves the import alone (the file only exists after the build)
       const url = '/pagefind/pagefind.js';
-      const api = await import(/* @vite-ignore */ url).catch(() => null) as PagefindApi | null;
+      const api = (await import(/* @vite-ignore */ url).catch(() => null)) as PagefindApi | null;
       if (!api) {
         console.warn('Pagefind not found — run "bun run build" first.');
         return null;
@@ -108,11 +116,16 @@ import { Icon } from 'astro-icon/components';
 
   function subResultsFor(data: PagefindData): PagefindSubResult[] {
     const page = data.url.split('#')[0];
-    return data.sub_results
-      // Not the page itself, and not the post title (its id made Pagefind list it as a section)
-      .filter((sub) => sub.url !== page && !sub.url.includes('#post-title') && sub.title !== data.meta.title)
-      .sort((a, b) => b.locations.length - a.locations.length)
-      .slice(0, 3);
+    return (
+      data.sub_results
+        // Not the page itself, and not the post title (its id made Pagefind list it as a section)
+        .filter(
+          (sub) =>
+            sub.url !== page && !sub.url.includes('#post-title') && sub.title !== data.meta.title,
+        )
+        .sort((a, b) => b.locations.length - a.locations.length)
+        .slice(0, 3)
+    );
   }
 
   function renderResult(data: PagefindData): HTMLLIElement {
@@ -202,9 +215,11 @@ import { Icon } from 'astro-icon/components';
     if (id !== searchId) return;
     list.removeAttribute('aria-busy');
     const count = results.length;
-    setStatus(count === 0
-      ? `No results for “${term}”`
-      : `${count} ${count === 1 ? 'result' : 'results'} for “${term}”`);
+    setStatus(
+      count === 0
+        ? `No results for “${term}”`
+        : `${count} ${count === 1 ? 'result' : 'results'} for “${term}”`,
+    );
   }
 
   // All links in the results, in order: the arrow keys move through these
@@ -279,9 +294,11 @@ import { Icon } from 'astro-icon/components';
     if (!new URLSearchParams(location.search).has('highlight')) return;
     type Highlighter = new (options: Record<string, unknown>) => unknown;
     const url = '/pagefind/pagefind-highlight.js';
-    const module = await import(/* @vite-ignore */ url).catch(() => null) as { default?: Highlighter } | null;
-    const PagefindHighlight = module?.default
-      ?? (window as Window & { PagefindHighlight?: Highlighter }).PagefindHighlight;
+    const module = (await import(/* @vite-ignore */ url).catch(() => null)) as {
+      default?: Highlighter;
+    } | null;
+    const PagefindHighlight =
+      module?.default ?? (window as Window & { PagefindHighlight?: Highlighter }).PagefindHighlight;
     if (PagefindHighlight) new PagefindHighlight({ highlightParam: 'highlight', addStyles: false });
   }
 

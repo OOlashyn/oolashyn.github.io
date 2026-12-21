@@ -1,49 +1,38 @@
 # AGENTS.md — Coding Agent Guidelines
 
-This file provides instructions for agentic coding tools (AI assistants, automated agents, etc.)
-working in this repository.
+Instructions for AI coding agents working in this repository. Rules and non-obvious constraints
+live here; for how a feature behaves, read its component.
 
 ---
 
 ## Project Overview
 
-A personal blog/portfolio built with **Astro 7** (static output), **TypeScript** (strict mode),
-**SCSS**, and **MDX** for content. No React/Vue/Svelte — all UI components are pure `.astro` files.
-Deployed to GitHub Pages via GitHub Actions. Package manager: **Bun**.
+A personal blog built with **Astro 7** (static output), **TypeScript** (strict), **SCSS** and
+**MDX**. No React/Vue/Svelte: all UI is `.astro` files. Deployed to GitHub Pages by GitHub
+Actions. Package manager: **Bun**. Default branch: `master` (not `main`).
+
+Read `PRODUCT.md` (readers, purpose, brand commitments) before changing UI or copy. Its
+commitments are rules: one violet accent, the Ukraine appeal on every page, no Microsoft product
+logos as decoration, and share/feed URLs that never change.
 
 ---
 
-## Build, Dev, and Check Commands
+## Commands
 
 ```bash
-# Install dependencies
-bun install
-
-# Start local dev server
-bun run dev
-
-# Type-check the project (Astro + TypeScript)
-bun run check
-
-# Full production build (Astro build + Pagefind search index)
-bun run build
-
-# Build + preview locally
-bun run preview
+bun install          # install dependencies
+bun run dev          # local dev server
+bun run check        # type-check (astro check)
+bun run lint         # ESLint (eslint.config.mjs)
+bun run format       # Oxfmt, writes files (.oxfmtrc.json); format:check only reports
+bun run build        # production build + Pagefind search index
+bun run preview      # build + preview locally
+bun run clean-vite   # delete node_modules/.vite (fixes EBUSY on Windows)
 ```
 
-### Notes
-- **No test suite exists.** There are no unit, integration, or e2e tests. No test runner is configured.
-- **No linter or formatter is configured.** There is no ESLint, Prettier, or Biome setup.
-  Maintain code style manually by following the conventions in this file.
-- `bun run check` runs `bunx --bun astro check`, which validates TypeScript types across all
-  `.astro`, `.ts`, and `.tsx` files. Always run this after making TypeScript changes.
-- `bun run build` must be run before `bun run preview` — the search index (`pagefind`) is built
-  as a post-build step and is not available in `astro dev`.
-- `bun run clean-vite` deletes Vite's dependency cache (`node_modules/.vite`) on any OS. Use it
-  when a build or check fails with `EBUSY: resource busy or locked` on Windows (another process,
-  such as an editor's language server or a running dev/preview server, is holding the cache).
-- The default branch is `master` (not `main`).
+Before finishing a change, run `bun run format`, `bun run check` and `bun run lint`; CI fails on
+any of them. There is no test suite. Posts (`src/content/`) are neither formatted nor linted:
+their code samples are content.
 
 ---
 
@@ -51,279 +40,207 @@ bun run preview
 
 ```
 src/
+  assets/             # Images Astro optimizes (covers/, projects/)
   components/         # Reusable .astro UI components
-    mdx/              # Components used inside MDX blog posts
-  content/
-    posts/            # Blog post .md / .mdx files
-  data/               # Static typed data (e.g. projects.ts)
-  layouts/            # Page layout wrappers (BaseLayout, PostLayout, etc.)
-  pages/              # File-based routes (.astro + feed.xml.ts)
-  plugins/            # Custom rehype/remark plugins (.mjs)
-  styles/             # SCSS entry point + partials
-  config.ts           # Global site config (single source of truth)
-  content.config.ts   # Astro content collection schema
-  utils.ts            # Shared utility functions
-public/               # Static assets served as-is
+    mdx/              # Components used inside MDX posts
+  content/posts/      # Blog posts (.md / .mdx)
+  data/               # Typed data and build helpers (feeds, socialImages, readingTime, projects)
+  icons/              # Local SVGs for astro-icon (empty; icons come from @iconify-json sets)
+  layouts/            # Page layouts (BaseLayout, PostLayout, ...)
+  pages/              # File-based routes (.astro, feed.xml.ts, share-image endpoints)
+  plugins/            # Custom rehype plugins (.mjs)
+  styles/             # main.scss + partials/
+  config.ts           # Site-wide constants (single source of truth)
+  content.config.ts   # Content collection schema
+  utils.ts            # Shared helpers
+public/               # Static assets served as-is (stable URLs)
+scripts/newsletter/   # Kit broadcast scheduler, run by .github/workflows/newsletter.yml
 ```
 
 ---
 
-## Code Style Guidelines
+## Conventions
 
-### General Formatting
+### Code style
 
-- **Indentation:** 2 spaces (no tabs).
-- **Semicolons:** Always required in TypeScript/JavaScript.
-- **Quotes:** Single quotes in `.ts` / `.mjs` files; double quotes in HTML attributes.
-- **Trailing commas:** Include in multi-line arrays and objects.
-- **Line endings:** LF (Unix-style).
-- **Arrow functions:** Preferred for callbacks, array methods, and single-expression functions.
-- **Template literals:** Use for string interpolation and URL construction.
+Oxfmt owns formatting (`.ts`, `.mjs`, `.astro`, `.scss`, JSON, YAML; not Markdown). ESLint
+enforces, in `.ts` files, `.astro` frontmatter and `<script>` blocks: the `@/` alias instead of
+`../` imports, `import type`, no `any`, `console.warn` as the only console call (outside
+`scripts/`, which print to the terminal) and, in `<script>` blocks, no Node-only globals. In
+`.ts` files and frontmatter only (the typed rules can't see `<script>` blocks) it also wants
+explicit return types and `?.` and `??` (`||` stays allowed for strings, where an empty string
+falls back on purpose); write `<script>` blocks the same way by hand.
+Don't disable a rule without a comment saying why.
 
-### Imports
+What the tools don't check:
 
-- Use the `@/` path alias (resolves to `src/`) for all cross-directory imports.
-- Use relative `./` imports only for siblings in the same directory (e.g., a layout importing
-  another layout in the same `layouts/` folder).
-- Use `import type { ... }` for type-only imports.
+- Names: `PascalCase.astro` components, `camelCase.ts`/`.mjs` modules, `_kebab-case.scss`
+  partials, `kebab-case` CSS classes.
+- `./` imports only for siblings in the same directory.
+- Never assume a DOM element exists; use `!` only right after an explicit guard (e.g.
+  `Map.has()`); prefer `unknown` and narrowing for genuinely unknown values.
+- Handle errors with guard clauses and early returns. Use `try/catch` only around calls that
+  throw in normal use (`localStorage`, `new URL()`), not around ordinary async code.
+- `is:inline` scripts ship as written: plain JavaScript, no TypeScript syntax.
 
-```typescript
-// Correct — alias import
-import { siteConfig } from '@/config';
-import PostCard from '@/components/PostCard.astro';
-import '@/styles/main.scss';
+### Astro components and client scripts
 
-// Correct — type-only import
-import type { GetStaticPaths } from 'astro';
+- Define a `Props` interface at the top of the frontmatter and destructure `Astro.props`.
+- Client code goes in `<script>` blocks in the component, not separate `.ts` files (unless shared).
+- There is no client-side router: every navigation is a full page load, so scripts run once per
+  page, call init code directly and need no teardown. Transitions are native cross-document view
+  transitions (`_base.scss`); `Head.astro` adds speculation rules that prerender links on hover.
+- Prerendered pages run scripts before the reader sees them: defer anything that must only run
+  on a real visit until `document.prerendering` is false (see `Analytics.astro`).
+- Reset state for back/forward-cache restores in a `pageshow` handler with `event.persisted`.
+- All site metadata (title, URL, author, social links, pagination size) comes from
+  `src/config.ts`; never hardcode it.
 
-// Correct — relative sibling import
-import BaseLayout from './BaseLayout.astro';
+### Front-end work: modern-web-guidance
 
-// Avoid — relative cross-directory imports
-import { siteConfig } from '../../config';   // Wrong
+Before building or changing UI, interaction or motion, search Chrome's modern-web-guidance skill
+for an existing pattern and follow it (both commands are pre-approved in `.claude/settings.json`):
+
+```bash
+npx -y modern-web-guidance@latest search "<what you want to achieve>"
+npx -y modern-web-guidance@latest retrieve "<id>"
 ```
 
-### TypeScript
+Search first, not after (`NavDrawer.astro` was rebuilt once because a guide already existed).
+Baseline Widely available features need no fallback; newer ones get the fallback the guide
+prescribes. Test gestures with real touch input (Playwright CDP `Input.dispatchTouchEvent`), not
+`Input.synthesizeScrollGesture`, which doesn't drive scroll-snap swipes in headless Chromium.
 
-- The project uses Astro's **strict** TypeScript preset (`astro/tsconfigs/strict`).
-- Always annotate function parameter and return types explicitly.
-- Use `import type` for all type-only imports to avoid runtime artifacts.
-- Use **optional chaining (`?.`)** for all potentially-null DOM / object access.
-- Use **nullish coalescing (`??`)** for fallback values.
-- Use non-null assertion (`!`) only after an explicit guard (e.g., after a `Map.has()` check).
-- Avoid `any`; use `unknown` and narrow with type guards when the type is genuinely unknown.
-- For DOM generics, use `document.querySelector<HTMLElement>(...)` etc.
+### Styles
 
-```typescript
-// Good
-const code = pre?.querySelector('code');
-if (!code) return;
-await navigator.clipboard.writeText(code.textContent ?? '');
+Read `DESIGN.md` before any visual change: it is the design system (palette, type ramp, layout,
+depth, components, do's and don'ts). The SCSS is the source of truth for values; when you
+change a token, update `DESIGN.md` in the same change.
 
-// Good — non-null assertion only after has() guard
-if (!tagMap.has(tag)) tagMap.set(tag, []);
-tagMap.get(tag)!.push(post);
-```
+- Everything lives in `src/styles/`: `main.scss` `@use`s one partial per component
+  (`partials/_component-name.scss`). Use `@use`, never `@import`.
+- Colours: `partials/_theme.scss`, one `light-dark()` token each, never a media query. Use
+  `@include when-light`/`when-dark` only for non-colour rules.
+- Radii, shadows and spacing: `partials/_tokens.scss`. Breakpoints:
+  `partials/_breakpoints.scss` (`@use "breakpoints" as *;`). Fonts: `fonts` in
+  `astro.config.mjs` (`--font-body`, `--font-heading`, `--font-mono`).
 
-### Naming Conventions
+### Theme
 
-| Item | Convention | Example |
-|---|---|---|
-| Astro component files | `PascalCase.astro` | `PostCard.astro`, `BaseLayout.astro` |
-| Page files | `kebab-case.astro` or route syntax | `about.astro`, `[...slug].astro` |
-| TypeScript files | `camelCase.ts` | `utils.ts`, `config.ts`, `projects.ts` |
-| Plugin files | `camelCase.mjs` | `rehypeCodeBar.mjs` |
-| SCSS partials | `_kebab-case.scss` | `_post-card.scss` |
-| Interfaces / Types | `PascalCase` | `Project`, `Props` |
-| Functions | `camelCase` | `getPostSlug()`, `getPostUrl()` |
-| Constants / config | `camelCase` | `siteConfig`, `sortedPosts` |
-| CSS classes | `kebab-case` | `post-card`, `code-bar`, `flex-container` |
+The site follows `prefers-color-scheme` unless the reader picks a theme with the toggle in
+`Header.astro`, which sets `<html data-theme="light|dark">` and stores the override (switching
+back to the OS theme clears it). Read the current theme as `data-theme` falling back to
+`matchMedia('(prefers-color-scheme: dark)')`, never `data-theme` alone, and listen for the
+`themechange` event.
 
-### Error Handling
+### Content
 
-- Use **early return / guard clause** as the primary error-handling pattern.
-- Use **optional chaining** for safe DOM traversal; never assume an element exists.
-- Use `console.warn` (not `console.error`) for non-fatal dev-time warnings (e.g., missing build
-  artifacts).
-- No `try/catch` is used anywhere in the codebase for async operations; do not introduce them
-  without a clear reason.
-- Every navigation is a full page load, so scripts run once per page and listeners need no
-  teardown. Handle `pageshow` with `event.persisted` when a page restored from the back/forward
-  cache must reset state (e.g. close an open overlay).
+- Posts are `src/content/posts/YYYY-MM-DD-slug.mdx`; the URL is `/slug/`, without the date.
+  The Zod schema in `src/content.config.ts` validates and documents the frontmatter; README's
+  "Writing a post" has a template.
+- Use the helpers in `src/utils.ts`: `getSortedPosts()`, `formatPostDate()`,
+  `getPostSlug()`/`getPostUrl()`, `getTagUrl()`/`getTagAnchor()`.
+- Custom MDX components live in `src/components/mdx/`.
+- Cover images (`img:`) live in `src/assets/covers/`, referenced relative to the post
+  (`img: ../../assets/covers/2026-10-06-cover.jpg`), rendered with `CoverImage.astro`. Share
+  images (`/og/<slug>.jpg`, `/rss/<slug>.jpg`) are generated from the cover by
+  `src/pages/[kind]/[slug].jpg.ts`; new posts don't need an `image:`.
+- In-post images (`![alt](/assets/img/...)`) are served from `public/` so their URLs stay stable
+  for RSS and sent newsletters. `rehypeImageSize.mjs` adds their size and lazy loading.
 
-```typescript
-// Good — guard clause
-const el = document.getElementById('search-dialog');
-if (!el) return;
+### Features with rules to keep
 
-// Good — optional chaining + nullish coalescing
-const isOpen = pageWrapper?.classList.toggle('active') ?? false;
-```
-
-### Astro Components
-
-- All UI is in `.astro` files. Do not introduce React, Vue, or Svelte components unless there
-  is a compelling reason.
-- Define `Props` interface at the top of the frontmatter script and destructure from `Astro.props`.
-- Client-side scripts go in `<script>` blocks inside `.astro` files, not in separate `.ts` files
-  (unless it's a shared utility).
-- There is no client-side router (no `ClientRouter`, no `astro:page-load` / `astro:before-swap`).
-  Page transitions are native cross-document view transitions (`@view-transition` in
-  `_base.scss`, off for reduced motion), and speculation rules in `Head.astro` prerender
-  same-origin links on hover. Component `<script>` modules run after the DOM is parsed, so call
-  init code directly. Prerendered pages run scripts before the reader sees them: defer anything
-  that must only happen on a real visit (like analytics) until `document.prerendering` is false
-  (see `Analytics.astro`).
-- The Ukraine appeal has two parts in the flag's colours (`--ukraine-*` tokens, the same in both
-  themes): `UkraineStrip.astro`, a one-row strip above the header on every page (`BaseLayout`),
-  and `UkraineAppeal.astro` (`#help-ukraine`), which the strip's "How to help" links to. Posts
-  render the appeal right after the article; every other page gets it from `Footer.astro`
-  (posts pass `appeal={false}`). Keep it on every page.
-- Header behaviour (mobile drawer, search overlay, subscribe modal, Escape handling) lives in
-  `HeaderInteractions.astro`. The mobile nav is `NavDrawer.astro`: a `popover="manual"` rendered
-  outside `.page-wrapper` (so the page can be made `inert` while it is open) whose swipe is native
-  CSS scroll snap, not pointer-event code. The desktop links stay in `Header.astro`.
-- The newsletter is Kit (`siteConfig.newsletter`). The signup forms (`SubscribeForm.astro` in the
-  dialog and on `/subscribe/`, `Newsletter.astro` after posts, the About page) are plain POSTs to
-  the Kit form, exactly what Kit's HTML embed does, and open Kit's "check your email" page in a
-  new tab. Keep it that way: sending them with `fetch` and reading Kit's JSON reply relies on
-  undocumented behaviour of Kit's own form script, and the official API needs a secret key.
-  The form is double opt-in: Kit's confirmation link lands on `/subscribed/` (`noindex`, not in
-  the sitemap). `/newsletter.json` (`src/pages/newsletter.json.ts`, types in
-  `src/data/newsletter.ts`) lists the posts to email, each with its teaser, image, send time and
-  "Recent Articles"; it is what the newsletter workflow reads to schedule Kit broadcasts.
-  The scheduling side is `scripts/newsletter/` (email template, email body, send time, the Kit
-  API script; its README has the setup) run by `.github/workflows/newsletter.yml` after each
+- **Ukraine appeal** (`UkraineStrip.astro` above the header, `UkraineAppeal.astro` at
+  `#help-ukraine`): must be on every page. Posts render it after the article; other pages get it
+  from `Footer.astro`.
+- **Header** behaviour (drawer, search overlay, subscribe modal, Escape) lives in
+  `HeaderInteractions.astro`. The mobile nav `NavDrawer.astro` is a `popover="manual"` outside
+  `.page-wrapper` (so the page can be made `inert`); its swipe is CSS scroll snap, not JS.
+- **Search** (`Search.astro`) is our own UI on Pagefind's JS API, loaded on first intent. It only
+  works after `bun run build`, not in `astro dev`.
+- **Post page** (`PostLayout.astro`): blocks after the article (appeal, read next, newsletter,
+  comments) go in `.post-end`, outside `.page-content`, so the sticky TOC and the reading-tools
+  rail stop at the end of the post. From `$toc-sidebar-min` (80em) the page has three columns.
+- **Comments** (Giscus): keep the embed. Its category is Announcements, where readers can't start
+  discussions, so giscus creates one on the first comment.
+- **Newsletter** (Kit, `siteConfig.newsletter`): the signup forms (`SubscribeForm.astro`,
+  `Newsletter.astro`, the About page) are plain POSTs to the Kit form, exactly what Kit's HTML
+  embed does, opening Kit's "check your email" page in a new tab. Keep them that way: `fetch`
+  plus Kit's JSON reply relies on undocumented behaviour, and the official API needs a secret
+  key. Double opt-in lands on `/subscribed/` (`noindex`, not in the sitemap).
+  `/newsletter.json` (`src/pages/newsletter.json.ts`, types in `src/data/newsletter.ts`) lists the
+  posts to email; `scripts/newsletter/` (template, body, send time, Kit API script; setup in its
+  README) reads it from the live site, run by `.github/workflows/newsletter.yml` after each
   deploy. It is a dry run until the `NEWSLETTER_ENABLED` repository variable is `true`.
 
-### SCSS / Styles
+---
 
-- Search (`Search.astro`) is our own markup on Pagefind's search API (`/pagefind/pagefind.js`),
-  not Pagefind's prebuilt UI. The API loads on first intent (hovering or focusing the search
-  button, opening search, `/` or Ctrl/Cmd+K, a `?q=` link). The query is kept in `?q=` while
-  search is open, so Back from a result reopens it; closing (Escape or ×) clears it. Results
-  show the date from `data-pagefind-meta` on the post (`PostLayout.astro`), and link with
-  `?highlight=` so `pagefind-highlight.js` marks the words on the post. The date line and code
-  bar labels carry `data-pagefind-ignore`, so excerpts start with the text.
-- All styles live in `src/styles/`. The entry point is `main.scss`, which `@use`s partials.
-- Use the SCSS `@use` module system (not `@import`).
-- Each component has a corresponding partial in `src/styles/partials/` named `_component-name.scss`.
-- Light/dark theme lives in `partials/_theme.scss`. Every themed color is one `light-dark()`
-  custom property on `:root` (raw colors such as `--violet-600`, then semantic tokens such as
-  `--accent`, `--accent-fill`, `--main-text-color`); `light-dark()` follows `color-scheme`, so
-  add or change a color there, never with a media query. The brand accent is one violet hue:
-  `--accent` / `--accent-hover` for links, focus rings and active states, `--accent-fill` /
-  `--accent-fill-hover` for button backgrounds under white text. `@include when-light { ... }` /
-  `@include when-dark { ... }` remain for non-color rules (dark-mode borders, toggle icons).
-- Radii, shadows and spacing are tokens in `partials/_tokens.scss` (`--radius-sm|md|lg|xl|full`,
-  `--shadow-sm|md|lg|overlay`, `--space-1` … `--space-8`). Use them instead of literal values.
-  Shadows are for the light theme (their color is transparent in dark, where surfaces get a
-  border instead), so a surface never has both.
-  By default the site follows the OS (`prefers-color-scheme`). `<html data-theme="light|dark">`
-  exists only when the reader has overridden it with the toggle in `Header.astro`; the inline
-  script in `Head.astro` applies a stored override before first paint and adds the `js` class.
-  The toggle follows the `dark-mode-toggle` guide: switching back to the OS theme clears the
-  override instead of storing it. Read the rendered theme as `data-theme` falling back to
-  `matchMedia('(prefers-color-scheme: dark)')`, never `data-theme` alone, and listen for the
-  `themechange` event (also fired on OS changes while no override is set). `color-scheme` on
-  `:root` follows the theme so native UI (scrollbars, inputs) matches.
-- Post pages (`PostLayout.astro`) have no card: the text sits on the page under the cover, whose
-  bottom fades into the background. From `$toc-sidebar-min` (80em, in `_toc.scss`; also in the
-  `matchMedia` call in `TableOfContents.astro`) they become three columns, whose side columns
-  grow from 176px to 220px with the screen: the "Reading tools" rail on the left, the TOC on
-  the right (posts without a TOC put the rail in the right column). The rail
-  (`_post-meta.scss`, script in `PostTools.astro`) holds share links, "Copy link" (the code
-  blocks' copy handler in `CopyCode.astro`), tags, then, once the title scrolls away, time left
-  (from `readingTime` and the words above a reading line that slides down the screen as the
-  article scrolls, with a progress line on a view timeline) and "Back to top" (lands on the
-  title).
-  Narrower, the TOC is a collapsed bar that sticks to the top while the reader is in the post
-  and names the current section; on phones (below `$bp-tablet`) it is a plain collapsed box at
-  the top of the post that scrolls away with it. The rail becomes a row after the post: tags, share (plus
-  the system share sheet where `navigator.share` exists) and copy link. The blocks after the
-  article (appeal, read next, newsletter, comments, in that order) sit in `.post-end`, outside
-  `.page-content`, so the sticky bar and the rail stop at the end of the post. They share the
-  reading column's width; only code, screenshots, video and tables break out of it. Comments
-  are one quiet line ("Show comments" loads the Giscus iframe in place, "Open on GitHub" works
-  without JavaScript), so the newsletter ends the page. Keep the embed: the giscus category is
-  Announcements, where readers can't start a discussion, so giscus creates it on first comment.
-- Fonts are self-hosted through Astro's font API (`fonts` in `astro.config.mjs`, `<Font>` in
-  `Head.astro`): Inter for body text (`--font-body`), Geist for headings and interface text
-  (`--font-heading`; headings at 600 with slightly tight tracking, small labels at 700) and
-  Geist Mono for code (`--font-mono`, not preloaded).
-- CSS classes use `kebab-case`.
-- Font sizes use `rem` and media queries use the `em` breakpoints in `partials/_breakpoints.scss`
-  (`@use "breakpoints" as *;`), so text and layout follow the reader's text size. Don't set a
-  font size on `html` or `:root`.
-- CSS is compressed by Sass (`style: 'compressed'` in `astro.config.mjs`), and Vite's CSS
-  minifier (Lightning CSS) is off on purpose: it rewrote declarations, folding animation
-  longhands into a shorthand that dropped `animation-timeline` and `monospace, monospace` into
-  `monospace` (13px code in Chrome). Don't turn `cssMinify` back on. Styles in `.astro`
-  `<style>` blocks skip Sass and ship unminified, so keep them small. Check the built CSS in
-  `dist/_astro/` when a modern CSS feature works in source but not on the site.
+## Verifying UI changes
 
-### Modern Web Guidance (front-end work)
+Check every visual or interaction change in a browser, not just with `check` and `lint`:
 
-- Before building or changing UI, interaction, motion or other client-side HTML/CSS/JS, search
-  Chrome's modern-web-guidance skill for an existing pattern and follow it, adapted to this repo:
-  `npx -y modern-web-guidance@latest search "<what you want to achieve>"`, then
-  `npx -y modern-web-guidance@latest retrieve "<id>"`. Both are pre-approved in
-  `.claude/settings.json`, which also enables the plugin.
-- Search first, not after: `NavDrawer.astro` was rebuilt once because a hand-rolled version
-  already existed when the `navigation-drawer` guide turned up.
-- Browser support follows the skill's default: Baseline Widely available features need no
-  fallback; anything newer gets the fallback the guide prescribes.
-- Test gestures with real touch input (e.g. Playwright CDP `Input.dispatchTouchEvent`), not
-  `Input.synthesizeScrollGesture`, which doesn't drive scroll-snap swipes in headless Chromium.
+- Both themes, each from the OS setting and from the toggle.
+- A phone width (below `$bp-tablet`, 48em) and, for post pages, 80em and wider (three columns).
+- Keyboard only: focus is visible and Escape closes overlays.
+- `prefers-reduced-motion: reduce`: motion and view transitions stop.
+- Search needs `bun run preview`: `astro dev` has no Pagefind index.
 
-### Content (Blog Posts)
+---
 
-- Blog posts are `.md` or `.mdx` files in `src/content/posts/`.
-- Use the helpers in `src/utils.ts` instead of re-implementing them: `getSortedPosts()` (all
-  posts, newest first), `formatPostDate()`, `getPostSlug()` / `getPostUrl()`, and
-  `getTagUrl()` / `getTagAnchor()` for links to a tag's section on the tags page.
-- The post list is `index.astro` (hero + first page) and `page[page].astro` (`/page2/` onwards,
-  via Astro's `paginate()`). Later pages have an "Older posts" h1 with the page number and date
-  range; `Pagination.astro` shows "Page N of M" between Newer and Older, and the last page links
-  to the tags page instead.
-- Required frontmatter fields are validated by the Zod schema in `src/content.config.ts`, which
-  also documents what each field is for. Some only look redundant: `description` (SEO, RSS and
-  the newsletter teaser) and `cardDescription` (post cards); `img` (site cover) and the
-  optional `image` (a hand-made RSS/newsletter image at a stable URL, kept by older posts) are
-  separate on purpose, as is the optional `newsletter.previewText` (the 150-character inbox line).
-  Don't merge them.
-- Custom MDX components (code blocks, callouts, videos, etc.) are in `src/components/mdx/`.
-  The RSS feed (`src/data/feeds.ts`) renders MDX itself: plain HTML tags pass through, callouts
-  listed in `feedCallouts` become labelled blockquotes, and any other component is dropped. Add a
-  new callout component to `feedCallouts` so its text reaches feed readers.
-- Images inside posts (`![alt](/assets/img/...)`) are served from `public/` as-is, so their URLs
-  stay stable for the RSS feed and sent newsletters. `src/plugins/rehypeImageSize.mjs` adds
-  their `width`/`height` (read with sharp at build time) and `loading="lazy"`, and wraps images
-  wider than 1000px in a link to the file, which `ImageZoom.astro` opens in a dialog. Raw `<img>` JSX
-  in MDX isn't processed: give it `width`/`height` by hand.
-- Cover images (`img:`) live in `src/assets/covers/` and are referenced relative to the post
-  (`img: ../../assets/covers/2026-10-06-cover.jpg`) so Astro optimizes them; render them with
-  `CoverImage.astro`. Share images are generated from the cover at build time by
-  `src/pages/[kind]/[slug].jpg.ts` (sizes in `src/data/socialImages.ts`): `/og/<slug>.jpg`
-  (1200×630) for link previews and `/rss/<slug>.jpg` (600×400, the size the newsletter layout
-  expects) for RSS and the newsletter. A post's own `image:` (in `public/assets/img/`) replaces the
-  RSS one; new posts don't need it.
+## Gotchas
 
-### Site Configuration
-
-- All site-wide constants (title, URL, author, social links, pagination size, etc.) live in
-  `src/config.ts`. Do not hardcode site metadata anywhere else.
+- **Don't turn `cssMinify` back on** in `astro.config.mjs`. Lightning CSS dropped
+  `animation-timeline` and turned `monospace, monospace` into `monospace` (13px code in Chrome).
+  Sass compresses the CSS instead. Styles in `.astro` `<style>` blocks skip Sass and ship
+  unminified, so keep them small. When a modern CSS feature works in source but not on the site,
+  check the built CSS in `dist/_astro/`.
+- **RSS renders MDX itself** (`src/data/feeds.ts`): plain HTML passes through, components listed
+  in `feedCallouts` become labelled blockquotes, anything else is dropped. Add every new callout
+  component to `feedCallouts`.
+- **Raw `<img>` in MDX** isn't processed by `rehypeImageSize`: set `width`/`height` by hand.
+- **Never change the slug or `date` of a published post.** After a deploy, the newsletter
+  workflow emails every post dated within the last 7 days, and on or after
+  `siteConfig.newsletter.since`, that has no Kit broadcast marked with its slug. So a new slug
+  emails the post again, and an older post re-dated into that window gets emailed.
+  Share and feed URLs also depend on the slug. Use `newsletter: { skip: true }` to never email a
+  post.
+- **Values repeated outside Sass** must change together: `$toc-sidebar-min` (80em, `_toc.scss`)
+  is also in the `matchMedia` call in `TableOfContents.astro`; `$bp-card` (37.5em) and
+  `$bp-tablet` (48em) are also in the image `sizes` attributes in `PostCard.astro` and
+  `HeroPost.astro`, and `$bp-tablet` is in the `matchMedia('(max-width: 768px)')` call in
+  `HeaderInteractions.astro` (as px).
+- **Frontmatter fields that look redundant aren't:** `description` (SEO, RSS, the newsletter
+  teaser) vs `cardDescription` (post cards) vs `newsletter.previewText` (the 150-character inbox
+  line); `img` (site cover) vs `image` (hand-made RSS/newsletter image at a stable URL, used by
+  older posts). Don't merge them.
+- **Pagefind** excerpts skip elements with `data-pagefind-ignore` (date line, code bar labels);
+  add it to new chrome inside posts.
+- **Oxfmt runs with `--threads=1`** (in the `format` scripts). With several threads it
+  segfaults about one run in four while formatting `.astro` files (oxfmt 0.82), after reporting
+  success, which fails CI at random. Use the scripts rather than calling `oxfmt` directly.
+- **`@astrojs/compiler-rs` is pinned to the version Astro uses** (devDependency, needed by Oxfmt
+  for `.astro` files). When it differs from Astro's, bun installs a second WebAssembly runtime
+  and `astro check` crashes. Bump it together with `astro`, to the version in
+  `node_modules/astro/package.json`, and run `bun run check` and `bun run format:check` after.
+- **Oxfmt can add visible spaces in `.astro` text**: it may break a line between text and an
+  inline tag, e.g. `(` and `<span>`. Read the diff of reformatted templates; where the break
+  matters, put `{/* prettier-ignore */}` before the element, as in `subscribed.astro` (an HTML
+  `<!-- prettier-ignore -->` comment works too, but ships in the page).
+- **`EBUSY: resource busy or locked`** on Windows: run `bun run clean-vite` (an editor or a
+  running server is holding the Vite cache).
 
 ---
 
 ## CI/CD
 
-- GitHub Actions workflow: `.github/workflows/deploy.yml`
-- Trigger: push to `master` branch (or manual `workflow_dispatch`).
-- Steps: `bun install --frozen-lockfile` → `bun run check` → `bun run build` → upload `dist/` →
-  deploy to GitHub Pages. Bun packages and optimized images (`node_modules/.astro`) are cached.
-- A type error or a `bun.lock` that is out of sync with `package.json` fails the deploy — run
-  `bun run check` and commit `bun.lock` together with `package.json` changes.
-- There are no lint or test steps in CI.
-- After a successful deploy, `newsletter.yml` schedules Kit broadcasts for new posts and
-  `notify-profile.yml` refreshes the GitHub profile README.
+- `.github/workflows/deploy.yml`: `bun install --frozen-lockfile` → `format:check` → `check` →
+  `lint` → `build`. Lint runs after `check`, which generates the Astro types the typed rules
+  read. Then, on `master` only (a push, or a manual run with `master` selected), it deploys
+  `dist/` to Pages. Pull requests into `master` and manual runs on other branches stop after the
+  build, so a PR shows the same failures a deploy would.
+- An unformatted file, a type or lint error, or a `bun.lock` out of sync with `package.json`
+  fails the run. Commit `bun.lock` with any `package.json` change.
+- After a successful deploy (never after a PR run), `newsletter.yml` schedules Kit broadcasts
+  for new posts and `notify-profile.yml` asks the `OOlashyn/OOlashyn` profile repo to refresh
+  its "Latest from the blog" list. Both trigger on `workflow_run` of the deploy workflow by its
+  name, so renaming "Deploy Astro to GitHub Pages" breaks them.

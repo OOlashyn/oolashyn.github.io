@@ -1,0 +1,14 @@
+# Check out text files with LF on every OS, so Oxfmt's endOfLine: lf matches the working tree
+* text=auto eol=lf
+
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.mp4 binary
+*.webm binary
+*.woff binary
+*.woff2 binary

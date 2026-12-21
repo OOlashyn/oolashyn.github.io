@@ -12,7 +12,7 @@ name: Schedule newsletter
 #                                    only reports what it would do
 on:
   workflow_run:
-    workflows: ["Deploy Astro to GitHub Pages"]
+    workflows: ['Deploy Astro to GitHub Pages']
     types: [completed]
     branches: [master]
   workflow_dispatch:
@@ -38,7 +38,11 @@ concurrency:
 
 jobs:
   schedule:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # A deploy, not a pull request run of the same workflow (those build without deploying)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

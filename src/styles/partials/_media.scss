@@ -1,11 +1,11 @@
-@use "breakpoints" as *;
+@use 'breakpoints' as *;
 
 /* Small Devices, Tablets */
 @media (max-width: $bp-tablet) {
-  .center-gif{
+  .center-gif {
     margin: 0 auto;
     display: block;
-    width:77%;
+    width: 77%;
   }
 }
 

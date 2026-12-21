@@ -1,4 +1,4 @@
-@use "breakpoints" as *;
+@use 'breakpoints' as *;
 
 .page-image {
   position: relative;
@@ -97,16 +97,18 @@ $measure: 40rem;
 
 // Wide blocks: code, screenshots, video and tables use the content's full width, and so do the
 // title and the sticky TOC bar (narrower than it, wide blocks showed around the stuck bar)
-.article-page .page-content > :is(
-  .header-page,
-  .post-toc,
-  .code-bar,
-  pre,
-  table,
-  video,
-  .embed-container,
-  p:has(> img:only-child, > .image-zoom-link:only-child)
-) {
+.article-page
+  .page-content
+  > :is(
+    .header-page,
+    .post-toc,
+    .code-bar,
+    pre,
+    table,
+    video,
+    .embed-container,
+    p:has(> img:only-child, > .image-zoom-link:only-child)
+  ) {
   max-width: 100%;
 }
 
@@ -179,8 +181,8 @@ $measure: 40rem;
   }
 
   &::after {
-    content: "#";
-    content: "#" / ""; // decorative: keep it out of the heading's accessible name
+    content: '#';
+    content: '#' / ''; // decorative: keep it out of the heading's accessible name
     margin-left: 0.35em;
     color: var(--accent);
     opacity: 0;
@@ -208,7 +210,9 @@ $measure: 40rem;
   max-width: 100%;
 }
 
-.embed-container iframe, .embed-container object, .embed-container embed {
+.embed-container iframe,
+.embed-container object,
+.embed-container embed {
   position: absolute;
   top: 0;
   left: 0;
@@ -216,10 +220,9 @@ $measure: 40rem;
   height: 100%;
 }
 
-.center-image
-{
-    margin: 0 auto;
-    display: block;
+.center-image {
+  margin: 0 auto;
+  display: block;
 }
 
 .dwc-newsletter {

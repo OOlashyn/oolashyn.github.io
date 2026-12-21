@@ -23,25 +23,23 @@ export async function GET(context: APIContext): Promise<Response> {
   const allPosts = await getSortedPosts();
 
   // Slicing from the start keeps each index the same as in allPosts, which "recent" relies on
-  const posts = allPosts
-    .slice(0, listedPostCount)
-    .map((post, index): NewsletterPost => ({
-      slug: getPostSlug(post.id),
-      title: post.data.title,
-      url: new URL(getPostUrl(post.id), site).href,
-      description: post.data.description,
-      // A post's own `image` wins, as in the RSS feed
-      image: new URL(post.data.image ?? getSocialImageUrl('rss', post.id), site).href,
-      date: post.data.date.toISOString(),
-      displayDate: formatEmailDate(post.data.date),
-      sendAt: post.data.newsletter?.sendAt?.toISOString() ?? null,
-      previewText: post.data.newsletter?.previewText ?? null,
-      skip: post.data.newsletter?.skip ?? false,
-      recent: allPosts.slice(index + 1, index + 1 + recentCount).map((older) => ({
-        title: older.data.title,
-        url: new URL(getPostUrl(older.id), site).href,
-      })),
-    }));
+  const posts = allPosts.slice(0, listedPostCount).map((post, index): NewsletterPost => ({
+    slug: getPostSlug(post.id),
+    title: post.data.title,
+    url: new URL(getPostUrl(post.id), site).href,
+    description: post.data.description,
+    // A post's own `image` wins, as in the RSS feed
+    image: new URL(post.data.image ?? getSocialImageUrl('rss', post.id), site).href,
+    date: post.data.date.toISOString(),
+    displayDate: formatEmailDate(post.data.date),
+    sendAt: post.data.newsletter?.sendAt?.toISOString() ?? null,
+    previewText: post.data.newsletter?.previewText ?? null,
+    skip: post.data.newsletter?.skip ?? false,
+    recent: allPosts.slice(index + 1, index + 1 + recentCount).map((older) => ({
+      title: older.data.title,
+      url: new URL(getPostUrl(older.id), site).href,
+    })),
+  }));
 
   const data: NewsletterData = {
     build: process.env.GITHUB_SHA ?? null,

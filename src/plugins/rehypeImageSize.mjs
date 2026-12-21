@@ -22,7 +22,10 @@ async function readSize(src) {
     const rotated = (orientation ?? 1) >= 5;
     if (width && height) size = rotated ? { width: height, height: width } : { width, height };
   }
-  if (!size) console.warn(`rehypeImageSize: could not read the size of ${src}; it may shift the layout when it loads.`);
+  if (!size)
+    console.warn(
+      `rehypeImageSize: could not read the size of ${src}; it may shift the layout when it loads.`,
+    );
   sizeCache.set(src, size);
   return size;
 }
@@ -45,31 +48,33 @@ export default function rehypeImageSize() {
       images.push({ node, index, parent });
     });
 
-    await Promise.all(images.map(async ({ node, index, parent }) => {
-      const props = node.properties;
-      props.loading ??= 'lazy';
-      props.decoding ??= 'async';
-      if (!props.width && !props.height) {
-        const size = await readSize(props.src);
-        if (!size) return;
-        props.width = size.width;
-        props.height = size.height;
-      }
+    await Promise.all(
+      images.map(async ({ node, index, parent }) => {
+        const props = node.properties;
+        props.loading ??= 'lazy';
+        props.decoding ??= 'async';
+        if (!props.width && !props.height) {
+          const size = await readSize(props.src);
+          if (!size) return;
+          props.width = size.width;
+          props.height = size.height;
+        }
 
-      // Already inside a link: keep that link
-      const linked = parent?.tagName === 'a';
-      if (linked || Number(props.width) <= zoomMinWidth || index === undefined) return;
-      const alt = typeof props.alt === 'string' ? props.alt.trim() : '';
-      parent.children[index] = {
-        type: 'element',
-        tagName: 'a',
-        properties: {
-          href: props.src,
-          className: ['image-zoom-link'],
-          ariaLabel: alt ? `Enlarge image: ${alt}` : 'Enlarge image',
-        },
-        children: [node],
-      };
-    }));
+        // Already inside a link: keep that link
+        const linked = parent?.tagName === 'a';
+        if (linked || Number(props.width) <= zoomMinWidth || index === undefined) return;
+        const alt = typeof props.alt === 'string' ? props.alt.trim() : '';
+        parent.children[index] = {
+          type: 'element',
+          tagName: 'a',
+          properties: {
+            href: props.src,
+            className: ['image-zoom-link'],
+            ariaLabel: alt ? `Enlarge image: ${alt}` : 'Enlarge image',
+          },
+          children: [node],
+        };
+      }),
+    );
   };
 }

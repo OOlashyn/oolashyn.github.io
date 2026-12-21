@@ -23,7 +23,9 @@ const isLastPage = currentPage !== undefined && currentPage > 1 && !nextUrl;
       </a>
     )}
     {currentPage !== undefined && lastPage !== undefined && lastPage > 1 && (
-      <p class="pagination__status">Page {currentPage} of {lastPage}</p>
+      <p class="pagination__status">
+        Page {currentPage} of {lastPage}
+      </p>
     )}
     {nextUrl && (
       <a href={nextUrl} class="pagination__link pagination__link--older" rel="next">

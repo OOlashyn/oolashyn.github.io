@@ -1,18 +1,23 @@
 name: Deploy Astro to GitHub Pages
 
+# Only master deploys: pushes to it, or a manual run with master selected. Pull requests into
+# master, and manual runs on any other branch, run the same checks and build but skip the upload
+# and deploy.
 on:
   push:
+    branches: [master]
+  pull_request:
     branches: [master]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Deploys queue one at a time and are never cancelled; any other run (a pull request, whose ref
+# is refs/pull/N/merge, or another branch) cancels its own previous run
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.ref == 'refs/heads/master' && 'pages' || format('ci-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
   build:
@@ -41,8 +46,15 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Check formatting
+        run: bun run format:check
+
       - name: Type check
         run: bun run check
+
+      # After the type check, which generates Astro's types that typed lint rules read
+      - name: Lint
+        run: bun run lint
 
       # Reuse optimized cover images between runs (cold build ~70s, cached ~20s)
       - name: Cache optimized images
@@ -56,13 +68,18 @@ jobs:
         run: bun run build
 
       - name: Upload artifact
+        if: github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
   deploy:
+    if: github.ref == 'refs/heads/master'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

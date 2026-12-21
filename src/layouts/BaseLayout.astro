@@ -21,11 +21,13 @@ interface Props {
 const { title, description, image, article, noindex, subscribeButton = true } = Astro.props;
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <Head title={title} description={description} image={image} article={article} noindex={noindex} />
   <body>
-    <a href="#content" class="skip-link visually-hidden">Skip to content</a>
+    <a href="#content" class="skip-link visually-hidden">
+      Skip to content
+    </a>
     <div class="page-wrapper">
       <UkraineStrip />
       <Header subscribeButton={subscribeButton} />

@@ -1,12 +1,15 @@
 /* = = = = = = = = = = Main Styles = = = = = = = = = = */
 
-*, *::after, *::before {
+*,
+*::after,
+*::before {
   box-sizing: border-box;
 }
 
 // Clip sideways overflow without making <body> a scroll container, so the window scrolls the
 // page (scroll restoration, scroll-margin and the phone toolbar all expect that)
-html, body {
+html,
+body {
   overflow-x: clip;
 }
 
@@ -26,7 +29,12 @@ body {
 
 // Geist headings at 600 over Inter body at 400: the faces are close, so weight, size and
 // slightly tight tracking carry the difference. Small interface labels stay at 700.
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-heading);
   font-weight: 600;
   line-height: 1.25;
@@ -37,7 +45,9 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 // Avoid single-word last lines in body copy. Progressive: ignored where unsupported.
-p, blockquote, li {
+p,
+blockquote,
+li {
   text-wrap: pretty;
 }
 
@@ -135,10 +145,10 @@ pre {
   }
 }
 
-.center-gif{
+.center-gif {
   margin: 0 auto;
   display: block;
-  width:57%;
+  width: 57%;
 }
 
 // Native cross-document view transitions: same-origin navigations cross-fade (Chromium,
@@ -193,8 +203,9 @@ pre {
   color: var(--white);
 }
 
-.clearfix::before, .clearfix::after {
-  content: "";
+.clearfix::before,
+.clearfix::after {
+  content: '';
   display: table;
   clear: both;
 }
@@ -203,11 +214,14 @@ pre {
   clear: both;
 }
 
-table, td, th {
+table,
+td,
+th {
   border: 1px solid var(--light-brd-color);
 }
 
-td, th {
+td,
+th {
   padding: 8px 12px;
   vertical-align: top;
 }

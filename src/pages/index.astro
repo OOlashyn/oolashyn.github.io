@@ -25,6 +25,8 @@ const lastPage = Math.ceil(rest.length / siteConfig.postsPerPage);
   </header>
   <HeroPost post={heroPost} />
   <ol class="post-list">
-    {posts.map((post) => <PostCard post={post} />)}
+    {posts.map((post) => (
+      <PostCard post={post} />
+    ))}
   </ol>
 </HomeLayout>

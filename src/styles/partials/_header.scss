@@ -1,4 +1,4 @@
-@use "breakpoints" as *;
+@use 'breakpoints' as *;
 
 .main-header {
   font-family: var(--font-heading);
@@ -51,7 +51,7 @@
         font-size: 1rem;
         color: var(--main-text-color);
         &:hover {
-          opacity: .8;
+          opacity: 0.8;
           color: var(--main-text-color);
         }
       }
@@ -109,7 +109,7 @@
   color: var(--icon-color);
   font-size: 1.125rem;
   line-height: inherit;
-  transition: all .4s;
+  transition: all 0.4s;
   &:hover {
     color: var(--accent-hover);
   }
