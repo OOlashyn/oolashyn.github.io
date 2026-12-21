@@ -17,7 +17,8 @@ permissions: {}
 
 jobs:
   dispatch:
-    if: github.event.workflow_run.conclusion == 'success'
+    # Deploys only: pull request runs of the same workflow build without deploying
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Get short-lived App token for the profile repo

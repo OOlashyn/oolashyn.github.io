@@ -207,10 +207,11 @@ Check every visual or interaction change in a browser, not just with `check` and
 
 ## CI/CD
 
-- `.github/workflows/deploy.yml` runs on push to `master` (or manually):
-  `bun install --frozen-lockfile` → `format:check` → `check` → `lint` → `build` → deploy `dist/`
-  to Pages. Lint runs after `check`, which generates the Astro types the typed rules read.
+- `.github/workflows/deploy.yml`: `bun install --frozen-lockfile` → `format:check` → `check` →
+  `lint` → `build`. Lint runs after `check`, which generates the Astro types the typed rules
+  read. On push to `master` (or manually) it then deploys `dist/` to Pages; on pull requests
+  into `master` it stops after the build, so a PR shows the same failures a deploy would.
 - An unformatted file, a type or lint error, or a `bun.lock` out of sync with `package.json`
-  fails the deploy. Commit `bun.lock` with any `package.json` change.
-- `.github/workflows/notify-profile.yml` runs after a successful deploy and asks the
-  `OOlashyn/OOlashyn` profile repo to refresh its "Latest from the blog" list.
+  fails the run. Commit `bun.lock` with any `package.json` change.
+- `.github/workflows/notify-profile.yml` runs after a successful deploy (not a PR run) and asks
+  the `OOlashyn/OOlashyn` profile repo to refresh its "Latest from the blog" list.
