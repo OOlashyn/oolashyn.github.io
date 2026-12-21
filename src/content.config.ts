@@ -12,12 +12,12 @@ const posts = defineCollection({
         .string()
         .min(1)
         .transform((title) => title.replaceAll(' - ', ' – ')),
-      // Publish date. Also the RSS <pubDate> that Mailchimp uses to detect new posts —
-      // changing it on an existing post can re-send that post to subscribers.
+      // Publish date, also the RSS <pubDate>. After a deploy the newsletter emails only posts dated
+      // on or after siteConfig.newsletter.since, and never the same post twice, so changing it is safe.
       date: z.coerce.date(),
 
-      // Summary used for the page's meta/OG description and the RSS item description
-      // (which Mailchimp shows in the newsletter).
+      // Summary used for the page's meta/OG description, the RSS item description and the
+      // newsletter email's teaser (src/pages/newsletter.json.ts).
       description: z.string().min(1),
       // Text for the post card and hero on the home page, sized to fit the card;
       // falls back to `description`.
@@ -28,10 +28,10 @@ const posts = defineCollection({
         .optional(),
 
       // Cover shown on the site, optimized by Astro. The link preview (/og/<slug>.jpg) and the
-      // RSS / Mailchimp image (/rss/<slug>.jpg) are generated from it (see src/data/socialImages.ts).
+      // RSS / newsletter image (/rss/<slug>.jpg) are generated from it (see src/data/socialImages.ts).
       // Path relative to the post: ../../assets/covers/<file>
       img: image(),
-      // Optional hand-made RSS / Mailchimp image, used instead of the generated one. Older posts
+      // Optional hand-made RSS / newsletter image, used instead of the generated one. Older posts
       // keep theirs so their feed items don't change. Stays in public/ so its URL never changes.
       image: z
         .string()
@@ -42,6 +42,26 @@ const posts = defineCollection({
         .optional(),
 
       tags: z.array(z.string()).default([]),
+
+      // The newsletter email for this post, a scheduled Kit broadcast (src/pages/newsletter.json.ts).
+      // sendAt: when to send it, e.g. "2026-12-18 09:00 -0500"; without it the email goes out at the
+      // next siteConfig.newsletter.sendHour after the deploy. skip: never email this post.
+      // previewText: the line inboxes show after the subject (Kit allows 150 characters); without it,
+      // the description cut at a word before the limit.
+      newsletter: z
+        .object({
+          sendAt: z.coerce.date().optional(),
+          skip: z.boolean().default(false),
+          previewText: z
+            .string()
+            .trim()
+            .min(1)
+            .max(150, {
+              message: 'newsletter.previewText must be at most 150 characters (Kit’s limit)',
+            })
+            .optional(),
+        })
+        .optional(),
     }),
 });
 

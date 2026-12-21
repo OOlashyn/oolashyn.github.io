@@ -16,9 +16,11 @@ interface Props {
   image?: string;
   /** Set on blog posts: adds article Open Graph tags and BlogPosting structured data */
   article?: ArticleMeta;
+  /** Keep the page out of search results (e.g. /subscribed/) */
+  noindex?: boolean;
 }
 
-const { title, description, image, article } = Astro.props;
+const { title, description, image, article, noindex = false } = Astro.props;
 const pageTitle = title ? `${title} - ${siteConfig.title}` : siteConfig.title;
 const pageDescription = description || siteConfig.description;
 const canonicalUrl = new URL(Astro.url.pathname, siteConfig.url);
@@ -108,6 +110,7 @@ const jsonLdHtml = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c');
   <title>{pageTitle}</title>
   <meta name="description" content={pageDescription} />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {noindex && <meta name="robots" content="noindex" />}
 
   <!-- Theme: runs before first paint to avoid a flash of the wrong theme. No stored value means
        "follow the OS" (CSS media queries); data-theme and the color-scheme meta mark an override. -->

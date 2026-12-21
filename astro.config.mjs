@@ -55,7 +55,12 @@ export default defineConfig({
       fallbacks: ['ui-monospace', 'Menlo', 'Consolas', 'monospace'],
     },
   ],
-  integrations: [mdx(), sitemap(), icon()],
+  integrations: [
+    mdx(),
+    // /subscribed/ is where Kit's confirmation link lands; nobody should find it by searching
+    sitemap({ filter: (page) => !page.endsWith('/subscribed/') }),
+    icon(),
+  ],
   markdown: {
     // Keep the unified (remark/rehype) pipeline instead of Astro 7's default Sätteri
     // processor, so the rehype plugins below keep working unchanged.

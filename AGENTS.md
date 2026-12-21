@@ -54,6 +54,7 @@ src/
   content.config.ts   # Content collection schema
   utils.ts            # Shared helpers
 public/               # Static assets served as-is (stable URLs)
+scripts/newsletter/   # Kit broadcast scheduler, run by .github/workflows/newsletter.yml
 ```
 
 ---
@@ -67,7 +68,7 @@ enforces, in `.ts` files, `.astro` frontmatter and `<script>` blocks: the `@/` a
 `../` imports,
 `import type`, no `any`, explicit return types (not in `<script>` blocks), `?.` and `??`
 (`||` stays allowed for strings, where an empty string falls back on purpose), and
-`console.warn` as the only console call. Don't disable a rule without a comment saying why.
+`console.warn` as the only console call (outside `scripts/`, which print to the terminal). Don't disable a rule without a comment saying why.
 
 What the tools don't check:
 
@@ -160,6 +161,15 @@ back to the OS theme clears it). Read the current theme as `data-theme` falling 
   rail stop at the end of the post. From `$toc-sidebar-min` (80em) the page has three columns.
 - **Comments** (Giscus): keep the embed. Its category is Announcements, where readers can't start
   discussions, so giscus creates one on the first comment.
+- **Newsletter** (Kit, `siteConfig.newsletter`): the signup forms (`SubscribeForm.astro`,
+  `Newsletter.astro`, the About page) are plain POSTs to the Kit form, exactly what Kit's HTML
+  embed does, opening Kit's "check your email" page in a new tab. Keep them that way: `fetch`
+  plus Kit's JSON reply relies on undocumented behaviour, and the official API needs a secret
+  key. Double opt-in lands on `/subscribed/` (`noindex`, not in the sitemap).
+  `/newsletter.json` (`src/pages/newsletter.json.ts`, types in `src/data/newsletter.ts`) lists the
+  posts to email; `scripts/newsletter/` (template, body, send time, Kit API script; setup in its
+  README) reads it from the live site, run by `.github/workflows/newsletter.yml` after each
+  deploy. It is a dry run until the `NEWSLETTER_ENABLED` repository variable is `true`.
 
 ---
 
@@ -186,15 +196,19 @@ Check every visual or interaction change in a browser, not just with `check` and
   in `feedCallouts` become labelled blockquotes, anything else is dropped. Add every new callout
   component to `feedCallouts`.
 - **Raw `<img>` in MDX** isn't processed by `rehypeImageSize`: set `width`/`height` by hand.
-- **Never change `date` on a published post** (or its slug): the RSS publish date drives the
-  Mailchimp newsletter, so a new date can send the post to subscribers again.
+- **Never change the slug or `date` of a published post.** After a deploy, the newsletter
+  workflow emails every post from the last 7 days that has no Kit broadcast marked with its slug,
+  so a new slug emails the post again, and an older post dated into that window gets emailed.
+  Share and feed URLs also depend on the slug. Use `newsletter: { skip: true }` to never email a
+  post.
 - **Values repeated outside Sass** must change together: `$toc-sidebar-min` (80em, `_toc.scss`)
   is also in the `matchMedia` call in `TableOfContents.astro`; `$bp-card` (37.5em) and
   `$bp-tablet` (48em) are also in the image `sizes` attributes in `PostCard.astro` and
   `HeroPost.astro`.
-- **Frontmatter pairs that look redundant aren't:** `description` (SEO, RSS, Mailchimp) vs
-  `cardDescription` (post cards); `img` (site cover) vs `image` (hand-made RSS image at a stable
-  URL, used by older posts). Don't merge them.
+- **Frontmatter fields that look redundant aren't:** `description` (SEO, RSS, the newsletter
+  teaser) vs `cardDescription` (post cards) vs `newsletter.previewText` (the 150-character inbox
+  line); `img` (site cover) vs `image` (hand-made RSS/newsletter image at a stable URL, used by
+  older posts). Don't merge them.
 - **Pagefind** excerpts skip elements with `data-pagefind-ignore` (date line, code bar labels);
   add it to new chrome inside posts.
 - **Oxfmt runs with `--threads=1`** (in the `format` scripts). With several threads it
@@ -213,5 +227,7 @@ Check every visual or interaction change in a browser, not just with `check` and
   into `master` it stops after the build, so a PR shows the same failures a deploy would.
 - An unformatted file, a type or lint error, or a `bun.lock` out of sync with `package.json`
   fails the run. Commit `bun.lock` with any `package.json` change.
-- `.github/workflows/notify-profile.yml` runs after a successful deploy (not a PR run) and asks
-  the `OOlashyn/OOlashyn` profile repo to refresh its "Latest from the blog" list.
+- After a successful deploy (never after a PR run), `newsletter.yml` schedules Kit broadcasts
+  for new posts and `notify-profile.yml` asks the `OOlashyn/OOlashyn` profile repo to refresh
+  its "Latest from the blog" list. Both trigger on `workflow_run` of the deploy workflow by its
+  name, so renaming "Deploy Astro to GitHub Pages" breaks them.

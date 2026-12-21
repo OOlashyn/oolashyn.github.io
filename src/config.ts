@@ -38,10 +38,21 @@ export const siteConfig = {
     links: ['https://www.linkedin.com/in/dancingwithcrm', 'https://github.com/oolashyn'],
   },
 
-  // Newsletter (MailChimp)
-  mailchimp: 'https://dancingwithcrm.us4.list-manage.com/subscribe/post',
-  mailchimpU: '146d1df030bf451984f7700fb',
-  mailchimpId: 'ba3c34cafb',
+  // Newsletter (Kit), sent as `author` from `email` above (/subscribed/ tells new readers so).
+  // Every signup form posts to this Kit form, as Kit's HTML embed does. It is double opt-in: Kit
+  // emails a confirmation link, which lands on /subscribed/. New posts are emailed as scheduled
+  // Kit broadcasts built from /newsletter.json (src/pages/newsletter.json.ts).
+  newsletter: {
+    kitFormAction: 'https://app.kit.com/forms/10345658/subscriptions',
+    // Posts dated before this were sent by Mailchimp: the workflow only emails them when named by hand
+    since: '2026-12-17',
+    // A post goes out at the next 09:00 in this time zone after it is deployed, unless its
+    // frontmatter sets newsletter.sendAt
+    sendHour: 9,
+    sendTimeZone: 'America/Toronto',
+    // Earlier posts listed under "Recent Articles" in the email
+    recentCount: 5,
+  },
 
   // Comments (Giscus, backed by GitHub Discussions). Each post's thread is the discussion whose
   // title is the post slug, so renaming the site or a post title never orphans it. The IDs come
@@ -62,7 +73,6 @@ export const siteConfig = {
   // Pagination
   postsPerPage: 10,
 
-  // RSS feed: number of newest posts to include. Mailchimp only sends items newer than its
-  // last send, so this just needs to exceed the posts published between two campaign runs.
+  // RSS feed: number of newest posts to include.
   feedItemLimit: 20,
 } as const;

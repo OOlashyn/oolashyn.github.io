@@ -33,6 +33,13 @@ export default tseslint.config(
     },
   },
   {
+    // Command-line scripts report to the terminal
+    files: ['scripts/**'],
+    rules: {
+      'no-console': 'off',
+    },
+  },
+  {
     // .ts modules and .astro frontmatter: typed rules
     files: ['**/*.ts', '**/*.astro'],
     languageOptions: {

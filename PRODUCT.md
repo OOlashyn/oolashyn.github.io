@@ -27,8 +27,8 @@ documentation.
 ## Operating Context
 
 - Readers land on a single post from search or a shared link, often mid-task, and copy code.
-- Posts reach readers through link previews (LinkedIn, X, Mastodon), RSS and a Mailchimp
-  newsletter built from the RSS feed, so each post needs share images that stand on their own.
+- Posts reach readers through link previews (LinkedIn, X, Mastodon), RSS and a Kit
+  newsletter (a teaser per post, scheduled for the next morning), so each post needs share images that stand on their own.
 - Some posts form series (for example "Server Logic in Practice").
 
 ## Capabilities and Constraints

@@ -1,3 +1,4 @@
+// /subscribe/: the signup form in a card, centred above the footer
 .subscribe-page {
   display: flex;
   align-items: center;
@@ -13,5 +14,149 @@
   .subscribe-modal__title {
     font-size: 1.6rem;
     margin-right: 0;
+  }
+}
+
+// /subscribed/: where Kit's confirmation link lands. No card: the confirmation sits on the page in
+// a reading-width column, like a post, with the latest posts and other ways to read after it.
+.subscribed {
+  flex: 1;
+  // Narrower than .wrapper's 960px, still within its 90% on phones
+  width: min(36rem, 90%);
+  margin-inline: auto;
+  padding-block: var(--space-8) var(--space-7);
+}
+
+.subscribed__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: var(--space-4);
+  border-radius: 50%;
+  background-color: color-mix(in oklab, var(--accent) 14%, var(--main-bg-color));
+  color: var(--accent);
+
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+.subscribed .subscribed__title {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+  letter-spacing: -0.02em;
+  color: var(--main-h-color);
+}
+
+.subscribed__lede {
+  margin: var(--space-3) 0 0;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--main-text-color);
+}
+
+.subscribed__note {
+  margin: var(--space-2) 0 0;
+  font-size: 0.9375rem;
+  color: var(--meta-text-color);
+}
+
+// Keep the address on one line
+.subscribed__address {
+  white-space: nowrap;
+}
+
+.subscribed__latest {
+  margin-top: var(--space-7);
+}
+
+.subscribed .subscribed__subtitle {
+  margin: 0 0 var(--space-2);
+  font-size: 1.25rem;
+  color: var(--main-h-color);
+}
+
+// Same rows as the 404 page's latest posts: title, then date, divided by hairlines
+.subscribed__posts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--light-brd-color);
+  }
+
+  a {
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--card-title-color);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  time {
+    font-size: 0.875rem;
+    color: var(--meta-text-color);
+  }
+}
+
+.subscribed__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: var(--space-4) 0 0;
+  border-top: 1px solid var(--light-brd-color);
+  list-style: none;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-family: var(--font-heading);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  svg {
+    width: 1em;
+    height: 1em;
+  }
+}
+
+.subscribed__aside {
+  margin: var(--space-7) 0 0;
+  font-size: 0.875rem;
+  color: var(--meta-text-color);
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      color: var(--accent-hover);
+    }
   }
 }
